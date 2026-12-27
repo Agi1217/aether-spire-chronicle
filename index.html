@@ -15,7 +15,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Noto+Sans+TC:wght@500;700;900&family=Noto+Serif+TC:wght@500;700;900&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="css/tokens.css?v=20261206_6" />
   <link rel="stylesheet" href="css/style.css?v=20261227_159" />
-  <link rel="stylesheet" href="css/sanctuary-theme.css?v=20261227_182" />
+  <link rel="stylesheet" href="css/sanctuary-theme.css?v=20261227_183" />
   <link rel="stylesheet" href="css/holo-card-3d.css?v=20261226_82" />
 </head>
 <body class="theme-ch1">
@@ -803,12 +803,14 @@
       <!-- HUB VIEW C: FREE 6-SLOT TEAM BUILDER & FULL CARD COLLECTION BOX -->
       <div id="hub-view-party" class="hub-view hidden">
         <div class="team-builder-top">
+          <div id="tb-preset-bar" class="tb-preset-bar"></div>
           <div class="tb-header-row">
             <span class="fusion-sec-title">1. 目前上陣隊伍（點擊任意格子，再從下方背包挑選卡片替換上陣！）</span>
             <button id="btn-team-default" type="button" class="gothic-btn mini-sec-btn">↩ 還原初始主角隊</button>
           </div>
           <div id="tb-active-slots" class="tb-active-slots"></div>
           <div id="tb-leader-summary" class="tb-leader-summary"></div>
+          <div id="tb-craft-panel" class="tb-craft-panel"></div>
         </div>
         <div class="tb-box-section">
           <div class="tb-header-row">
@@ -1505,7 +1507,8 @@
   <script src="js/archetypes.js?v=20261206_8"></script>
   <script src="js/endless-tower.js?v=20261207_27"></script>
   <script src="js/battle-status.js?v=20261227_176"></script>
-  <script src="js/battle-inspector-ux.js?v=20261227_182"></script>
+  <script src="js/team-presets-crafts.js?v=20261227_183"></script>
+  <script src="js/battle-inspector-ux.js?v=20261227_183"></script>
   <script src="js/stage-env-bg.js?v=20261207_37"></script>
   <!-- Graceful Exit Game Curtain (shown only if browser security prevents window.close() on a manual tab) -->
   <div id="exit-game-curtain" class="exit-game-curtain hidden" role="dialog" aria-modal="true" aria-label="已退出遊戲">
@@ -1517,7 +1520,7 @@
     </div>
   </div>
 
-  <script src="js/game.js?v=20261227_182"></script>
+  <script src="js/game.js?v=20261227_183"></script>
   <script src="js/holo-card-3d.js?v=20261226_81"></script>
 </body>
 </html>

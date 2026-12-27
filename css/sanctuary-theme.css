@@ -11740,3 +11740,297 @@ button, .csh-wing-btn, .csh-hex-btn, .tos-dock-btn {
   from { transform: translate(-50%, -50%) scale(0.95); filter: brightness(0.98); }
   to   { transform: translate(-50%, -50%) scale(1.06); filter: brightness(1.16); }
 }
+
+/* =====================================================================
+   MULTI-TEAM PRESETS (5組預設隊伍) & ARMED DRAGON CRAFTS (6件武裝龍刻)
+   (v=20261227_183)
+   ===================================================================== */
+.tb-preset-bar {
+  margin-bottom: 10px;
+  padding: 8px 10px;
+  border-radius: 12px;
+  background: linear-gradient(180deg, rgba(16, 24, 42, 0.92), rgba(10, 15, 28, 0.94));
+  border: 1px solid rgba(212, 175, 55, 0.36);
+}
+.tb-preset-head,
+.tb-craft-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 7px;
+  flex-wrap: wrap;
+}
+.tb-preset-title,
+.tb-craft-head > .tb-craft-title {
+  font-size: 0.78rem;
+  font-weight: 800;
+  color: #fde68a;
+  letter-spacing: 0.02em;
+}
+.tb-preset-actions,
+.tb-craft-head-right {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.tbp-act-btn {
+  padding: 3px 9px;
+  border-radius: 7px;
+  border: 1px solid rgba(212, 175, 55, 0.55);
+  background: rgba(30, 41, 59, 0.9);
+  color: #fef08a;
+  font-size: 0.72rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+.tbp-act-btn:active {
+  transform: scale(0.96);
+}
+.tbp-act-btn.is-danger {
+  border-color: rgba(248, 113, 113, 0.65);
+  color: #fecaca;
+}
+.tb-preset-strip {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 5px;
+}
+.tb-preset-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  padding: 5px 4px;
+  border-radius: 9px;
+  border: 1px solid rgba(148, 163, 184, 0.3);
+  background: rgba(15, 23, 42, 0.85);
+  color: #cbd5e1;
+  cursor: pointer;
+  min-width: 0;
+}
+.tb-preset-btn.is-empty {
+  border-style: dashed;
+  opacity: 0.82;
+}
+.tb-preset-btn.is-active {
+  border-color: #facc15;
+  background: linear-gradient(180deg, rgba(120, 88, 22, 0.52), rgba(28, 24, 14, 0.95));
+  color: #fef9c3;
+  box-shadow: 0 0 10px rgba(250, 204, 21, 0.35);
+}
+.tbp-avatar {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  overflow: hidden;
+  border: 1.5px solid rgba(250, 204, 21, 0.55);
+  background: rgba(30, 41, 59, 0.9);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.9rem;
+  font-weight: 900;
+  color: #fde68a;
+}
+.tbp-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 15%;
+  display: block;
+}
+.tbp-meta {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  min-width: 0;
+  line-height: 1.15;
+}
+.tbp-meta b {
+  font-size: 0.69rem;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.tbp-meta small {
+  font-size: 0.66rem;
+  color: #94a3b8;
+  white-space: nowrap;
+}
+.tb-preset-btn.is-active .tbp-meta small {
+  color: #fde68a;
+}
+
+.tb-craft-panel {
+  margin-top: 9px;
+  padding: 9px 10px;
+  border-radius: 12px;
+  background: linear-gradient(180deg, rgba(17, 25, 44, 0.92), rgba(9, 14, 26, 0.95));
+  border: 1px solid rgba(56, 189, 248, 0.34);
+}
+.tb-craft-count {
+  font-size: 0.72rem;
+  font-weight: 800;
+  color: #7dd3fc;
+}
+.tb-craft-summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  align-items: center;
+  margin-bottom: 7px;
+  font-size: 0.7rem;
+  color: #cbd5e1;
+}
+.tb-craft-summary span {
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: rgba(56, 189, 248, 0.16);
+  border: 1px solid rgba(56, 189, 248, 0.4);
+  color: #bae6fd;
+  font-weight: 700;
+}
+.tb-craft-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+.tb-craft-card {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 8px;
+  border-radius: 10px;
+  border: 1px solid rgba(148, 163, 184, 0.28);
+  background: rgba(15, 23, 42, 0.88);
+  color: #e2e8f0;
+  text-align: left;
+  cursor: pointer;
+  min-width: 0;
+}
+.tb-craft-card.is-equipped {
+  border-color: var(--craft-accent, #facc15);
+  background: linear-gradient(135deg, rgba(30, 41, 59, 0.96), rgba(15, 23, 42, 0.98));
+  box-shadow: 0 0 10px color-mix(in srgb, var(--craft-accent, #facc15) 38%, transparent);
+}
+.tbc-craft-glyph {
+  flex: 0 0 30px;
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  background: rgba(2, 6, 23, 0.75);
+  border: 1px solid var(--craft-accent, #facc15);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.tbc-craft-body {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  flex: 1;
+}
+.tbc-craft-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  min-width: 0;
+}
+.tbc-craft-title b {
+  font-size: 0.74rem;
+  color: #f8fafc;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.tbc-craft-body small {
+  font-size: 0.69rem;
+  line-height: 1.25;
+  color: #94a3b8;
+}
+.tbc-eq-tag,
+.tbc-used-tag {
+  font-style: normal;
+  font-size: 0.66rem;
+  font-weight: 900;
+  padding: 0 5px;
+  border-radius: 999px;
+  flex-shrink: 0;
+}
+.tbc-eq-tag {
+  background: var(--craft-accent, #facc15);
+  color: #0f172a;
+}
+.tbc-used-tag {
+  background: rgba(148, 163, 184, 0.22);
+  color: #cbd5e1;
+}
+
+.tbs-craft-badge {
+  position: absolute;
+  left: 3px;
+  top: 22px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: rgba(2, 6, 23, 0.88);
+  border: 1.5px solid var(--craft-accent, #facc15);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 6;
+  pointer-events: none;
+}
+.tbs-craft-badge svg {
+  width: 12px;
+  height: 12px;
+}
+.hero-craft-dot {
+  position: absolute;
+  left: 2px;
+  bottom: 2px;
+  width: 17px;
+  height: 17px;
+  border-radius: 50%;
+  background: rgba(2, 6, 23, 0.9);
+  border: 1.5px solid var(--craft-accent, #facc15);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 6;
+  pointer-events: none;
+}
+.hero-craft-dot svg {
+  width: 10px;
+  height: 10px;
+}
+
+@media (max-width: 520px) {
+  .tb-preset-strip {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 4px;
+  }
+  .tb-preset-btn {
+    padding: 4px 2px;
+  }
+  .tbp-meta b {
+    font-size: 0.69rem;
+  }
+  .tbp-meta small {
+    font-size: 0.63rem;
+  }
+  .tb-craft-grid {
+    grid-template-columns: 1fr;
+  }
+  .tbc-craft-title b {
+    font-size: 0.78rem;
+  }
+  .tbc-craft-body small {
+    font-size: 0.72rem;
+  }
+}

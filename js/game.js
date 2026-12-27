@@ -81,6 +81,9 @@ window.AetherSpire = window.AetherSpire || {};
         this.lockedCards = this._loadLockedCards();
         this.magicStones = this._loadMagicStones();
         this.teamIds = this._loadTeamIds();
+        this.teamCrafts = NS.loadTeamCrafts ? NS.loadTeamCrafts() : [null, null, null, null, null, null];
+        this.teamPresets = NS.loadTeamPresets ? NS.loadTeamPresets(this.teamIds, this.teamCrafts, 'dawn_seal') : [];
+        this.activeTeamPresetIdx = 0;
         this.towerBestFloor = 0;
       }
       this.selectedTeamSlot = 0; // 0..5 slot currently being edited in Team Builder
@@ -208,7 +211,10 @@ window.AetherSpire = window.AetherSpire || {};
         lockedCards: Array.from(this.lockedCards || []),
         magicStones: typeof this.magicStones === 'number' ? this.magicStones : 15,
         towerBestFloor: this.towerBestFloor || 0,
-        teamIds: Array.isArray(this.teamIds) ? this.teamIds.slice(0, 6) : (NS.DEFAULT_TEAM_IDS || NS.HEROES.map((h) => h.id)).slice()
+        teamIds: Array.isArray(this.teamIds) ? this.teamIds.slice(0, 6) : (NS.DEFAULT_TEAM_IDS || NS.HEROES.map((h) => h.id)).slice(),
+        teamCrafts: NS.normalizeTeamCrafts ? NS.normalizeTeamCrafts(this.teamCrafts) : [null, null, null, null, null, null],
+        teamPresets: Array.isArray(this.teamPresets) ? this.teamPresets : [],
+        activeTeamPresetIdx: typeof this.activeTeamPresetIdx === 'number' ? this.activeTeamPresetIdx : 0
       };
     }
 
@@ -310,7 +316,16 @@ window.AetherSpire = window.AetherSpire || {};
       this.teamIds = (Array.isArray(snap.teamIds) && snap.teamIds.length === 6 && snap.teamIds.every((id) => NS.CARD_CATALOG[id]))
         ? snap.teamIds.slice()
         : fallbackTeam;
+      this.teamCrafts = NS.normalizeTeamCrafts
+        ? NS.normalizeTeamCrafts(snap.teamCrafts || (NS.loadTeamCrafts ? NS.loadTeamCrafts() : null))
+        : [null, null, null, null, null, null];
       this.selectedSealId = snap.selectedSealId || 'dawn_seal';
+      this.teamPresets = NS.normalizePresets
+        ? NS.normalizePresets(snap.teamPresets || (NS.loadTeamPresets ? NS.loadTeamPresets(this.teamIds, this.teamCrafts, this.selectedSealId) : null), this.teamIds, this.teamCrafts, this.selectedSealId)
+        : [];
+      this.activeTeamPresetIdx = (typeof snap.activeTeamPresetIdx === 'number' && snap.activeTeamPresetIdx >= 0 && snap.activeTeamPresetIdx < (NS.TEAM_PRESET_COUNT || 5))
+        ? snap.activeTeamPresetIdx
+        : 0;
       this.towerBestFloor = Math.max(0, Math.floor(snap.towerBestFloor || 0));
       this.fusionHeroId = this.teamIds[0] || 'arthur';
       this.fusionSelected = {};
@@ -328,7 +343,10 @@ window.AetherSpire = window.AetherSpire || {};
       this.lockedCards = new Set();
       this.magicStones = 15;
       this.teamIds = (NS.DEFAULT_TEAM_IDS || NS.HEROES.map((h) => h.id)).slice();
+      this.teamCrafts = [null, null, null, null, null, null];
       this.selectedSealId = 'dawn_seal';
+      this.teamPresets = NS.createDefaultPresets ? NS.createDefaultPresets(this.teamIds, this.teamCrafts, this.selectedSealId) : [];
+      this.activeTeamPresetIdx = 0;
       this.towerBestFloor = 0;
       this.towerRun = null;
       this.towerStageData = null;
@@ -993,12 +1011,14 @@ window.AetherSpire = window.AetherSpire || {};
       this.partyArchetypes = NS.evaluatePartyArchetypes ? NS.evaluatePartyArchetypes(this.heroes) : { active: [], flags: {} };
       const synFlags = this.teamSynergy.flags || {};
       const relicAgg = this._getTowerRelicAgg();
+      const craftAgg = NS.computeArmedCraftAggregate ? NS.computeArmedCraftAggregate(this.teamCrafts) : { hpPct: 0, rcvPct: 0, moveTimeBonus: 0, dmgRed: 0, comboBonus: 0, count: 0 };
+      this.armedCraftAgg = craftAgg;
       const rawHp = this.heroes.reduce((sum, h) => sum + h.hp, 0);
       const leaderFx = this._getActiveLeaderEffects();
       this.dualLeaderFx = leaderFx;
-      this.maxHp = Math.round(rawHp * leaderFx.hpMult * (synFlags.synergyHpMult || 1.0) * relicAgg.hpMult);
-      this.totalRcv = Math.round(this.heroes.reduce((sum, h) => sum + h.rcv, 0) * leaderFx.rcvMult * (synFlags.synergyRcvMult || 1.0) * relicAgg.rcvMult);
-      this.baseTeamMoveTime = NS.BASE_MOVE_TIME + leaderFx.timeBonus + relicAgg.moveTimeBonus;
+      this.maxHp = Math.round(rawHp * leaderFx.hpMult * (synFlags.synergyHpMult || 1.0) * (1 + (craftAgg.hpPct || 0)) * relicAgg.hpMult);
+      this.totalRcv = Math.round(this.heroes.reduce((sum, h) => sum + h.rcv, 0) * leaderFx.rcvMult * (synFlags.synergyRcvMult || 1.0) * (1 + (craftAgg.rcvPct || 0)) * relicAgg.rcvMult);
+      this.baseTeamMoveTime = NS.BASE_MOVE_TIME + leaderFx.timeBonus + (craftAgg.moveTimeBonus || 0) + relicAgg.moveTimeBonus;
       if (this.board) {
         this.board.ameliorationThreshold = synFlags.ameliorationThreshold || 4;
         this.board.synergyBoostElement = synFlags.monoElement || null;
@@ -1303,8 +1323,10 @@ window.AetherSpire = window.AetherSpire || {};
         btnGachaSkip: document.getElementById('btn-gacha-skip'),
         btnGachaFlipAll: document.getElementById('btn-gacha-flip-all'),
         btnGachaCineClose: document.getElementById('btn-gacha-cine-close'),
+        tbPresetBar: document.getElementById('tb-preset-bar'),
         tbActiveSlots: document.getElementById('tb-active-slots'),
         tbLeaderSummary: document.getElementById('tb-leader-summary'),
+        tbCraftPanel: document.getElementById('tb-craft-panel'),
         tbCollectionTitle: document.getElementById('tb-collection-title'),
         tbFilterCount: document.getElementById('tb-filter-count'),
         tbElFilters: document.getElementById('tb-el-filters'),
@@ -4212,6 +4234,11 @@ window.AetherSpire = window.AetherSpire || {};
 
     _applyTeamChange() {
       this._saveTeamIds();
+      if (Array.isArray(this.teamPresets) && this.teamPresets[this.activeTeamPresetIdx]) {
+        this.teamPresets[this.activeTeamPresetIdx].teamIds = this.teamIds.slice(0, 6);
+        this.teamPresets[this.activeTeamPresetIdx].teamCrafts = NS.normalizeTeamCrafts ? NS.normalizeTeamCrafts(this.teamCrafts) : this.teamCrafts;
+        if (NS.saveTeamPresets) NS.saveTeamPresets(this.teamPresets);
+      }
       this.heroes = this.teamIds.map((id, idx) => {
         const base = NS.CARD_CATALOG[id] || NS.HEROES[idx];
         return this._buildHeroInstance(base, idx);
@@ -4466,12 +4493,16 @@ window.AetherSpire = window.AetherSpire || {};
     }
 
     _renderHubPartyView() {
+      if (this.dom.tbPresetBar && typeof NS.renderTeamPresetBar === 'function') {
+        NS.renderTeamPresetBar(this.dom.tbPresetBar, this);
+      }
       this.dom.tbActiveSlots.innerHTML = '';
       this.heroes.forEach((h, slotIdx) => {
         const elMeta = NS.ELEMENTS[h.element];
         const tier = NS.getCardRarityTier(h, h.evolved);
         const roleTag = slotIdx === 0 ? '👑 隊長' : slotIdx === 5 ? '✦ 戰友' : `隊員 ${slotIdx + 1}`;
         const isSelected = slotIdx === this.selectedTeamSlot;
+        const eqCraft = NS.getSlotArmedCraft ? NS.getSlotArmedCraft(this.teamCrafts, slotIdx) : null;
         const slotBtn = document.createElement('button');
         slotBtn.type = 'button';
         slotBtn.className = `tb-slot-btn rarity-${tier.key} ${isSelected ? 'is-selected-slot' : ''}`;
@@ -4480,6 +4511,7 @@ window.AetherSpire = window.AetherSpire || {};
             <img src="${h.portrait}" alt="${h.shortName}" loading="lazy" decoding="async" />
             <span class="tbs-role">${roleTag}</span>
             ${NS.renderElementGemBadge(h.element, 'tbs-el')}
+            ${eqCraft ? `<span class="tbs-craft-badge" style="--craft-accent:${eqCraft.accent}" title="武裝龍刻：${eqCraft.name}（${eqCraft.statsText}）">${eqCraft.glyph}</span>` : ''}
             ${h.evolved ? '<span class="evo-mini-tag">✦解放</span>' : ''}
             ${isSelected ? '<span class="tbs-sel-pill">替換中</span>' : ''}
             <div class="tbs-overlay-foot">
@@ -4518,6 +4550,10 @@ window.AetherSpire = window.AetherSpire || {};
             : '<span class="arch-live-pill is-empty-arch" title="放入同屬≥4名、龍≥2、機械≥2、精靈/妖精≥2 或 魔族≥2 即可激活專屬流派規則！">尚未觸發進階流派（同屬×4／龍×2／機械×2／精靈×2／魔族×2）</span>'}
         </div>
       `;
+
+      if (this.dom.tbCraftPanel && typeof NS.renderArmedCraftPanel === 'function') {
+        NS.renderArmedCraftPanel(this.dom.tbCraftPanel, this);
+      }
 
       const ownedIds = this._getOwnedPlayableCardIds();
       const totalCatalog = (NS.ALL_CARDS || NS.HEROES).length;
@@ -6003,13 +6039,13 @@ window.AetherSpire = window.AetherSpire || {};
         this.runStartLevels[h.id] = h.level;
       });
       this._recalcPartyVitals(false);
-      // Re-apply startCdReduction from Boss/BG synergy + Dual Leader same-race bonus (capped so Wave 1 never starts at instant 0-CD nuke!)
+      // Re-apply startCdReduction from Boss/BG synergy + Dual Leader same-race bonus + Armed Dragon Crafts (capped so Wave 1 never starts at instant 0-CD nuke!)
       const cdDrop = Math.min(2, ((this.teamSynergy && this.teamSynergy.flags && this.teamSynergy.flags.startCdReduction) || 0) + ((this.dualLeaderFx && this.dualLeaderFx.startCdReduce) || 0));
-      if (cdDrop > 0) {
-        this.heroes.forEach((h) => {
-          h.cd = Math.max(1, h.cd - cdDrop);
-        });
-      }
+      this.heroes.forEach((h, slotIdx) => {
+        const eqCraft = NS.getSlotArmedCraft ? NS.getSlotArmedCraft(this.teamCrafts, slotIdx) : null;
+        const totalDrop = Math.min(3, cdDrop + ((eqCraft && eqCraft.cdReduce) || 0));
+        if (totalDrop > 0) h.cd = Math.max(1, h.cd - totalDrop);
+      });
 
       this.dom.combatLog.innerHTML = '';
       this.dom.statTurn.textContent = '1';
@@ -6390,21 +6426,23 @@ window.AetherSpire = window.AetherSpire || {};
 
     _renderParty() {
       this.dom.partyRow.innerHTML = '';
-      for (const hero of this.heroes) {
+      this.heroes.forEach((hero, slotIdx) => {
         const tier = NS.getCardRarityTier(hero, hero.evolved);
         const ready = hero.cd <= 0;
         const fatigued = hero.fatigueTurns > 0;
         const usedHeroRune = !!hero._usedHeroRuneThisTurn;
+        const eqCraft = NS.getSlotArmedCraft ? NS.getSlotArmedCraft(this.teamCrafts, slotIdx) : null;
         const card = document.createElement('button');
         card.type = 'button';
         card.className = `hero-card el-${hero.element} rarity-${tier.key} ${ready ? 'skill-ready' : 'on-cooldown'} ${hero.evolved ? 'is-evolved-card' : ''} ${fatigued ? 'is-fatigued' : ''} ${usedHeroRune ? 'is-hero-rune-used' : ''}`;
         card.dataset.heroId = hero.id;
-        card.title = `${hero.name}｜${ready ? '必殺技可施放（點擊發動）' : `冷卻中 CD ${hero.cd}`}${fatigued ? '｜疲憊中（本回合無法攻擊）' : '｜按住往下滑拉出角色珠'}`;
+        card.title = `${hero.name}｜${ready ? '必殺技可施放（點擊發動）' : `冷卻中 CD ${hero.cd}`}${eqCraft ? `｜武裝：${eqCraft.name}` : ''}${fatigued ? '｜疲憊中（本回合無法攻擊）' : '｜按住往下滑拉出角色珠'}`;
         const avatarUrl = NS.getBattleAvatarUrl ? NS.getBattleAvatarUrl(hero.portrait) : hero.portrait;
         card.innerHTML = `
           <div class="hero-frame">
             <img src="${avatarUrl}" data-fallback-src="${hero.portrait}" onerror="if(this.dataset.fallbackSrc&&this.src!==this.dataset.fallbackSrc){this.src=this.dataset.fallbackSrc;}" alt="${hero.name}" class="hero-img" loading="lazy" decoding="async" />
             ${NS.renderElementGemBadge(hero.element, 'hero-el-dot')}
+            ${eqCraft ? `<span class="hero-craft-dot" style="--craft-accent:${eqCraft.accent}" title="武裝龍刻：${eqCraft.name}">${eqCraft.glyph}</span>` : ''}
             ${ready ? '' : `<span class="hero-cd-badge">CD ${hero.cd}</span>`}
             ${fatigued ? '<span class="hero-fatigue-badge">疲憊</span>' : ''}
           </div>
@@ -6420,7 +6458,7 @@ window.AetherSpire = window.AetherSpire || {};
           NS.bindHeroRuneDrag(card, this, hero);
         }
         this.dom.partyRow.appendChild(card);
-      }
+      });
     }
 
     _renderBattleTacticalRibbon() {
@@ -6439,10 +6477,15 @@ window.AetherSpire = window.AetherSpire || {};
             ? `<span class="env-rule-pill ${isHighDiff ? 'is-high-diff' : ''}" title="${env.name}：${env.desc}"><b>${env.name}</b> ${env.short}</span>`
             : '';
 
-      const dualTags = (this.dualLeaderFx && this.dualLeaderFx.dualTags) || [];
-      const dualHtml = dualTags.length > 0
-        ? `<span class="arch-live-pill" style="--arch-accent:#facc15" title="雙隊長技能連動：${dualTags.join('、')}">雙隊長：${dualTags[0]}</span>`
+      const craftAggForRibbon = this.armedCraftAgg || (NS.computeArmedCraftAggregate ? NS.computeArmedCraftAggregate(this.teamCrafts) : { count: 0, summaryParts: [] });
+      const craftRibbonHtml = craftAggForRibbon.count > 0
+        ? `<span class="arch-live-pill" style="--arch-accent:#38bdf8" title="武裝龍刻：${(craftAggForRibbon.summaryParts || []).join('、')}">武裝 ${craftAggForRibbon.count}/6</span>`
         : '';
+
+      const dualTags = (this.dualLeaderFx && this.dualLeaderFx.dualTags) || [];
+      const dualHtml = craftRibbonHtml + (dualTags.length > 0
+        ? `<span class="arch-live-pill" style="--arch-accent:#facc15" title="雙隊長技能連動：${dualTags.join('、')}">雙隊長：${dualTags[0]}</span>`
+        : '');
 
       const relicBadgesHtml = dualHtml + ((this.towerRun && this.towerRun.relics.length > 0 && NS.getTowerRelicById)
         ? this.towerRun.relics.slice(-2).map((rid) => {
@@ -6850,7 +6893,7 @@ window.AetherSpire = window.AetherSpire || {};
         const label = (b.lightBoost || 1) >= (b.fireBoost || 1) ? '光屬' : '火屬';
         items.push({ id: 'el_up', tag: `×${bestElM.toFixed(1)}`, detail: `${label}成員傷害倍率 ×${bestElM.toFixed(1)}（本回合）` });
       }
-      const totalRed = Math.min(0.75, Math.max(b.damageReduction || 0, this.fairyShieldPct || 0) + (relicAgg.dmgRed || 0) + ((this.dualLeaderFx && this.dualLeaderFx.dmgRedBonus) || 0));
+      const totalRed = Math.min(0.75, Math.max(b.damageReduction || 0, this.fairyShieldPct || 0) + (relicAgg.dmgRed || 0) + ((this.armedCraftAgg && this.armedCraftAgg.dmgRed) || 0) + ((this.dualLeaderFx && this.dualLeaderFx.dmgRedBonus) || 0));
       if (totalRed > 0.01) {
         items.push({ id: 'dmg_red', tag: `-${Math.round(totalRed * 100)}%`, detail: `承受敵人傷害減免 ${Math.round(totalRed * 100)}%` });
       }
@@ -6862,7 +6905,7 @@ window.AetherSpire = window.AetherSpire || {};
         const isFree = !!(this.board && this.board.freeArrangeActive);
         items.push({ id: 'time_ext', tag: isFree ? '停時' : `+${timeAdd.toFixed(0)}s`, detail: isFree ? '時光停滯：可多次自由排珠！' : `轉珠時間額外延長 +${timeAdd.toFixed(1)} 秒` });
       }
-      const comboAddVal = ((ps.combo_add && ps.combo_add.turns > 0) ? (ps.combo_add.value || 2) : 0) + (relicAgg.baseComboBonus || 0);
+      const comboAddVal = ((ps.combo_add && ps.combo_add.turns > 0) ? (ps.combo_add.value || 2) : 0) + (relicAgg.baseComboBonus || 0) + ((this.armedCraftAgg && this.armedCraftAgg.comboBonus) || 0);
       if (comboAddVal > 0) {
         const tHint = (ps.combo_add && ps.combo_add.turns > 0) ? `（剩 ${ps.combo_add.turns} 回合）` : '';
         items.push({ id: 'combo_add', tag: `+${comboAddVal}C`, detail: `轉珠結算基礎 Combo 額外 +${comboAddVal}${tHint}` });
@@ -8706,7 +8749,8 @@ window.AetherSpire = window.AetherSpire || {};
       const statusComboAdd = (this.partyStatuses && this.partyStatuses.combo_add && this.partyStatuses.combo_add.turns > 0)
         ? (this.partyStatuses.combo_add.value || 2)
         : 0;
-      const extraCombo = (relicAgg.baseComboBonus || 0) + statusComboAdd + (this.buffs.bonusCombo || 0);
+      const craftAggCombo = (this.armedCraftAgg && this.armedCraftAgg.comboBonus) || 0;
+      const extraCombo = (relicAgg.baseComboBonus || 0) + statusComboAdd + craftAggCombo + (this.buffs.bonusCombo || 0);
       const totalCombo = rawTotalCombo > 0 ? rawTotalCombo + extraCombo : 0;
       if (rawTotalCombo > 0 && extraCombo > 0) {
         this.maxComboRecord = Math.max(this.maxComboRecord, totalCombo);
@@ -8958,18 +9002,27 @@ window.AetherSpire = window.AetherSpire || {};
             this.buffs.teamAtkBoost *
             this.buffs.resonanceAtkBoost;
 
+          const eqCraft = NS.getSlotArmedCraft ? NS.getSlotArmedCraft(this.teamCrafts, slotIdx) : null;
+          if (eqCraft) {
+            if (eqCraft.atkPct) rawAtk *= (1 + eqCraft.atkPct);
+            if (eqCraft.combo7Bonus && totalCombo >= 7) rawAtk *= (1 + eqCraft.combo7Bonus);
+          }
           if (hero.element === 'light') rawAtk *= this.buffs.lightBoost;
           if (hero.element === 'fire') rawAtk *= this.buffs.fireBoost;
           if (heroRuneHit) {
-            rawAtk *= 2.0;
+            const runeMult = 2.0 + ((eqCraft && eqCraft.heroRuneBonus) || 0);
+            rawAtk *= runeMult;
             hero._pendingFatigue = true;
             const heroCardEl = this.dom.partyRow.querySelector(`[data-hero-id="${hero.id}"]`);
-            this._spawnFloatingText(heroCardEl || this.dom.partyRow, '角色珠 +100%追打!', 'levelup');
-            this.log(`✦ 【角色珠追打】${hero.shortName || hero.name} 首消角色珠追加 100% 追打攻擊（下回合進入疲憊 1T）！`, 'gold');
+            const pctLabel = Math.round((runeMult - 1) * 100);
+            this._spawnFloatingText(heroCardEl || this.dom.partyRow, `角色珠 +${pctLabel}%追打!`, 'levelup');
+            this.log(`✦ 【角色珠追打】${hero.shortName || hero.name} 首消角色珠追加 ${pctLabel}% 追打攻擊（下回合進入疲憊 1T）！`, 'gold');
           }
 
           attackingHeroes.push({
             hero,
+            slotIdx,
+            eqCraft,
             rawAtk: Math.round(rawAtk),
             isAoE: aoeElements.has(hero.element),
             hasEnhanced,
@@ -9028,12 +9081,13 @@ window.AetherSpire = window.AetherSpire || {};
             // Check enemy shields (Combo / Enhanced / Puzzle / Elemental / Forbid-Element / Cumulative Orbs / Clear-All / Monochrome!)
             const shieldBypassed = this.buffs.ignoreAllShields || (target.shield && Array.isArray(this.buffs.ignoreShieldTypes) && this.buffs.ignoreShieldTypes.includes(target.shield.type));
             if (target.shield && !shieldBypassed) {
-              if (target.shield.type === 'combo' && totalCombo < target.shield.minCombo) {
+              const effMinCombo = Math.max(1, (target.shield.minCombo || 0) - ((atkEntry.eqCraft && atkEntry.eqCraft.comboShieldReduce) || 0));
+              if (target.shield.type === 'combo' && totalCombo < effMinCombo) {
                 NS.sound.shieldBlock();
-                this._spawnDamageOnEnemy(target.id, `需 ${target.shield.minCombo}+ Combo!`, atkEntry.hero.element, false, true);
+                this._spawnDamageOnEnemy(target.id, `需 ${effMinCombo}+ Combo!`, atkEntry.hero.element, false, true);
                 continue;
               }
-              if (target.shield.type === 'enhanced' && !atkEntry.hasEnhanced && !atkEntry.hero.evolved && !relicAgg.ignoreDefAndEnh) {
+              if (target.shield.type === 'enhanced' && !atkEntry.hasEnhanced && !atkEntry.hero.evolved && !relicAgg.ignoreDefAndEnh && !(atkEntry.eqCraft && atkEntry.eqCraft.ignoreEnh)) {
                 NS.sound.shieldBlock();
                 this._spawnDamageOnEnemy(target.id, '需強化符石(+)!', atkEntry.hero.element, false, true);
                 continue;
@@ -9100,7 +9154,7 @@ window.AetherSpire = window.AetherSpire || {};
             const elMult = NS.getElementMultiplier(atkEntry.hero.element, target.element);
             const tDeb = target.debuffs || {};
             const debuffAmp = (tDeb.vuln && tDeb.vuln.turns > 0 ? 1.5 : 1.0) * (tDeb.shock && tDeb.shock.turns > 0 ? 1.3 : 1.0);
-            const pierceRatio = Math.min(0.95, (synFlags.defPiercingRatio || 0) + demonDefPierce);
+            const pierceRatio = Math.min(0.95, (synFlags.defPiercingRatio || 0) + demonDefPierce + ((atkEntry.eqCraft && atkEntry.eqCraft.defPierce) || 0));
             const rawDef = (this.buffs.ignoreDef || relicAgg.ignoreDefAndEnh || (tDeb.def_break && tDeb.def_break.turns > 0)) ? 0 : Math.round(target.def * (1 - pierceRatio));
             const dmg = Math.max(1, Math.round(atkEntry.rawAtk * elMult * debuffAmp) - rawDef);
             target._turnDmgTaken = (target._turnDmgTaken || 0) + dmg;
@@ -9391,7 +9445,7 @@ window.AetherSpire = window.AetherSpire || {};
       const runId = this.stageRunId;
       const lockedCount = this.board.countLockedOrbs();
       const relicAgg = this._getTowerRelicAgg();
-      const dmgRed = Math.min(0.75, (this.buffs.damageReduction || 0) + (relicAgg.dmgRed || 0) + ((this.dualLeaderFx && this.dualLeaderFx.dmgRedBonus) || 0));
+      const dmgRed = Math.min(0.75, (this.buffs.damageReduction || 0) + (relicAgg.dmgRed || 0) + ((this.armedCraftAgg && this.armedCraftAgg.dmgRed) || 0) + ((this.dualLeaderFx && this.dualLeaderFx.dmgRedBonus) || 0));
 
       for (const enemy of this.enemies) {
         if (!enemy.alive) continue;

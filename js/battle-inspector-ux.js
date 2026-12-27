@@ -319,6 +319,11 @@ window.AetherSpire = window.AetherSpire || {};
       if (r.elBoost && r.elBoost === hero.element && r.elMult) liveMult *= r.elMult;
       if (r.raceBoost && cleanRace && String(r.raceBoost).replace(/類|族/g, '') === cleanRace && r.raceMult) liveMult *= r.raceMult;
     });
+    const heroIdx = Array.isArray(game.heroes) ? game.heroes.findIndex((h) => h && h.id === hero.id) : -1;
+    const equippedCraft = (heroIdx >= 0 && NS.getSlotArmedCraft) ? NS.getSlotArmedCraft(game.teamCrafts, heroIdx) : null;
+    if (equippedCraft && equippedCraft.atkPct) {
+      liveMult *= (1 + equippedCraft.atkPct);
+    }
     const buffs = game.buffs || {};
     liveMult *= (buffs.teamAtkBoost || 1.0);
     if (hero.element === 'light') liveMult *= (buffs.lightBoost || 1.0);
@@ -327,6 +332,7 @@ window.AetherSpire = window.AetherSpire || {};
     const activeSk = (Array.isArray(hero.skills) && hero.skills[0]) || { name: hero.skillName || '主動技能', desc: hero.skillDesc || '無說明', tag: hero.skillTag || '' };
     const dualTags = Array.isArray(dualFx.dualTags) ? dualFx.dualTags : [];
     const partyStates = [];
+    if (equippedCraft) partyStates.push(`武裝龍刻：${equippedCraft.name}`);
     if (hero.fatigueTurns > 0) partyStates.push('疲憊中（本回合攻0・不可拉角色珠）');
     if (hero._usedHeroRuneThisTurn) partyStates.push('本回合已拉出角色珠');
     if ((buffs.teamAtkBoost || 1) > 1) partyStates.push(`全隊增傷 ×${buffs.teamAtkBoost.toFixed(1)}`);
