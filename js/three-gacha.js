@@ -1069,9 +1069,18 @@
 
       const total = pulls.length;
       const isSingle = total === 1;
-      const cardW = isSingle ? 3.1 : 1.78;
-      const cardH = isSingle ? 4.35 : 2.52;
+      const cardW = isSingle ? 2.68 : 1.66;
+      const cardH = isSingle ? 3.76 : 2.32;
       const cardGeo = new THREE.BoxGeometry(cardW, cardH, 0.09);
+
+      // Exact portrait 3-row formation (2 + 2 + 1) matching mobile vertical play!
+      const portrait5Slots = [
+        { tx: -0.98, ty:  2.42, tz: 0.08, rotY:  0.04 }, // Row 1 Left
+        { tx:  0.98, ty:  2.42, tz: 0.08, rotY: -0.04 }, // Row 1 Right
+        { tx: -0.98, ty: -0.06, tz: 0.04, rotY:  0.04 }, // Row 2 Left
+        { tx:  0.98, ty: -0.06, tz: 0.04, rotY: -0.04 }, // Row 2 Right
+        { tx:  0.00, ty: -2.54, tz: 0.14, rotY:  0.00 }  // Row 3 Center Hero
+      ];
 
       pulls.forEach(({ card, tier, isNew }, idx) => {
         const tierMeta = NS.getCardRarityTier(card, false);
@@ -1087,13 +1096,24 @@
         const mesh = new THREE.Mesh(cardGeo, [sideMat, sideMat, sideMat, sideMat, backMat, frontMat]);
         mesh.userData.cardIndex = idx;
 
-        let tx = 0, ty = -0.1, tz = 1.6, baseRotY = 0;
+        let tx = 0, ty = -0.05, tz = 0.6, baseRotY = 0;
         if (!isSingle) {
-          const norm = total > 1 ? (idx / (total - 1)) * 2 - 1 : 0;
-          tx = norm * 4.15;
-          ty = -0.15 - Math.abs(norm) * 0.25;
-          tz = 1.2 - Math.abs(norm) * 0.85;
-          baseRotY = -norm * 0.18;
+          if (total === 5) {
+            const sl = portrait5Slots[idx];
+            tx = sl.tx;
+            ty = sl.ty;
+            tz = sl.tz;
+            baseRotY = sl.rotY;
+          } else {
+            const col = idx % 2;
+            const row = Math.floor(idx / 2);
+            const rows = Math.ceil(total / 2);
+            const isOddLast = (total % 2 === 1) && (idx === total - 1);
+            tx = isOddLast ? 0 : (col === 0 ? -0.98 : 0.98);
+            ty = ((rows - 1) / 2 - row) * 2.48;
+            tz = 0.08;
+            baseRotY = isOddLast ? 0 : (col === 0 ? 0.04 : -0.04);
+          }
         }
 
         // Emerge upward from the card-box slot position!
@@ -1192,10 +1212,10 @@
 
       // Act 3: 3D Cards Deal, Hover Parallax & 540° Flip Reveal
       if (this.phase === 'cards') {
-        this.camera.position.x += (this.mouseNdc.x * 0.55 - this.camera.position.x) * 0.06;
-        this.camera.position.y += (0.25 + this.mouseNdc.y * 0.35 - this.camera.position.y) * 0.06;
-        this.camera.position.z += (10.6 - this.camera.position.z) * 0.07;
-        this.camera.lookAt(0, -0.1, 0);
+        this.camera.position.x += (this.mouseNdc.x * 0.35 - this.camera.position.x) * 0.06;
+        this.camera.position.y += (0.05 + this.mouseNdc.y * 0.22 - this.camera.position.y) * 0.06;
+        this.camera.position.z += (11.8 - this.camera.position.z) * 0.07;
+        this.camera.lookAt(0, -0.05, 0);
 
         for (const c of this.cards3D) {
           if (this.phaseTime < c.dealDelay) continue;
