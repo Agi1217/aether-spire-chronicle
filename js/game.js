@@ -26,7 +26,7 @@ window.AetherSpire = window.AetherSpire || {};
     const src = NS.getGemImageUrl
       ? NS.getGemImageUrl(safeEl, true)
       : `assets/elemental_gems/${safeEl}_enhanced.png`;
-    return `<span class="el-gem-badge ${extraClass}" title="${elMeta.name}屬性"><img class="el-gem-badge-img" src="${src}" alt="${elMeta.name}" draggable="false" /></span>`;
+    return `<span class="el-gem-badge ${extraClass}" title="${elMeta.name}屬性"><img class="el-gem-badge-img" src="${src}" alt="${elMeta.name}" draggable="false" loading="lazy" decoding="async" /></span>`;
   };
 
   NS.setElementGemNode = function (node, element) {
@@ -39,7 +39,7 @@ window.AetherSpire = window.AetherSpire || {};
     node.classList.add('el-gem-badge');
     node.style.background = 'transparent';
     node.title = `${elMeta.name}屬性`;
-    node.innerHTML = `<img class="el-gem-badge-img" src="${src}" alt="${elMeta.name}" draggable="false" />`;
+    node.innerHTML = `<img class="el-gem-badge-img" src="${src}" alt="${elMeta.name}" draggable="false" loading="lazy" decoding="async" />`;
   };
 
   class GameController {
@@ -460,13 +460,13 @@ window.AetherSpire = window.AetherSpire || {};
                 ${isCurrent ? '<span class="ssc-active-pill">使用中</span>' : ''}
               </div>
               <button type="button" class="ssc-del-btn" data-action="delete">
-                <img class="ssc-btn-ico ssc-del-ico" src="assets/save_ui/ss_ico_trash.png?v=20261227_91" alt="" draggable="false" />
+                <img class="ssc-btn-ico ssc-del-ico" src="assets/save_ui/ss_ico_trash.webp?v=20261227_91" alt="" draggable="false" loading="lazy" decoding="async" />
                 <span>清除</span>
               </button>
             </div>
             <div class="ssc-team-strip">${teamHtml}</div>
             <div class="ssc-stage-line">
-              <img class="ssc-pin-ico" src="assets/save_ui/ss_ico_pin.png?v=20261227_91" alt="" draggable="false" />
+              <img class="ssc-pin-ico" src="assets/save_ui/ss_ico_pin.png?v=20261227_91" alt="" draggable="false" loading="lazy" decoding="async" />
               <span>第 ${chIdx + 1}-${stIdx + 1} 關・${chObj.shortTitle}</span>
             </div>
             <div class="ssc-stats-grid">
@@ -475,22 +475,22 @@ window.AetherSpire = window.AetherSpire || {};
               <div class="ssc-stat-chip"><span>隊長等級</span><b>Lv.${leadLv}</b></div>
               <div class="ssc-stat-chip ssc-stat-stone">
                 <span>魔法石</span>
-                <img class="ssc-stone-ico magic-stone-ico" src="assets/gacha_crystal/magic_stone_crystal.png?v=20261227_145" alt="魔法石" draggable="false" />
+                <img class="ssc-stone-ico magic-stone-ico" src="assets/gacha_crystal/magic_stone_crystal.webp?v=20261227_145" alt="魔法石" draggable="false" loading="lazy" decoding="async" />
                 <b>${stones}</b>
               </div>
             </div>
             <div class="ssc-time">上次存檔：${this._formatSaveTime(snap.updatedAt)}</div>
             <div class="ssc-actions ssc-actions-3">
               <button type="button" class="gothic-btn ssc-act-btn ssc-load-btn" data-action="continue" title="${mode === 'start' ? '繼續此進度冒險' : '讀取此儲存槽'}">
-                <img class="ssc-btn-ico" src="assets/save_ui/ss_ico_load_folder.png?v=20261227_91" alt="" draggable="false" />
+                <img class="ssc-btn-ico" src="assets/save_ui/ss_ico_load_folder.webp?v=20261227_91" alt="" draggable="false" loading="lazy" decoding="async" />
                 <span>讀取</span>
               </button>
               <button type="button" class="gothic-btn ssc-act-btn ssc-save-here-btn" data-action="save-here" title="將目前進度存至此槽">
-                <img class="ssc-btn-ico" src="assets/save_ui/ss_ico_save_book.png?v=20261227_91" alt="" draggable="false" />
+                <img class="ssc-btn-ico" src="assets/save_ui/ss_ico_save_book.webp?v=20261227_91" alt="" draggable="false" loading="lazy" decoding="async" />
                 <span>存入</span>
               </button>
               <button type="button" class="gothic-btn ssc-act-btn ssc-new-btn" data-action="new" title="覆寫並重新開始新的一局">
-                <img class="ssc-btn-ico" src="assets/hub_ui/seal_star.png?v=20261226_76" alt="" draggable="false" />
+                <img class="ssc-btn-ico" src="assets/hub_ui/seal_star.png?v=20261226_76" alt="" draggable="false" loading="lazy" decoding="async" />
                 <span>覆寫新局</span>
               </button>
             </div>
@@ -504,17 +504,17 @@ window.AetherSpire = window.AetherSpire || {};
               </div>
             </div>
             <div class="ssc-empty-body">
-              <img class="ssc-empty-gem-ico" src="assets/hub_ui/seal_star.png?v=20261226_76" alt="" draggable="false" />
+              <img class="ssc-empty-gem-ico" src="assets/hub_ui/seal_star.png?v=20261226_76" alt="" draggable="false" loading="lazy" decoding="async" />
               <strong>空白冒險紀錄槽</strong>
               <small>尚未保存任何進度。可於此槽開啟全新旅程（贈送 15 顆魔法石＋初始英雄與黑金驚喜）。</small>
             </div>
             <div class="ssc-actions ssc-actions-2">
               <button type="button" class="gothic-btn ssc-act-btn ssc-save-here-btn" data-action="save-here" title="將目前進度存至此槽">
-                <img class="ssc-btn-ico" src="assets/save_ui/ss_ico_save_book.png?v=20261227_91" alt="" draggable="false" />
+                <img class="ssc-btn-ico" src="assets/save_ui/ss_ico_save_book.webp?v=20261227_91" alt="" draggable="false" loading="lazy" decoding="async" />
                 <span>存入目前進度</span>
               </button>
               <button type="button" class="gothic-btn ssc-act-btn ssc-new-btn" data-action="new" title="於此槽開始全新一局">
-                <img class="ssc-btn-ico" src="assets/hub_ui/seal_star.png?v=20261226_76" alt="" draggable="false" />
+                <img class="ssc-btn-ico" src="assets/hub_ui/seal_star.png?v=20261226_76" alt="" draggable="false" loading="lazy" decoding="async" />
                 <span>開啟新局</span>
               </button>
             </div>
@@ -806,7 +806,7 @@ window.AetherSpire = window.AetherSpire || {};
         this.dom.magicStoneBadge.innerHTML = `${ico}${this.magicStones}`;
       }
       if (this.dom.hubStonePill) {
-        this.dom.hubStonePill.innerHTML = `<img class="tp-img-ico magic-stone-ico" src="assets/gacha_crystal/magic_stone_crystal.png?v=20261227_145" alt="魔法石" draggable="false" /><b>${this.magicStones}</b>`;
+        this.dom.hubStonePill.innerHTML = `<img class="tp-img-ico magic-stone-ico" src="assets/gacha_crystal/magic_stone_crystal.webp?v=20261227_145" alt="魔法石" draggable="false" loading="lazy" decoding="async" /><b>${this.magicStones}</b>`;
       }
       if (this.dom.hubSubStones) {
         this.dom.hubSubStones.textContent = String(this.magicStones || 0);
@@ -2374,7 +2374,7 @@ window.AetherSpire = window.AetherSpire || {};
             curtain.setAttribute('aria-modal', 'true');
             curtain.innerHTML = `
               <div class="egc-card">
-                <img class="egc-ico" src="assets/settings_ui/set_ico_exit.png?v=20261227_163" alt="結束遊戲" draggable="false" />
+                <img class="egc-ico" src="assets/settings_ui/set_ico_exit.png?v=20261227_163" alt="結束遊戲" draggable="false" loading="lazy" decoding="async" />
                 <h2>已安全結束《星穹聖塔》</h2>
                 <p>您的冒險進度已自動儲存。<br />因手機瀏覽器安全限制，若此分頁未自動關閉，請直接向上滑動或點擊分頁列「✕」關閉即可。</p>
                 <button id="btn-exit-resume" type="button" class="gothic-btn gold-btn egc-resume-btn">返回遊戲</button>
@@ -2957,8 +2957,8 @@ window.AetherSpire = window.AetherSpire || {};
         const lockTxt = document.getElementById('zoom-lock-txt');
         if (lockIco) {
           lockIco.src = isLocked
-            ? 'assets/modal_ui/mdl_ico_lock_closed.png?v=20261227_94'
-            : 'assets/modal_ui/mdl_ico_lock_open.png?v=20261227_94';
+            ? 'assets/modal_ui/mdl_ico_lock_closed.webp?v=20261227_94'
+            : 'assets/modal_ui/mdl_ico_lock_open.webp?v=20261227_94';
         }
         if (lockTxt) {
           lockTxt.textContent = isLocked ? '已上鎖保護' : '點擊上鎖';
@@ -2978,7 +2978,7 @@ window.AetherSpire = window.AetherSpire || {};
         ${card.quote ? `<p class="cz-quote">${card.quote}</p>` : ''}
         <div class="cz-lore-box">
           <div class="cz-lore-head">
-            <h4><img class="tos-inline-ico" src="assets/hub_ui/nav_compendium.png?v=20261226_76" alt="" draggable="false" />角色簡介與背景故事</h4>
+            <h4><img class="tos-inline-ico" src="assets/hub_ui/nav_compendium.webp?v=20261226_76" alt="" draggable="false" loading="lazy" decoding="async" />角色簡介與背景故事</h4>
             <span class="cz-origin-pill">${lore.origin}</span>
           </div>
           <p class="cz-bio-text"><b>簡介：</b>${lore.bio}</p>
@@ -2991,14 +2991,14 @@ window.AetherSpire = window.AetherSpire || {};
           <div><span>技能冷卻</span><b>CD ${inst.cdMax}</b></div>
         </div>
         <div class="cz-section-box">
-          <h4><img class="tos-inline-ico" src="assets/battle_ui/crown_top.png?v=20261226_78" alt="" draggable="false" />隊長技能：${card.leaderSkillName || '星穹守護'}</h4>
+          <h4><img class="tos-inline-ico" src="assets/battle_ui/crown_top.webp?v=20261226_78" alt="" draggable="false" loading="lazy" decoding="async" />隊長技能：${card.leaderSkillName || '星穹守護'}</h4>
           <p>${card.leaderSkillDesc || '全隊攻守強化。'}</p>
         </div>
         <div class="cz-section-box">
-          <h4><img class="tos-inline-ico" src="assets/modal_ui/mdl_ico_skill_emblem.png?v=20261227_94" alt="" draggable="false" />主動絕招一覽（共 ${(card.skills || []).length} 招）</h4>
+          <h4><img class="tos-inline-ico" src="assets/modal_ui/mdl_ico_skill_emblem.webp?v=20261227_94" alt="" draggable="false" loading="lazy" decoding="async" />主動絕招一覽（共 ${(card.skills || []).length} 招）</h4>
           ${(card.skills || []).map((sk, i) => `
             <div class="cz-skill-row">
-              <div class="cz-skill-head"><span class="cz-skill-name-wrap"><img class="tos-inline-ico" src="${hexIconUrl}" alt="" draggable="false" />${i + 1}. ${sk.name}</span><span class="cz-skill-tag">${sk.tag}</span></div>
+              <div class="cz-skill-head"><span class="cz-skill-name-wrap"><img class="tos-inline-ico" src="${hexIconUrl}" alt="" draggable="false" loading="lazy" decoding="async" />${i + 1}. ${sk.name}</span><span class="cz-skill-tag">${sk.tag}</span></div>
               <p>${sk.desc}</p>
             </div>
           `).join('')}
@@ -3039,7 +3039,7 @@ window.AetherSpire = window.AetherSpire || {};
       if (hint) {
         const need = mode === 5 ? 20 : 5;
         const hasEnough = (this.magicStones || 0) >= need;
-        const stIco = `<img class="magic-stone-ico" src="assets/gacha_crystal/magic_stone_crystal.png?v=20261227_145" alt="石" draggable="false" />`;
+        const stIco = `<img class="magic-stone-ico" src="assets/gacha_crystal/magic_stone_crystal.webp?v=20261227_145" alt="石" draggable="false" loading="lazy" decoding="async" />`;
         if (mode === 5) {
           hint.innerHTML = hasEnough
             ? `✦ 點擊金水晶・確認五連抽（${stIco} 20） ✦`
@@ -3325,7 +3325,7 @@ window.AetherSpire = window.AetherSpire || {};
     _buildGachaCardBackHtml(tier) {
       const src = this._getGachaCardBackArt(tier);
       const alt = tier === 'blackgold' ? '黑金卡背' : tier === 'ssr' ? 'SSR 金卡卡背' : '翡翠銀卡卡背';
-      return `<img class="gfc-back-art" src="${src}" alt="${alt}" decoding="async" />`;
+      return `<img class="gfc-back-art" src="${src}" alt="${alt}" decoding="async" loading="lazy" />`;
     }
 
     _startGachaVfxLoop(bestTier) {
@@ -3611,7 +3611,7 @@ window.AetherSpire = window.AetherSpire || {};
               </div>
               <div class="gfc-face gfc-front">
                 <div class="gfc-art-box">
-                  <img src="${card.portrait}" alt="${card.name}" />
+                  <img src="${card.portrait}" alt="${card.name}" loading="lazy" decoding="async" />
                   ${isNew ? '<span class="gfc-badge-new">NEW!</span>' : '<span class="gfc-badge-dup">+1 素材</span>'}
                   ${NS.renderElementGemBadge(card.element, 'gfc-el-orb')}
                   <span class="gfc-no-pill">${card.cardNo || 'No.000'}</span>
@@ -3956,9 +3956,9 @@ window.AetherSpire = window.AetherSpire || {};
         btn.style.top = `${yPct.toFixed(1)}%`;
         btn.title = `第 ${i + 1} 封印《${ch.shortTitle || ch.title}》（已通關 ${chCleared}/${stages.length} 關）`;
         const orbInner = !isUnlocked
-          ? `<img class="san-lock-img" src="assets/hub_ui/seal_lock.png?v=20261226_76" alt="未解鎖" draggable="false" />`
+          ? `<img class="san-lock-img" src="assets/hub_ui/seal_lock.png?v=20261226_76" alt="未解鎖" draggable="false" loading="lazy" decoding="async" />`
           : isCurrent
-            ? `<img class="san-star-img" src="assets/hub_ui_v2/seal_star_v2.png?v=20261227_152" alt="當前封印" draggable="false" />`
+            ? `<img class="san-star-img" src="assets/hub_ui_v2/seal_star_v2.png?v=20261227_152" alt="當前封印" draggable="false" loading="lazy" decoding="async" />`
             : `<span class="san-orb-digit">${arcIcons[i]}</span>`;
         btn.innerHTML = `
           <span class="san-num">${i + 1}</span>
@@ -3993,7 +3993,7 @@ window.AetherSpire = window.AetherSpire || {};
                 <small>${q.desc}（${q.cur} / ${q.req}）</small>
               </div>
               <button type="button" class="gothic-btn ${ready ? 'gold-btn' : 'secondary-btn'} hqr-btn" data-claim-quest="${q.id}" ${ready ? '' : 'disabled'}>
-                ${claimed ? '✅ 已領取' : ready ? `領取 <img class="magic-stone-ico" src="assets/gacha_crystal/magic_stone_crystal.png?v=20261227_145" alt="石" draggable="false" />+${q.rewardStones}` : `<img class="magic-stone-ico" src="assets/gacha_crystal/magic_stone_crystal.png?v=20261227_145" alt="石" draggable="false" />+${q.rewardStones}`}
+                ${claimed ? '✅ 已領取' : ready ? `領取 <img class="magic-stone-ico" src="assets/gacha_crystal/magic_stone_crystal.webp?v=20261227_145" alt="石" draggable="false" loading="lazy" decoding="async" />+${q.rewardStones}` : `<img class="magic-stone-ico" src="assets/gacha_crystal/magic_stone_crystal.webp?v=20261227_145" alt="石" draggable="false" loading="lazy" decoding="async" />+${q.rewardStones}`}
               </button>
             </div>
           `;
@@ -4103,8 +4103,8 @@ window.AetherSpire = window.AetherSpire || {};
         const lvMax = ch.stages[9].recommendedLv || 19;
         const usePurpleRing = isCurrent || (isUpper && localIdx === 4);
         const ringImg = usePurpleRing
-          ? 'assets/world_map_v2/wm_node_ring_purple.png?v=20261227_158'
-          : 'assets/world_map_v2/wm_node_ring_gold.png?v=20261227_158';
+          ? 'assets/world_map_v2/wm_node_ring_purple.webp?v=20261227_158'
+          : 'assets/world_map_v2/wm_node_ring_gold.webp?v=20261227_158';
 
         const node = document.createElement('button');
         node.type = 'button';
@@ -4113,8 +4113,8 @@ window.AetherSpire = window.AetherSpire || {};
         node.style.top = pos.top;
         node.innerHTML = `
           <div class="mp-medallion is-ai-ring">
-            <img class="mp-boss-img" src="${ch.bossPortrait}" alt="${ch.bossName}" />
-            <img class="mp-ring-frame" src="${ringImg}" alt="" draggable="false" aria-hidden="true" />
+            <img class="mp-boss-img" src="${ch.bossPortrait}" alt="${ch.bossName}" loading="lazy" decoding="async" />
+            <img class="mp-ring-frame" src="${ringImg}" alt="" draggable="false" aria-hidden="true" loading="lazy" decoding="async" />
             <span class="mp-el-badge" style="background:${elMeta.color}">${elMeta.name}</span>
             ${isCurrent ? '<span class="mp-here-tag">目前所在</span>' : ''}
           </div>
@@ -4139,7 +4139,7 @@ window.AetherSpire = window.AetherSpire || {};
           qb.type = 'button';
           qb.className = `wm-quick-seal ${isCurrent ? 'is-active' : ''}`;
           qb.innerHTML = `
-            <img src="${ch.bossPortrait}" alt="${ch.shortTitle}" />
+            <img src="${ch.bossPortrait}" alt="${ch.shortTitle}" loading="lazy" decoding="async" />
             <div class="wmq-meta">
               <div class="wmq-top"><span class="wmq-el" style="background:${elMeta.color}">${elMeta.name}</span><b>${ch.roman}. ${ch.shortTitle}</b></div>
               <small>${clearedCount}/10 關・推薦 Lv.${lvMin}+</small>
@@ -4418,7 +4418,7 @@ window.AetherSpire = window.AetherSpire || {};
         slotBtn.className = `tb-slot-btn rarity-${tier.key} ${isSelected ? 'is-selected-slot' : ''}`;
         slotBtn.innerHTML = `
           <div class="tbs-art">
-            <img src="${h.portrait}" alt="${h.shortName}" />
+            <img src="${h.portrait}" alt="${h.shortName}" loading="lazy" decoding="async" />
             <span class="tbs-role">${roleTag}</span>
             ${NS.renderElementGemBadge(h.element, 'tbs-el')}
             ${h.evolved ? '<span class="evo-mini-tag">✦解放</span>' : ''}
@@ -4818,7 +4818,7 @@ window.AetherSpire = window.AetherSpire || {};
 
       this.dom.fusionTargetPreview.innerHTML = `
         <div class="ftp-head">
-          <img src="${targetHero.portrait}" alt="${targetHero.name}" />
+          <img src="${targetHero.portrait}" alt="${targetHero.name}" loading="lazy" decoding="async" />
           <div>
             <div class="ftp-name">${NS.renderElementGemBadge(targetHero.element, 'el-chip')} ${targetHero.name}${targetHero.evolved ? ' <em class="evo-badge-inline">✦潛能解放</em>' : ''}</div>
             <div class="ftp-skill-name">主動技：${targetHero.skillName}（威力 +${curPow}%${nextPow > curPow ? ` → <b>+${nextPow}%</b>` : ''}）</div>
@@ -4842,7 +4842,7 @@ window.AetherSpire = window.AetherSpire || {};
           ${
             targetHero.evolved
               ? '<span class="evo-done-note">👑 已完成潛能解放：三圍 +35%・CD -1・黑金流光框・普攻破強化盾！</span>'
-              : `<button id="btn-evolve-hero" type="button" class="gothic-btn evolve-btn" ${canEvolve ? '' : 'disabled'}>✨ 潛能解放（需 Lv.5 ＋ <img class="magic-stone-ico" src="assets/gacha_crystal/magic_stone_crystal.png?v=20261227_145" alt="石" draggable="false" />5 魔法石）</button>
+              : `<button id="btn-evolve-hero" type="button" class="gothic-btn evolve-btn" ${canEvolve ? '' : 'disabled'}>✨ 潛能解放（需 Lv.5 ＋ <img class="magic-stone-ico" src="assets/gacha_crystal/magic_stone_crystal.webp?v=20261227_145" alt="石" draggable="false" loading="lazy" decoding="async" />5 魔法石）</button>
                  <small class="evo-hint">解放後永久三圍 +35%、CD -1、升級黑金框並無視強化盾！</small>`
           }
         </div>
@@ -4867,7 +4867,7 @@ window.AetherSpire = window.AetherSpire || {};
             slotBtn.className = `fusion-tray-slot filled ${item.sameEl ? 'same-el' : ''}`;
             slotBtn.title = `點擊移除 1 張【${item.name}】`;
             slotBtn.innerHTML = `
-              <img src="${item.portrait}" alt="${item.name}" />
+              <img src="${item.portrait}" alt="${item.name}" loading="lazy" decoding="async" />
               ${NS.renderElementGemBadge(item.element, 'fts-el')}
               <span class="fts-rm">✕</span>
             `;
@@ -5172,7 +5172,7 @@ window.AetherSpire = window.AetherSpire || {};
         el.style.setProperty('--rot', `${rot}deg`);
         el.style.zIndex = `${20 + idx}`;
         el.innerHTML = `
-          <img src="${sc.portrait}" alt="${sc.name}" />
+          <img src="${sc.portrait}" alt="${sc.name}" loading="lazy" decoding="async" />
           ${NS.renderElementGemBadge(sc.element, 'fcm-el')}
           <span class="fcm-idx">${idx + 1}</span>
         `;
@@ -5588,7 +5588,7 @@ window.AetherSpire = window.AetherSpire || {};
       // 2. Render Selected Chapter Demon Lord Preview Banner
       const ch = NS.CHAPTERS[this.modalChapterIndex];
       this.dom.chapterBossBanner.innerHTML = `
-        <img src="${ch.bossPortrait}" alt="${ch.bossName}" class="ch-boss-full-preview"/>
+        <img src="${ch.bossPortrait}" alt="${ch.bossName}" class="ch-boss-full-preview" loading="lazy" decoding="async" />
         <div class="ch-boss-banner-info">
           <div class="ch-boss-banner-top">
             <strong>${ch.title}</strong>
@@ -5769,7 +5769,7 @@ window.AetherSpire = window.AetherSpire || {};
           btn.dataset.relicId = relic.id;
           btn.innerHTML = `
             <div class="rpc-top-row">
-              <img class="rpc-ico" src="assets/modal_ui/mdl_ico_relic_chalice.png?v=20261227_94" alt="" draggable="false" />
+              <img class="rpc-ico" src="assets/modal_ui/mdl_ico_relic_chalice.webp?v=20261227_94" alt="" draggable="false" loading="lazy" decoding="async" />
               <span class="rpc-tier">${relic.tierLabel || '古代聖遺物'}</span>
             </div>
             <h3 class="rpc-name">${relic.name}</h3>
@@ -6031,8 +6031,8 @@ window.AetherSpire = window.AetherSpire || {};
       }
       if (this.dom.storySideBadge) {
         const cleanBadge = String(slide.sideBadge || (isEnemy ? '魔王陣營' : '主角團')).replace(/^[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\uFE0F\u200D\s]+/u, '').trim() || (isEnemy ? '魔王陣營' : '主角團');
-        const badgeIco = isEnemy ? 'assets/battle_ui/crown_top.png?v=20261226_78' : 'assets/victory_ui/vic_ico_crossed_swords.png?v=20261227_92';
-        this.dom.storySideBadge.innerHTML = `<img class="tos-inline-ico" src="${badgeIco}" alt="" draggable="false" /><span>${cleanBadge}</span>`;
+        const badgeIco = isEnemy ? 'assets/battle_ui/crown_top.webp?v=20261226_78' : 'assets/victory_ui/vic_ico_crossed_swords.webp?v=20261227_92';
+        this.dom.storySideBadge.innerHTML = `<img class="tos-inline-ico" src="${badgeIco}" alt="" draggable="false" loading="lazy" decoding="async" /><span>${cleanBadge}</span>`;
       }
       if (this.dom.storyCounter) {
         this.dom.storyCounter.textContent = `${this.storyIndex + 1} / ${slides.length}`;
@@ -6334,7 +6334,7 @@ window.AetherSpire = window.AetherSpire || {};
         const avatarUrl = NS.getBattleAvatarUrl ? NS.getBattleAvatarUrl(hero.portrait) : hero.portrait;
         card.innerHTML = `
           <div class="hero-frame">
-            <img src="${avatarUrl}" data-fallback-src="${hero.portrait}" onerror="if(this.dataset.fallbackSrc&&this.src!==this.dataset.fallbackSrc){this.src=this.dataset.fallbackSrc;}" alt="${hero.name}" class="hero-img"/>
+            <img src="${avatarUrl}" data-fallback-src="${hero.portrait}" onerror="if(this.dataset.fallbackSrc&&this.src!==this.dataset.fallbackSrc){this.src=this.dataset.fallbackSrc;}" alt="${hero.name}" class="hero-img" loading="lazy" decoding="async" />
             ${NS.renderElementGemBadge(hero.element, 'hero-el-dot')}
             ${ready ? '' : `<span class="hero-cd-badge">CD ${hero.cd}</span>`}
           </div>
@@ -6477,7 +6477,7 @@ window.AetherSpire = window.AetherSpire || {};
               </div>
               ${enemy.inPhase2 ? '<div class="boss-frenzy-ring" aria-hidden="true"></div>' : ''}
               <div class="enemy-ground-shadow" aria-hidden="true"></div>
-              <img src="${(typeof NS.getEnemyCutoutUrl === 'function' ? NS.getEnemyCutoutUrl(enemy.portrait) : enemy.portrait)}" onerror="this.onerror=null;this.src='${enemy.portrait}'" alt="${enemy.name}" class="enemy-full-sprite is-cutout-sprite ${String(enemy.portrait || '').includes('_cg.jpg') ? 'is-cg-art' : ''}"/>
+              <img src="${(typeof NS.getEnemyCutoutUrl === 'function' ? NS.getEnemyCutoutUrl(enemy.portrait) : enemy.portrait)}" onerror="this.onerror=null;this.src='${enemy.portrait}'" alt="${enemy.name}" class="enemy-full-sprite is-cutout-sprite ${String(enemy.portrait || '').includes('_cg.jpg') ? 'is-cg-art' : ''}" loading="lazy" decoding="async" />
               <div class="enemy-card-fx-overlay" aria-hidden="true"></div>
               <div class="enemy-spark-field" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
               <div class="enemy-cd-float ${enemy.cd <= 1 ? 'danger' : ''} ${enemy.inPhase2 ? 'is-frenzy-cd' : ''}" title="${enemy.name}・行動倒數 CD ${enemy.cd}">
@@ -6508,7 +6508,7 @@ window.AetherSpire = window.AetherSpire || {};
       const elMeta = NS.ELEMENTS[enemy.element];
       this.dom.inspectorCard.innerHTML = `
         <div class="insp-profile">
-          <img src="${enemy.portrait}" alt="${enemy.name}" class="insp-thumb"/>
+          <img src="${enemy.portrait}" alt="${enemy.name}" class="insp-thumb" loading="lazy" decoding="async" />
           <div>
             <div class="insp-header">
               ${NS.renderElementGemBadge(enemy.element, 'el-chip')}
@@ -6559,7 +6559,7 @@ window.AetherSpire = window.AetherSpire || {};
       const atkStyleLabel = this._getAttackStyleLabel(this._resolveHeroAttackStyle(hero));
       this.dom.inspectorCard.innerHTML = `
         <div class="insp-profile">
-          <img src="${hero.portrait}" alt="${hero.name}" class="insp-thumb" id="insp-zoom-thumb" style="cursor:pointer;" title="點擊放大觀看卡片大圖"/>
+          <img src="${hero.portrait}" alt="${hero.name}" class="insp-thumb" id="insp-zoom-thumb" style="cursor:pointer;" title="點擊放大觀看卡片大圖" loading="lazy" decoding="async" />
           <div>
             <div class="insp-header">
               <span class="card-no-chip">${hero.cardNo || 'No.000'}</span>
@@ -6862,7 +6862,7 @@ window.AetherSpire = window.AetherSpire || {};
         btn.type = 'button';
         btn.className = 'skill-choice-card';
         btn.innerHTML = `
-          <div class="sc-icon"><img class="sc-icon-img" src="${idx === 0 ? 'assets/modal_ui/mdl_ico_skill_emblem.png?v=20261227_94' : skillHexIco}" alt="" draggable="false" /></div>
+          <div class="sc-icon"><img class="sc-icon-img" src="${idx === 0 ? 'assets/modal_ui/mdl_ico_skill_emblem.webp?v=20261227_94' : skillHexIco}" alt="" draggable="false" loading="lazy" decoding="async" /></div>
           <div class="sc-body">
             <div class="sc-head">
               <strong>${idx + 1}. ${sk.name}</strong>
@@ -8316,7 +8316,7 @@ window.AetherSpire = window.AetherSpire || {};
           tile.className = `dc-gem-tile dc-el-${gem.type}`;
           tile.dataset.gemShape = gem.type;
           tile.innerHTML = `
-            <span class="dc-gem-svg"><img class="dc-gem-img" src="${gemImgUrl}" alt="${meta ? meta.name : gem.label}" draggable="false" /></span>
+            <span class="dc-gem-svg"><img class="dc-gem-img" src="${gemImgUrl}" alt="${meta ? meta.name : gem.label}" draggable="false" loading="lazy" decoding="async" /></span>
             <span class="dc-gem-shape-tag">${gem.label}</span>
           `;
 
@@ -10239,17 +10239,17 @@ window.AetherSpire = window.AetherSpire || {};
       }
       this.dom.resultStats.innerHTML = `
         <div class="rs-card">
-          <div class="rs-ico-wrap"><img class="rs-ico-img" src="assets/victory_ui/vic_ico_crossed_swords.png?v=20261227_92" alt="" draggable="false" /></div>
+          <div class="rs-ico-wrap"><img class="rs-ico-img" src="assets/victory_ui/vic_ico_crossed_swords.webp?v=20261227_92" alt="" draggable="false" loading="lazy" decoding="async" /></div>
           <span class="rs-lbl">通關回合</span>
           <b>${this.turnCount} 回合</b>
         </div>
         <div class="rs-card">
-          <div class="rs-ico-wrap"><img class="rs-ico-img" src="assets/victory_ui/vic_ico_lightning.png?v=20261227_92" alt="" draggable="false" /></div>
+          <div class="rs-ico-wrap"><img class="rs-ico-img" src="assets/victory_ui/vic_ico_lightning.webp?v=20261227_92" alt="" draggable="false" loading="lazy" decoding="async" /></div>
           <span class="rs-lbl">最高連擊</span>
           <b>${this.maxComboRecord} Combo</b>
         </div>
         <div class="rs-card">
-          <div class="rs-ico-wrap"><img class="rs-ico-img" src="assets/victory_ui/vic_ico_diamond.png?v=20261227_92" alt="" draggable="false" /></div>
+          <div class="rs-ico-wrap"><img class="rs-ico-img" src="assets/victory_ui/vic_ico_diamond.webp?v=20261227_92" alt="" draggable="false" loading="lazy" decoding="async" /></div>
           <span class="rs-lbl">戰利經驗</span>
           <b>+${this.runExpGained.toLocaleString()}${isVictory && this.runStonesGained > 0 ? `・+${this.runStonesGained}石` : ''}</b>
         </div>
@@ -10258,7 +10258,7 @@ window.AetherSpire = window.AetherSpire || {};
         this.dom.resultDrops.classList.remove('hidden');
         this.dom.resultDrops.innerHTML = `
           <div class="rd-title">
-            <img class="rd-title-ico" src="assets/settings_ui/set_ico_cards.png?v=20261227_90" alt="" draggable="false" />
+            <img class="rd-title-ico" src="assets/settings_ui/set_ico_cards.webp?v=20261227_90" alt="" draggable="false" loading="lazy" decoding="async" />
             <span>本關捕獲魔物卡片（共 ${this.runDroppedCards.length} 張，可於背包融合升級！）</span>
           </div>
           <div class="rd-list">${this.runDroppedCards

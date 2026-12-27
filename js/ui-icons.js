@@ -157,7 +157,7 @@ window.AetherSpire = window.AetherSpire || {};
       </svg>`,
 
     // 13. Magic Stone Gem (統一使用中央紫水晶去背縮圖!)
-    stone: `<img class="magic-stone-ico" src="assets/gacha_crystal/magic_stone_crystal.png?v=20261227_145" alt="魔法石" draggable="false" />`,
+    stone: `<img class="magic-stone-ico" src="assets/gacha_crystal/magic_stone_crystal.webp?v=20261227_145" alt="魔法石" draggable="false" />`,
 
     // 14. Hell Boss / Abyssal Flame Dragon Crest (地獄級 / 黑金)
     hell_crest: `

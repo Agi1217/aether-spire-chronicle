@@ -2999,7 +2999,7 @@ body.is-orb-dragging .battle-settings-glow-btn {
   filter: saturate(1.28) brightness(1.06) !important;
 }
 .runestone.is-burning .orb-burn-overlay {
-  background: url('../assets/board_traps/trap_burn.png?v=20261226_77') center / contain no-repeat !important;
+  background: url('../assets/board_traps/trap_burn.webp?v=20261226_77') center / contain no-repeat !important;
   animation: tsHazardBurnPulse 0.65s ease-in-out infinite alternate !important;
 }
 @keyframes tsHazardBurnPulse {
@@ -3014,7 +3014,7 @@ body.is-orb-dragging .battle-settings-glow-btn {
 }
 .runestone.is-frozen .orb-freeze-overlay {
   inset: -4% !important;
-  background: url('../assets/board_traps/trap_freeze.png?v=20261226_77') center / contain no-repeat !important;
+  background: url('../assets/board_traps/trap_freeze.webp?v=20261226_77') center / contain no-repeat !important;
   backdrop-filter: none !important;
   display: flex !important;
   align-items: flex-end !important;
@@ -3036,7 +3036,7 @@ body.is-orb-dragging .battle-settings-glow-btn {
 /* 3. ❄ 霜凍風化珠：Gemini 手繪雪花冰霜裂殼 */
 .runestone.is-weathered .orb-weather-overlay {
   inset: -4% !important;
-  background: url('../assets/board_traps/trap_weather.png?v=20261226_77') center / contain no-repeat !important;
+  background: url('../assets/board_traps/trap_weather.webp?v=20261226_77') center / contain no-repeat !important;
   display: flex !important;
   align-items: flex-end !important;
   justify-content: flex-end !important;
@@ -3065,7 +3065,7 @@ body.is-orb-dragging .battle-settings-glow-btn {
 }
 .runestone.is-shocked .orb-shock-overlay {
   inset: -7% !important;
-  background: url('../assets/board_traps/trap_shock.png?v=20261226_77') center / contain no-repeat !important;
+  background: url('../assets/board_traps/trap_shock.webp?v=20261226_77') center / contain no-repeat !important;
   animation: tsHazardShockArc 0.28s steps(2, end) infinite !important;
 }
 @keyframes tsHazardShockArc {
@@ -3084,7 +3084,7 @@ body.is-orb-dragging .battle-settings-glow-btn {
 }
 .runestone.is-locked .orb-lock-overlay {
   inset: -4% !important;
-  background: url('../assets/board_traps/trap_lock.png?v=20261226_77') center / contain no-repeat !important;
+  background: url('../assets/board_traps/trap_lock.webp?v=20261226_77') center / contain no-repeat !important;
 }
 
 /* 6. ☠ 腐蝕瘴氣珠：Gemini 手繪劇毒沼氣泡泡框 */
@@ -3093,7 +3093,7 @@ body.is-orb-dragging .battle-settings-glow-btn {
 }
 .runestone.is-miasma .orb-miasma-overlay {
   inset: -6% !important;
-  background: url('../assets/board_traps/trap_miasma.png?v=20261226_77') center / contain no-repeat !important;
+  background: url('../assets/board_traps/trap_miasma.webp?v=20261226_77') center / contain no-repeat !important;
   animation: tsHazardMiasmaPulse 1.3s ease-in-out infinite alternate !important;
 }
 @keyframes tsHazardMiasmaPulse {
@@ -3109,7 +3109,7 @@ body.is-orb-dragging .battle-settings-glow-btn {
   border-radius: 50% !important;
   box-shadow: none !important;
   font-size: 0 !important;
-  background: url('../assets/board_traps/trap_obscured.png?v=20261226_77') center / contain no-repeat !important;
+  background: url('../assets/board_traps/trap_obscured.webp?v=20261226_77') center / contain no-repeat !important;
   z-index: 6 !important;
 }
 @keyframes tsHazardShockRing {
@@ -3812,7 +3812,7 @@ body.is-orb-dragging .battle-settings-glow-btn {
 
 /* Gemini-Painted Celestial Dragonic Craft Seal Orb Frame */
 .tos-seal-orb-btn.is-battlefield-right {
-  background: url('../assets/battle_ui/dragon_seal_orb.png?v=20261226_78') center / contain no-repeat !important;
+  background: url('../assets/battle_ui/dragon_seal_orb.webp?v=20261226_78') center / contain no-repeat !important;
   border: none !important;
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.82) !important;
   border-radius: 50% !important;
@@ -4413,7 +4413,7 @@ body.is-orb-dragging .battle-settings-glow-btn {
   right: 0;
   top: -100%;
   height: 200%;
-  background: url('../assets/hub_bg_layers/hub_water_shimmer.png?v=20261227_151') center 0 / 100% 50% repeat-y;
+  background: url('../assets/hub_bg_layers/hub_water_shimmer.webp?v=20261227_151') center 0 / 100% 50% repeat-y;
   opacity: 0.82;
   animation: cwfScrollDown 1.65s linear infinite;
   will-change: transform;
@@ -4475,7 +4475,7 @@ body.is-orb-dragging .battle-settings-glow-btn {
   padding: 0 24px;
   border: none;
   border-radius: 0;
-  background: url('../assets/hub_ui/banner_title_plate.png?v=20261226_76') center / 100% 100% no-repeat;
+  background: url('../assets/hub_ui/banner_title_plate.webp?v=20261226_76') center / 100% 100% no-repeat;
   font-family: 'Noto Serif TC', serif;
   font-size: 1.06rem;
   font-weight: 900;
@@ -4788,7 +4788,7 @@ body.is-orb-dragging .battle-settings-glow-btn {
   padding: 0 24px;
   border: none !important;
   border-radius: 0 !important;
-  background: url('../assets/hub_ui/btn_sortie_plate.png?v=20261226_76') center / 100% 100% no-repeat !important;
+  background: url('../assets/hub_ui/btn_sortie_plate.webp?v=20261226_76') center / 100% 100% no-repeat !important;
   box-shadow: none !important;
   filter: drop-shadow(0 6px 18px rgba(0, 0, 0, 0.88)) drop-shadow(0 0 16px rgba(250, 204, 21, 0.42));
   display: flex;
@@ -4911,7 +4911,7 @@ body.is-orb-dragging .battle-settings-glow-btn {
   right: -4px;
   bottom: -2px;
   height: 108px;
-  background: url('../assets/hub_ui_v2/hub_dock_arch_frame.png?v=20261227_152') center bottom / 100% 100% no-repeat;
+  background: url('../assets/hub_ui_v2/hub_dock_arch_frame.webp?v=20261227_152') center bottom / 100% 100% no-repeat;
   pointer-events: none;
   z-index: 1;
   filter: drop-shadow(0 -4px 12px rgba(0, 0, 0, 0.85));
@@ -5673,10 +5673,10 @@ body.is-orb-dragging .battle-settings-glow-btn {
   text-shadow: 0 2px 6px rgba(0, 0, 0, 0.98) !important;
 }
 .gs-btn-single {
-  background-image: url('../assets/gacha_crystal/gacha_btn_single_frame.png?v=20261227_148') !important;
+  background-image: url('../assets/gacha_crystal/gacha_btn_single_frame.webp?v=20261227_148') !important;
 }
 .gs-btn-multi {
-  background-image: url('../assets/gacha_crystal/gacha_btn_multi_frame.png?v=20261227_148') !important;
+  background-image: url('../assets/gacha_crystal/gacha_btn_multi_frame.webp?v=20261227_148') !important;
 }
 .gs-btn-single.is-selected-mode {
   filter: drop-shadow(0 0 14px rgba(192, 132, 252, 0.72)) drop-shadow(0 6px 14px rgba(0, 0, 0, 0.9)) brightness(1.10) !important;
@@ -5848,7 +5848,7 @@ body.is-orb-dragging .battle-settings-glow-btn {
   position: relative !important;
   width: min(390px, 94%) !important;
   margin: 0 auto !important;
-  background: url('../assets/title_ui/ts_btn_start_plate.png?v=20261227_88') center / 100% 100% no-repeat !important;
+  background: url('../assets/title_ui/ts_btn_start_plate.webp?v=20261227_88') center / 100% 100% no-repeat !important;
   border: none !important;
   border-radius: 0 !important;
   box-shadow: none !important;
@@ -6353,26 +6353,26 @@ body.is-orb-dragging .battle-settings-glow-btn {
 .gs-btn-single {
   border: none !important;
   box-shadow: none !important;
-  background: transparent url('../assets/gacha_crystal/gacha_btn_single_frame.png?v=20261227_148') center / 100% 100% no-repeat !important;
+  background: transparent url('../assets/gacha_crystal/gacha_btn_single_frame.webp?v=20261227_148') center / 100% 100% no-repeat !important;
   filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.85)) brightness(0.95) !important;
 }
 .gs-btn-single.is-selected-mode {
   border: none !important;
   box-shadow: none !important;
-  background: transparent url('../assets/gacha_crystal/gacha_btn_single_frame.png?v=20261227_148') center / 100% 100% no-repeat !important;
+  background: transparent url('../assets/gacha_crystal/gacha_btn_single_frame.webp?v=20261227_148') center / 100% 100% no-repeat !important;
   filter: drop-shadow(0 0 14px rgba(192, 132, 252, 0.78)) drop-shadow(0 6px 14px rgba(0, 0, 0, 0.9)) brightness(1.12) !important;
   transform: translateY(-2px) scale(1.02) !important;
 }
 .gs-btn-multi {
   border: none !important;
   box-shadow: none !important;
-  background: transparent url('../assets/gacha_crystal/gacha_btn_multi_frame.png?v=20261227_148') center / 100% 100% no-repeat !important;
+  background: transparent url('../assets/gacha_crystal/gacha_btn_multi_frame.webp?v=20261227_148') center / 100% 100% no-repeat !important;
   filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.85)) brightness(0.96) !important;
 }
 .gs-btn-multi.is-selected-mode {
   border: none !important;
   box-shadow: none !important;
-  background: transparent url('../assets/gacha_crystal/gacha_btn_multi_frame.png?v=20261227_148') center / 100% 100% no-repeat !important;
+  background: transparent url('../assets/gacha_crystal/gacha_btn_multi_frame.webp?v=20261227_148') center / 100% 100% no-repeat !important;
   filter: drop-shadow(0 0 18px rgba(250, 204, 21, 0.88)) drop-shadow(0 6px 14px rgba(0, 0, 0, 0.92)) brightness(1.16) !important;
   transform: translateY(-2px) scale(1.02) !important;
 }
@@ -9393,7 +9393,7 @@ button, .csh-wing-btn, .csh-hex-btn, .tos-dock-btn {
   width: clamp(78px, 21.5vw, 94px) !important;
   height: clamp(68px, 18.5vw, 80px) !important;
   padding: 0 4px !important;
-  background: url('../assets/world_map_v2/wm_tab_shield.png?v=20261227_157') center / contain no-repeat !important;
+  background: url('../assets/world_map_v2/wm_tab_shield.webp?v=20261227_157') center / contain no-repeat !important;
   display: flex !important;
   align-items: center !important;
   justify-content: center !important;
@@ -9418,7 +9418,7 @@ button, .csh-wing-btn, .csh-hex-btn, .tos-dock-btn {
   max-width: clamp(190px, 53vw, 246px) !important;
   height: clamp(54px, 14.8vw, 66px) !important;
   padding: 0 28px !important;
-  background: url('../assets/world_map_v2/wm_btn_back_banner.png?v=20261227_157') center / 100% 100% no-repeat !important;
+  background: url('../assets/world_map_v2/wm_btn_back_banner.webp?v=20261227_157') center / 100% 100% no-repeat !important;
   display: flex !important;
   align-items: center !important;
   justify-content: center !important;
@@ -9618,7 +9618,7 @@ button, .csh-wing-btn, .csh-hex-btn, .tos-dock-btn {
   right: -2px !important;
   bottom: 0 !important;
   height: calc(118px + env(safe-area-inset-bottom, 0px)) !important;
-  background: url('../assets/hub_ui_v3/hub_dock_frame_v3.png?v=20261227_168') center bottom / 100% 100% no-repeat !important;
+  background: url('../assets/hub_ui_v3/hub_dock_frame_v3.webp?v=20261227_168') center bottom / 100% 100% no-repeat !important;
   pointer-events: none !important;
   z-index: 1 !important;
   filter: drop-shadow(0 -4px 12px rgba(0, 0, 0, 0.88)) !important;

@@ -491,7 +491,7 @@
       this.crystalTex = {
         violetCore: this.texLoader.load('assets/gacha_crystal/crystal_core_violet.jpg?v=20261226_86'),
         goldCore: this.texLoader.load('assets/gacha_crystal/crystal_core_gold.jpg?v=20261226_86'),
-        flare: this.texLoader.load('assets/gacha_crystal/crystal_flare_star.png?v=20261226_86')
+        flare: this.texLoader.load('assets/gacha_crystal/crystal_flare_star.webp?v=20261226_86')
       };
 
       // Mode state ('violet' = Single Pull 1, 'gold' = Multi Pull 5)
@@ -910,7 +910,7 @@
         this.crystalTex = {
           violetCore: this.texLoader.load('assets/gacha_crystal/crystal_core_violet.jpg?v=20261226_86'),
           goldCore: this.texLoader.load('assets/gacha_crystal/crystal_core_gold.jpg?v=20261226_86'),
-          flare: this.texLoader.load('assets/gacha_crystal/crystal_flare_star.png?v=20261226_86')
+          flare: this.texLoader.load('assets/gacha_crystal/crystal_flare_star.webp?v=20261226_86')
         };
       }
       this.cardBoxObj = build3DMagicCrystalGroup(this.crystalTex, this.glowTex);
