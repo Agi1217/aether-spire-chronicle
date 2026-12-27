@@ -2362,16 +2362,42 @@ window.AetherSpire = window.AetherSpire || {};
           toggleSettingsMenu(false);
 
           // Attempt to close current browser tab/window immediately
-          try { window.open('', '_self'); } catch (_) {}
+          // NOTE: Do NOT call window.open('', '_self') — Chromium/Safari treats '' as a page reload!
           try { window.close(); } catch (_) {}
           try { self.close(); } catch (_) {}
 
           // Graceful fallback if iOS Safari / browser blocks closing a manually opened tab
           setTimeout(() => {
-            if (!window.closed && this.dom.exitGameCurtain) {
-              this.dom.exitGameCurtain.classList.remove('hidden');
+            if (!window.closed) {
+              let curtain = document.getElementById('exit-game-curtain');
+              if (!curtain || !curtain.querySelector('.egc-card')) {
+                if (!curtain) {
+                  curtain = document.createElement('div');
+                  curtain.id = 'exit-game-curtain';
+                  document.body.appendChild(curtain);
+                }
+                curtain.className = 'exit-game-curtain';
+                curtain.setAttribute('role', 'dialog');
+                curtain.setAttribute('aria-modal', 'true');
+                curtain.innerHTML = `
+                  <div class="egc-card">
+                    <img class="egc-ico" src="assets/settings_ui/set_ico_exit.png?v=20261227_164" alt="結束遊戲" draggable="false" />
+                    <h2>已安全結束《星穹聖塔》</h2>
+                    <p>您的冒險進度已自動儲存。<br />因手機瀏覽器安全限制，若此分頁未自動關閉，請直接向上滑動或點擊分頁列「✕」關閉即可。</p>
+                    <button id="btn-exit-resume" type="button" class="gothic-btn gold-btn egc-resume-btn">返回遊戲</button>
+                  </div>`;
+                const rbtn = curtain.querySelector('#btn-exit-resume');
+                if (rbtn) {
+                  rbtn.addEventListener('click', () => {
+                    curtain.classList.add('hidden');
+                    if (NS.sound && NS.sound.starClick) NS.sound.starClick();
+                    if (this._syncHubBgm) this._syncHubBgm();
+                  });
+                }
+              }
+              curtain.classList.remove('hidden');
             }
-          }, 180);
+          }, 160);
         });
       }
       if (this.dom.btnExitResume) {
