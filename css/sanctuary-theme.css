@@ -9593,6 +9593,150 @@ button, .csh-wing-btn, .csh-hex-btn, .tos-dock-btn {
    20 Gemini stage backdrops + V3 transparent half-body cutouts + Gemini Gold UI
    Strictly matches Ref 1 (single), Ref 2 (narration), Ref 3 (dual speaker)
    ===================================================================== */
+/* =====================================================================
+   BOTTOM NAVIGATION DOCK V3 (v=20261227_168) — STRICT MATCH TO REF 2!
+   Spacious tall dark-slate-navy bar with ALL 4 side icons 100% INSIDE frame
+   & bold hero purple cosmic orb nestled centered inside domed gold arch
+   ===================================================================== */
+.tos-bottom-dock.is-celestial-nav.is-arch-dock.is-dock-v3 {
+  position: relative !important;
+  height: calc(82px + env(safe-area-inset-bottom, 0px)) !important;
+  padding: 0 10px calc(7px + env(safe-area-inset-bottom, 0px)) !important;
+  display: grid !important;
+  grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+  align-items: end !important;
+  background: linear-gradient(180deg, #0b1426 0%, #060b16 100%) !important;
+  border-top: none !important;
+  box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.88) !important;
+  overflow: visible !important;
+  z-index: 20 !important;
+}
+.tos-bottom-dock.is-celestial-nav.is-arch-dock.is-dock-v3::before {
+  content: '' !important;
+  position: absolute !important;
+  left: -2px !important;
+  right: -2px !important;
+  bottom: 0 !important;
+  height: calc(118px + env(safe-area-inset-bottom, 0px)) !important;
+  background: url('../assets/hub_ui_v3/hub_dock_frame_v3.png?v=20261227_168') center bottom / 100% 100% no-repeat !important;
+  pointer-events: none !important;
+  z-index: 1 !important;
+  filter: drop-shadow(0 -4px 12px rgba(0, 0, 0, 0.88)) !important;
+}
+.tos-bottom-dock.is-celestial-nav.is-arch-dock.is-dock-v3 .tos-dock-btn.is-nav-slot {
+  position: relative !important;
+  z-index: 4 !important;
+  height: 68px !important;
+  padding: 0 0 2px !important;
+  margin: 0 !important;
+  gap: 2px !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: flex-end !important;
+}
+.tos-bottom-dock.is-celestial-nav.is-arch-dock.is-dock-v3 .nav-ico {
+  width: 44px !important;
+  height: 44px !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  margin: 0 !important;
+}
+.tos-bottom-dock.is-celestial-nav.is-arch-dock.is-dock-v3 .nav-img-ico {
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: contain !important;
+  display: block !important;
+  filter: drop-shadow(0 2px 5px rgba(0, 0, 0, 0.9)) !important;
+}
+.tos-bottom-dock.is-celestial-nav.is-arch-dock.is-dock-v3 .dock-lbl {
+  font-family: 'Noto Serif TC', serif !important;
+  font-size: 0.72rem !important;
+  font-weight: 900 !important;
+  line-height: 1.15 !important;
+  color: #f3e8d0 !important;
+  text-shadow: 0 1px 4px #000 !important;
+  margin: 0 !important;
+}
+.tos-bottom-dock.is-celestial-nav.is-arch-dock.is-dock-v3 .tos-dock-btn.is-nav-slot.active .dock-lbl {
+  color: #fef08a !important;
+}
+.tos-bottom-dock.is-celestial-nav.is-arch-dock.is-dock-v3 .tos-dock-btn.is-nav-slot .bp-count-pill {
+  position: absolute !important;
+  top: 2px !important;
+  right: 6px !important;
+  min-width: 22px !important;
+  height: 18px !important;
+  padding: 0 5px !important;
+  font-size: 0.62rem !important;
+  line-height: 16px !important;
+  border: 1.2px solid #fff7ed !important;
+  z-index: 8 !important;
+}
+.tos-bottom-dock.is-celestial-nav.is-arch-dock.is-dock-v3 .is-center-summon-orb {
+  position: relative !important;
+  z-index: 6 !important;
+  width: 82px !important;
+  height: 104px !important;
+  margin: -26px auto 0 !important;
+  padding: 0 0 2px !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: flex-end !important;
+  border: none !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+.tos-bottom-dock.is-celestial-nav.is-arch-dock.is-dock-v3 .is-center-summon-orb .cso-ico {
+  position: absolute !important;
+  top: 4px !important;
+  left: 50% !important;
+  transform: translateX(-50%) !important;
+  width: 78px !important;
+  height: 78px !important;
+  margin: 0 !important;
+  z-index: 3 !important;
+}
+.tos-bottom-dock.is-celestial-nav.is-arch-dock.is-dock-v3 .cso-orb-img {
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: contain !important;
+  display: block !important;
+  filter: drop-shadow(0 0 12px rgba(192, 132, 252, 0.85)) drop-shadow(0 4px 10px rgba(0, 0, 0, 0.92)) !important;
+}
+.tos-bottom-dock.is-celestial-nav.is-arch-dock.is-dock-v3 .is-center-summon-orb .dock-lbl {
+  position: relative !important;
+  z-index: 5 !important;
+  font-size: 0.74rem !important;
+  font-weight: 900 !important;
+  color: #fffbeb !important;
+  margin: 0 !important;
+  text-shadow: 0 0 8px rgba(250, 204, 21, 0.9), 0 1px 4px #000 !important;
+}
+
+/* Also give hub CTA row crisp breathing room above the taller v3 dock */
+.celestial-spire-hub .csh-cta-row {
+  padding-bottom: 30px !important;
+}
+@media (max-width: 400px) and (max-height: 740px) {
+  .tos-bottom-dock.is-celestial-nav.is-arch-dock.is-dock-v3 {
+    height: calc(74px + env(safe-area-inset-bottom, 0px)) !important;
+  }
+  .tos-bottom-dock.is-celestial-nav.is-arch-dock.is-dock-v3::before {
+    height: calc(106px + env(safe-area-inset-bottom, 0px)) !important;
+  }
+  .tos-bottom-dock.is-celestial-nav.is-arch-dock.is-dock-v3 .nav-ico {
+    width: 39px !important;
+    height: 39px !important;
+  }
+  .tos-bottom-dock.is-celestial-nav.is-arch-dock.is-dock-v3 .is-center-summon-orb .cso-ico {
+    width: 70px !important;
+    height: 70px !important;
+  }
+}
+
 #story-modal.is-vn-v2-backdrop {
   position: fixed !important;
   inset: 0 !important;
