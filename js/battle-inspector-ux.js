@@ -107,6 +107,116 @@ window.AetherSpire = window.AetherSpire || {};
   };
 
   // =====================================================================
+  // 0. Pull-Down Hero Runestone (角色符石 / 角色珠) Gesture
+  // Drag a party avatar DOWN into the 6x5 board -> spawns hero orb with
+  // zero step cost & trap immunity; first-match triggers +100% chase strike
+  // and 1-turn Fatigue (疲憊) on the next turn!
+  // =====================================================================
+  NS.bindHeroRuneDrag = function (cardEl, game, hero) {
+    if (!cardEl || !game || !hero) return;
+    let dragging = false;
+    let armed = false;
+    let startX = 0;
+    let startY = 0;
+    let ghost = null;
+    let activePid = null;
+
+    const cleanup = () => {
+      armed = false;
+      dragging = false;
+      activePid = null;
+      if (ghost) {
+        ghost.remove();
+        ghost = null;
+      }
+      if (game.board && game.board.boardEl) {
+        game.board.boardEl.classList.remove('is-hero-rune-target');
+      }
+    };
+
+    const moveGhost = (x, y) => {
+      if (!ghost) return;
+      ghost.style.transform = `translate3d(${x - 28}px, ${y - 28}px, 0)`;
+    };
+
+    const onMove = (e) => {
+      if (!armed || (activePid !== null && e.pointerId !== activePid)) return;
+      const dx = (e.clientX || 0) - startX;
+      const dy = (e.clientY || 0) - startY;
+      if (!dragging && dy > 16 && dy > Math.abs(dx) * 0.65) {
+        dragging = true;
+        // Suppress click & long-press modal while dragging hero rune!
+        cardEl.dataset.lpFired = '1';
+        cardEl.classList.remove('is-longpressing');
+        ghost = document.createElement('div');
+        ghost.className = `hero-rune-drag-ghost el-${hero.element || 'light'}`;
+        ghost.innerHTML = `<img src="${hero.portrait || ''}" alt="${hero.shortName || hero.name}" draggable="false" />`;
+        document.body.appendChild(ghost);
+        if (game.board && game.board.boardEl) {
+          game.board.boardEl.classList.add('is-hero-rune-target');
+        }
+        if (navigator.vibrate) {
+          try { navigator.vibrate(14); } catch {}
+        }
+      }
+      if (dragging) {
+        e.preventDefault();
+        moveGhost(e.clientX || 0, e.clientY || 0);
+      }
+    };
+
+    const detachWindowListeners = () => {
+      window.removeEventListener('pointermove', onMove, { passive: false });
+      window.removeEventListener('pointerup', finishDrag);
+      window.removeEventListener('pointercancel', onCancel);
+    };
+
+    const onCancel = () => {
+      detachWindowListeners();
+      cleanup();
+    };
+
+    const finishDrag = (e) => {
+      if (!armed || (activePid !== null && e.pointerId !== activePid)) return;
+      detachWindowListeners();
+      if (dragging) {
+        const bEl = game.board && game.board.boardEl;
+        const rect = bEl ? bEl.getBoundingClientRect() : null;
+        if (rect && (e.clientY || 0) >= rect.top - 26) {
+          const spawned = game.board.spawnHeroRuneAtClient(e.clientX || 0, e.clientY || 0, hero);
+          if (spawned) {
+            hero._usedHeroRuneThisTurn = true;
+            cardEl.classList.add('is-hero-rune-used');
+            if (typeof game._spawnFloatingText === 'function') {
+              game._spawnFloatingText(bEl, `角色珠！${hero.shortName || hero.name}`, 'levelup');
+            }
+            if (typeof game.log === 'function') {
+              game.log(`✦ 【角色符石】拉下 ${hero.shortName || hero.name} 的角色珠（不計步數・免疫燃燒／風化；首消追加 100% 追打！）`, 'gold');
+            }
+          }
+        }
+        // Keep click suppressed for this release cycle
+        setTimeout(() => { cardEl.dataset.lpFired = '0'; }, 80);
+      }
+      cleanup();
+    };
+
+    cardEl.addEventListener('pointerdown', (e) => {
+      if (e.pointerType === 'mouse' && e.button !== 0) return;
+      if (game.busy || !game.board || !game.board.inputEnabled) return;
+      if (hero.fatigueTurns > 0 || hero._usedHeroRuneThisTurn) return;
+      armed = true;
+      dragging = false;
+      activePid = e.pointerId;
+      startX = e.clientX || 0;
+      startY = e.clientY || 0;
+      window.addEventListener('pointermove', onMove, { passive: false });
+      window.addEventListener('pointerup', finishDrag);
+      window.addEventListener('pointercancel', onCancel);
+    });
+  };
+
+  // =====================================================================
   // 1. Long-Press Enemy Inspector Modal
   // =====================================================================
   NS.openEnemyQuickModal = function (game, enemy) {
@@ -217,6 +327,8 @@ window.AetherSpire = window.AetherSpire || {};
     const activeSk = (Array.isArray(hero.skills) && hero.skills[0]) || { name: hero.skillName || '主動技能', desc: hero.skillDesc || '無說明', tag: hero.skillTag || '' };
     const dualTags = Array.isArray(dualFx.dualTags) ? dualFx.dualTags : [];
     const partyStates = [];
+    if (hero.fatigueTurns > 0) partyStates.push('疲憊中（本回合攻0・不可拉角色珠）');
+    if (hero._usedHeroRuneThisTurn) partyStates.push('本回合已拉出角色珠');
     if ((buffs.teamAtkBoost || 1) > 1) partyStates.push(`全隊增傷 ×${buffs.teamAtkBoost.toFixed(1)}`);
     if ((buffs.damageReduction || 0) > 0) partyStates.push(`聖盾減傷 -${Math.round(buffs.damageReduction * 100)}%`);
     if (buffs.ignoreAllShields) partyStates.push('本回合無視全盾');

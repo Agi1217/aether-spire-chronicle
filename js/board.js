@@ -211,6 +211,49 @@ window.AetherSpire = window.AetherSpire || {};
       }
     }
 
+    spawnHeroRuneAtClient(clientX, clientY, hero) {
+      if (!this.boardEl || !hero) return null;
+      const rect = this.boardEl.getBoundingClientRect();
+      const cw = rect.width / this.cols;
+      const ch = rect.height / this.rows;
+      let c = Math.floor((clientX - rect.left) / cw);
+      let r = Math.floor((clientY - rect.top) / ch);
+      c = Math.max(0, Math.min(this.cols - 1, c));
+      r = Math.max(0, Math.min(this.rows - 1, r));
+      const orb = this.grid[r] && this.grid[r][c];
+      if (!orb) return null;
+      orb.type = hero.element || orb.type;
+      orb.enhanced = true;
+      orb.heroRune = hero.id;
+      orb.heroPortrait = hero.portrait || '';
+      orb.heroName = hero.shortName || hero.name || '';
+      // Does NOT count as a move step & safely removes all burn/weather/freeze/shock/lock/miasma/obscure traps!
+      this.clearOrbObstacles(orb);
+      const el = this.orbElements.get(orb.id);
+      if (el) {
+        this._updateOrbVisual(el, orb);
+        el.classList.add('skill-flash');
+        setTimeout(() => el.classList.remove('skill-flash'), 480);
+      }
+      if (NS.sound && typeof NS.sound.starClick === 'function') NS.sound.starClick();
+      return { r, c, orb };
+    }
+
+    clearStaleHeroRunes() {
+      for (let r = 0; r < this.rows; r++) {
+        for (let c = 0; c < this.cols; c++) {
+          const orb = this.grid[r][c];
+          if (orb && orb.heroRune) {
+            delete orb.heroRune;
+            delete orb.heroPortrait;
+            delete orb.heroName;
+            const el = this.orbElements.get(orb.id);
+            if (el) this._updateOrbVisual(el, orb);
+          }
+        }
+      }
+    }
+
     setPuzzleShield(puzzleDef) {
       this.activePuzzle = puzzleDef || null;
       if (this.puzzleOverlayEl) {
@@ -486,14 +529,19 @@ window.AetherSpire = window.AetherSpire || {};
       if (orb.shocked) el.classList.add('is-shocked');
       if (orb.miasma) el.classList.add('is-miasma');
       if (orb.obscured) el.classList.add('is-obscured');
+      if (orb.heroRune) el.classList.add('is-hero-rune');
 
       const meta = NS.ELEMENTS[orb.type];
       const gemUrl = NS.getGemImageUrl(orb.type, !!orb.enhanced);
       const gemImgHtml = `<img class="orb-gem-img ${orb.enhanced ? 'is-enhanced-gem' : 'is-normal-gem'}" src="${gemUrl}" alt="${meta ? meta.name : orb.type}" draggable="false" decoding="async" />`;
+      const heroRuneHtml = orb.heroRune
+        ? `<div class="orb-hero-rune-badge" title="角色符石：${orb.heroName || ''}（首消追加 100% 追打！）"><img src="${orb.heroPortrait || ''}" alt="${orb.heroName || ''}" draggable="false" /></div>`
+        : '';
 
       el.innerHTML = `
         <div class="orb-facet">
           ${orb.obscured ? '<div class="orb-obscured-mask" title="迷霧符石：碰觸後顯露屬性">?</div>' : gemImgHtml}
+          ${heroRuneHtml}
           ${orb.enhanced && !orb.obscured ? '<span class="orb-plus" title="強化符石 (+)">+</span>' : ''}
           ${orb.locked ? '<div class="orb-lock-overlay" title="鎖定符石：未消除會增強敵人攻擊">⛓</div>' : ''}
           ${orb.burning ? '<div class="orb-burn-overlay" title="🔥 灼熱燃燒珠：滑過扣除 10% HP（請繞路！）">🔥</div>' : ''}
@@ -1063,6 +1111,7 @@ window.AetherSpire = window.AetherSpire || {};
         clearedMiasma: 0,
         defusedFrostWeathered: 0,
         clearedAllBoardElements: new Set(),
+        clearedHeroRunes: new Set(),
         routeMetrics: { ...(this.lastRouteMetrics || { durationSec: 0, swaps: 0, backtracks: 0, zeroBacktrack: false }) }
       };
 
@@ -1110,6 +1159,10 @@ window.AetherSpire = window.AetherSpire || {};
             // ❄ 霜凍風化珠: must be cleared on first cascade pass (首消) to defuse safely!
             if (orb.weathered > 0 && cascadePass === 0) {
               summary.defusedFrostWeathered++;
+            }
+            // ✦ 角色符石 (ToS Hero Rune): first-match triggers 100% chase strike + 1-turn fatigue!
+            if (orb.heroRune && cascadePass === 0) {
+              summary.clearedHeroRunes.add(orb.heroRune);
             }
             colElementHits[c][cluster.type] = (colElementHits[c][cluster.type] || 0) + 1;
             const el = this.orbElements.get(orb.id);

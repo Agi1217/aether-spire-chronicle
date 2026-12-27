@@ -858,7 +858,10 @@ window.AetherSpire = window.AetherSpire || {};
         rcv: scaled.rcv,
         cdMax: effCdMax,
         // Authentic Tower of Saviors pacing: start at ~65% CD (min CD 2, synergetic min CD 1) so Wave 1 requires puzzling & charging skills!
-        cd: Math.max(1, Math.min(effCdMax, Math.max(2, Math.ceil(effCdMax * 0.65))) - Math.min(1, cdRed))
+        cd: Math.max(1, Math.min(effCdMax, Math.max(2, Math.ceil(effCdMax * 0.65))) - Math.min(1, cdRed)),
+        fatigueTurns: 0,
+        _pendingFatigue: false,
+        _usedHeroRuneThisTurn: false
       };
     }
 
@@ -6390,17 +6393,20 @@ window.AetherSpire = window.AetherSpire || {};
       for (const hero of this.heroes) {
         const tier = NS.getCardRarityTier(hero, hero.evolved);
         const ready = hero.cd <= 0;
+        const fatigued = hero.fatigueTurns > 0;
+        const usedHeroRune = !!hero._usedHeroRuneThisTurn;
         const card = document.createElement('button');
         card.type = 'button';
-        card.className = `hero-card el-${hero.element} rarity-${tier.key} ${ready ? 'skill-ready' : 'on-cooldown'} ${hero.evolved ? 'is-evolved-card' : ''}`;
+        card.className = `hero-card el-${hero.element} rarity-${tier.key} ${ready ? 'skill-ready' : 'on-cooldown'} ${hero.evolved ? 'is-evolved-card' : ''} ${fatigued ? 'is-fatigued' : ''} ${usedHeroRune ? 'is-hero-rune-used' : ''}`;
         card.dataset.heroId = hero.id;
-        card.title = `${hero.name}｜${ready ? '必殺技可施放（點擊發動）' : `冷卻中 CD ${hero.cd}`}`;
+        card.title = `${hero.name}｜${ready ? '必殺技可施放（點擊發動）' : `冷卻中 CD ${hero.cd}`}${fatigued ? '｜疲憊中（本回合無法攻擊）' : '｜按住往下滑拉出角色珠'}`;
         const avatarUrl = NS.getBattleAvatarUrl ? NS.getBattleAvatarUrl(hero.portrait) : hero.portrait;
         card.innerHTML = `
           <div class="hero-frame">
             <img src="${avatarUrl}" data-fallback-src="${hero.portrait}" onerror="if(this.dataset.fallbackSrc&&this.src!==this.dataset.fallbackSrc){this.src=this.dataset.fallbackSrc;}" alt="${hero.name}" class="hero-img" loading="lazy" decoding="async" />
             ${NS.renderElementGemBadge(hero.element, 'hero-el-dot')}
             ${ready ? '' : `<span class="hero-cd-badge">CD ${hero.cd}</span>`}
+            ${fatigued ? '<span class="hero-fatigue-badge">疲憊</span>' : ''}
           </div>
           <div class="hero-atk-pop" id="hero-pop-${hero.id}"></div>
         `;
@@ -6409,6 +6415,9 @@ window.AetherSpire = window.AetherSpire || {};
         card.addEventListener('click', () => this._onHeroCardClick(hero));
         if (typeof NS.bindLongPress === 'function' && typeof NS.openHeroQuickModal === 'function') {
           NS.bindLongPress(card, () => NS.openHeroQuickModal(this, hero), 350);
+        }
+        if (typeof NS.bindHeroRuneDrag === 'function') {
+          NS.bindHeroRuneDrag(card, this, hero);
         }
         this.dom.partyRow.appendChild(card);
       }
@@ -8864,6 +8873,12 @@ window.AetherSpire = window.AetherSpire || {};
 
         const attackingHeroes = [];
         this.heroes.forEach((hero, slotIdx) => {
+          if (hero.fatigueTurns > 0) {
+            const cardEl = this.dom.partyRow.querySelector(`[data-hero-id="${hero.id}"]`);
+            this._spawnFloatingText(cardEl || this.dom.partyRow, '疲憊中', 'muted');
+            return;
+          }
+          const heroRuneHit = Boolean(summary.clearedHeroRunes && summary.clearedHeroRunes.has(hero.id));
           const groups = (groupsByElement[hero.element] || []).slice();
           const heartCarry = synFlags.heartAsLight && hero.element === 'light' ? (groupsByElement.heart || []) : [];
           // Tower Relic Element-Synergy Carry Rules!
@@ -8875,7 +8890,7 @@ window.AetherSpire = window.AetherSpire || {};
             groups.push(...(groupsByElement.wood || []));
           }
           const darkOmniCarry = (relicAgg.darkAsAll > 0 && hero.element !== 'dark') ? (groupsByElement.dark || []) : [];
-          if (groups.length === 0 && heartCarry.length === 0 && darkOmniCarry.length === 0) return;
+          if (groups.length === 0 && heartCarry.length === 0 && darkOmniCarry.length === 0 && !heroRuneHit) return;
 
           let orbFactor = 0;
           let hasEnhanced = false;
@@ -8894,6 +8909,9 @@ window.AetherSpire = window.AetherSpire || {};
           for (const g of darkOmniCarry) {
             if (g.enhancedCount > 0) hasEnhanced = true;
             orbFactor += relicAgg.darkAsAll * (1 + (g.count - 3) * 0.25) * (1 + g.enhancedCount * 0.15);
+          }
+          if (heroRuneHit && orbFactor <= 0) {
+            orbFactor = 1.0;
           }
 
           const amelMult = summary.amelioratedCols && summary.amelioratedCols.has(slotIdx) ? 1.3 : 1.0;
@@ -8942,12 +8960,20 @@ window.AetherSpire = window.AetherSpire || {};
 
           if (hero.element === 'light') rawAtk *= this.buffs.lightBoost;
           if (hero.element === 'fire') rawAtk *= this.buffs.fireBoost;
+          if (heroRuneHit) {
+            rawAtk *= 2.0;
+            hero._pendingFatigue = true;
+            const heroCardEl = this.dom.partyRow.querySelector(`[data-hero-id="${hero.id}"]`);
+            this._spawnFloatingText(heroCardEl || this.dom.partyRow, '角色珠 +100%追打!', 'levelup');
+            this.log(`✦ 【角色珠追打】${hero.shortName || hero.name} 首消角色珠追加 100% 追打攻擊（下回合進入疲憊 1T）！`, 'gold');
+          }
 
           attackingHeroes.push({
             hero,
             rawAtk: Math.round(rawAtk),
             isAoE: aoeElements.has(hero.element),
-            hasEnhanced
+            hasEnhanced,
+            heroRuneHit
           });
         });
 
@@ -9223,6 +9249,16 @@ window.AetherSpire = window.AetherSpire || {};
 
       for (const h of this.heroes) {
         if (h.cd > 0) h.cd--;
+        if (h._pendingFatigue) {
+          h.fatigueTurns = 1;
+          h._pendingFatigue = false;
+        } else if (h.fatigueTurns > 0) {
+          h.fatigueTurns = 0;
+        }
+        h._usedHeroRuneThisTurn = false;
+      }
+      if (this.board && typeof this.board.clearStaleHeroRunes === 'function') {
+        this.board.clearStaleHeroRunes();
       }
       this._renderParty();
       this._renderBuffs();
