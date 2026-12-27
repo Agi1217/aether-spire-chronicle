@@ -7265,7 +7265,7 @@ window.AetherSpire = window.AetherSpire || {};
       NS.sound.starClick();
     }
 
-    _runCutInParticles(element = 'light', isBlackGold = false, durationMs = 1420) {
+    _runCutInParticles(element = 'light', isBlackGold = false, durationMs = 1420, centerYRatio = 0.32) {
       const canvas = this.dom.cutinParticleCanvas;
       if (!canvas) return;
       if (this._cutinVfxRaf) {
@@ -7273,8 +7273,9 @@ window.AetherSpire = window.AetherSpire || {};
         this._cutinVfxRaf = null;
       }
       const dpr = IS_MOBILE_SAFARI_GUARD ? 1 : Math.min(window.devicePixelRatio || 1, 1.5);
-      const W = window.innerWidth;
-      const H = window.innerHeight;
+      const rect = canvas.getBoundingClientRect();
+      const W = Math.max(240, Math.round(rect.width || window.innerWidth));
+      const H = Math.max(360, Math.round(rect.height || window.innerHeight));
       canvas.width = Math.floor(W * dpr);
       canvas.height = Math.floor(H * dpr);
       const ctx = canvas.getContext('2d');
@@ -7292,7 +7293,7 @@ window.AetherSpire = window.AetherSpire || {};
         : (palettes[element] || palettes.light);
 
       const cx = W * 0.5;
-      const cy = H * 0.43;
+      const cy = H * Math.max(0.24, Math.min(0.42, Number(centerYRatio) || 0.32));
 
       // Helper: draw 6-point frost crystal / snowflake
       const drawFrostCrystal = (r) => {
@@ -7655,10 +7656,43 @@ window.AetherSpire = window.AetherSpire || {};
       const frame = (typeof NS.getVnCutoutFrame === 'function')
         ? NS.getVnCutoutFrame(hero.portrait)
         : { a: 0.95, vh: 0.94, s: 1.04, dy: 0 };
+      // Clamp cut-in overlay strictly to the visible battle stage frame (mobile portrait shell!)
+      let cyRatio = 0.32;
+      const stageEl = document.querySelector('#stage-frame .tos-battle-stage') || this.dom.stageFrame;
+      if (this.dom.cutinOverlay && stageEl) {
+        const sr = stageEl.getBoundingClientRect();
+        if (sr.width >= 200 && sr.height >= 300) {
+          const vw = window.innerWidth;
+          const vh = window.innerHeight;
+          const cl = Math.max(0, sr.left);
+          const ct = Math.max(0, sr.top);
+          const cw = Math.min(vw - cl, sr.width);
+          const ch = Math.min(vh - ct, sr.height);
+          this.dom.cutinOverlay.style.left = `${Math.round(cl)}px`;
+          this.dom.cutinOverlay.style.top = `${Math.round(ct)}px`;
+          this.dom.cutinOverlay.style.width = `${Math.round(cw)}px`;
+          this.dom.cutinOverlay.style.height = `${Math.round(ch)}px`;
+          this.dom.cutinOverlay.style.transform = 'none';
+          const boardEl = document.getElementById('orb-board') || document.querySelector('.board-outer-frame');
+          if (boardEl) {
+            const br = boardEl.getBoundingClientRect();
+            const boardTopRel = br.top - ct;
+            if (boardTopRel > ch * 0.35 && boardTopRel < ch * 0.72) {
+              // Center hero over battlefield + party row so feet kiss the top row of the board
+              const targetBottom = boardTopRel + ch * 0.04;
+              const targetTop = ch * 0.085;
+              cyRatio = Math.max(0.28, Math.min(0.36, ((targetTop + targetBottom) * 0.5) / ch));
+            }
+          }
+          this.dom.cutinOverlay.style.setProperty('--cutin-cy', `${(cyRatio * 100).toFixed(1)}%`);
+        }
+      }
+
       if (this.dom.cutinPortrait) {
-        this.dom.cutinPortrait.style.setProperty('--cutin-s', String(frame.s || 1.04));
-        this.dom.cutinPortrait.style.setProperty('--cutin-dy', `${Number(frame.dy || 0)}%`);
-        this.dom.cutinPortrait.classList.toggle('is-wide-cutout', (frame.a || 1) > 1.15);
+        const clampedDy = Math.max(-4, Math.min(4, Number(frame.dy || 0)));
+        this.dom.cutinPortrait.style.setProperty('--cutin-s', '1');
+        this.dom.cutinPortrait.style.setProperty('--cutin-dy', `${clampedDy}%`);
+        this.dom.cutinPortrait.classList.toggle('is-wide-cutout', (frame.a || 1) > 1.12);
         this.dom.cutinPortrait.onerror = () => {
           this.dom.cutinPortrait.onerror = null;
           this.dom.cutinPortrait.src = hero.portrait;
@@ -7688,7 +7722,7 @@ window.AetherSpire = window.AetherSpire || {};
       this.dom.cutinOverlay.className = `skill-cutin is-cutout-cutin is-live-dim-cast cutin-${hero.element} ${isBlackGold ? 'cutin-is-blackgold' : ''}`;
       void this.dom.cutinOverlay.offsetWidth;
       this.dom.cutinOverlay.classList.add('active');
-      this._runCutInParticles(hero.element, isBlackGold, 1380);
+      this._runCutInParticles(hero.element, isBlackGold, 1380, cyRatio);
       if (this.threeVfx && this.threeVfx.enabled) {
         this.threeVfx.playUltimate3D({ element: hero.element, isBlackGold, durationMs: 1380 });
       }

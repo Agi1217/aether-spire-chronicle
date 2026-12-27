@@ -13153,6 +13153,29 @@ button, .csh-wing-btn, .csh-hex-btn, .tos-dock-btn {
   --cutin-core: #fef9c3;
   --cutin-deep: #422006;
   --cutin-glow: rgba(250, 204, 21, 0.72);
+  --cutin-cy: 32%;
+  position: fixed !important;
+  left: 50%;
+  top: 50%;
+  right: auto !important;
+  bottom: auto !important;
+  width: var(--mobile-shell-w, min(470px, 96vw));
+  max-width: 100vw;
+  height: var(--mobile-shell-h, min(880px, 95dvh));
+  max-height: 100dvh;
+  transform: translate(-50%, -50%);
+  overflow: hidden !important;
+  border-radius: 6px;
+}
+@media (max-width: 520px) {
+  #skill-cutin.is-cutout-cutin {
+    left: 0;
+    top: 0;
+    width: 100vw;
+    height: 100dvh;
+    transform: none;
+    border-radius: 0;
+  }
 }
 #skill-cutin.is-cutout-cutin.cutin-water {
   --cutin-main: #38bdf8;
@@ -13200,25 +13223,46 @@ button, .csh-wing-btn, .csh-hex-btn, .tos-dock-btn {
     radial-gradient(circle at 50% 42%, rgba(250, 204, 21, 0.42) 0%, rgba(126, 34, 206, 0.42) 34%, #090514 68%, #020208 100%) !important;
 }
 
+#skill-cutin.is-cutout-cutin .cutin-speedlines {
+  position: absolute !important;
+  inset: -18% !important;
+}
+#skill-cutin.is-cutout-cutin .cutin-magic-ring {
+  position: absolute !important;
+  left: 50% !important;
+  top: var(--cutin-cy, 32%) !important;
+  width: min(74%, 320px) !important;
+  height: auto !important;
+  aspect-ratio: 1 / 1;
+}
+#skill-cutin.is-cutout-cutin .cutin-particle-canvas {
+  position: absolute !important;
+  inset: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  z-index: 6 !important;
+  pointer-events: none !important;
+}
 #skill-cutin.is-cutout-cutin .cutin-arcane-sigil {
-  position: fixed;
+  position: absolute;
   left: 50%;
-  top: 41%;
-  width: min(98vw, 500px);
-  height: min(98vw, 500px);
+  top: var(--cutin-cy, 32%);
+  width: min(84%, 360px);
+  height: auto;
+  aspect-ratio: 1 / 1;
   transform: translate(-50%, -50%) scale(0.55);
   color: var(--cutin-core);
   opacity: 0;
   z-index: 3;
   pointer-events: none;
-  filter: drop-shadow(0 0 18px var(--cutin-glow));
+  filter: drop-shadow(0 0 14px var(--cutin-glow));
 }
 #skill-cutin.is-cutout-cutin.active .cutin-arcane-sigil {
   animation: cutinSigilExpand 0.45s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 @keyframes cutinSigilExpand {
   0%   { opacity: 0; transform: translate(-50%, -50%) scale(0.45); }
-  100% { opacity: 0.92; transform: translate(-50%, -50%) scale(1.04); }
+  100% { opacity: 0.9; transform: translate(-50%, -50%) scale(1.0); }
 }
 .cas-svg {
   width: 100%;
@@ -13243,11 +13287,12 @@ button, .csh-wing-btn, .csh-hex-btn, .tos-dock-btn {
 }
 
 .cutin-hero-aura {
-  position: fixed;
+  position: absolute;
   left: 50%;
-  top: 43%;
-  width: min(86vw, 400px);
-  height: min(86vw, 400px);
+  top: var(--cutin-cy, 32%);
+  width: min(78%, 340px);
+  height: auto;
+  aspect-ratio: 1 / 1;
   transform: translate(-50%, -50%);
   border-radius: 50%;
   background: radial-gradient(circle, var(--cutin-core) 0%, var(--cutin-glow) 32%, transparent 72%);
@@ -13260,29 +13305,33 @@ button, .csh-wing-btn, .csh-hex-btn, .tos-dock-btn {
 }
 @keyframes cutinAuraBurst {
   0%   { opacity: 0; transform: translate(-50%, -50%) scale(0.4); }
-  18%  { opacity: 0.78; transform: translate(-50%, -50%) scale(1.08); }
-  100% { opacity: 0.42; transform: translate(-50%, -50%) scale(1.24); }
+  18%  { opacity: 0.72; transform: translate(-50%, -50%) scale(0.98); }
+  100% { opacity: 0.38; transform: translate(-50%, -50%) scale(1.08); }
 }
 
-/* Strip the old rectangular box frame so every character cutout floats FREE! */
+/* Strip the old rectangular box frame & keep every cutout strictly inside the mobile game shell! */
 #skill-cutin.is-cutout-cutin .cutin-band {
-  width: min(100vw, 480px) !important;
-  height: 100dvh !important;
-  padding: 0 14px calc(env(safe-area-inset-bottom, 0px) + 28px) !important;
+  position: relative !important;
+  width: 100% !important;
+  height: 100% !important;
+  padding: 0 12px calc(env(safe-area-inset-bottom, 0px) + 20px) !important;
   display: flex !important;
   flex-direction: column !important;
   align-items: center !important;
   justify-content: flex-end !important;
   gap: 6px !important;
   box-sizing: border-box !important;
+  overflow: hidden !important;
 }
 #skill-cutin.is-cutout-cutin .cutin-portrait-wrap {
-  position: fixed !important;
+  position: absolute !important;
   left: 50% !important;
-  top: 42% !important;
-  width: min(100vw, 480px) !important;
-  height: min(74dvh, 580px) !important;
-  transform: translate(-50%, -50%) scale(1.38) !important;
+  top: var(--cutin-cy, 32%) !important;
+  width: 90% !important;
+  height: 42% !important;
+  max-width: calc(100% - 12px) !important;
+  max-height: 45% !important;
+  transform: translate(-50%, -50%) scale(1.1) !important;
   border: none !important;
   border-radius: 0 !important;
   background: transparent !important;
@@ -13298,27 +13347,23 @@ button, .csh-wing-btn, .csh-hex-btn, .tos-dock-btn {
   animation: cutinCutoutSlam 1.48s cubic-bezier(0.16, 1, 0.3, 1) forwards !important;
 }
 @keyframes cutinCutoutSlam {
-  0%   { opacity: 0; transform: translate(-50%, -44%) scale(1.42); }
-  16%  { opacity: 1; transform: translate(-50%, -50%) scale(0.98); }
-  28%  { opacity: 1; transform: translate(-50%, -50%) scale(1.03); }
-  100% { opacity: 1; transform: translate(-50%, -52%) scale(1.08); }
+  0%   { opacity: 0; transform: translate(-50%, -48%) scale(1.10); }
+  18%  { opacity: 1; transform: translate(-50%, -50%) scale(0.96); }
+  32%  { opacity: 1; transform: translate(-50%, -50%) scale(1.01); }
+  100% { opacity: 1; transform: translate(-50%, -50%) scale(1.00); }
 }
-#skill-cutin.is-cutout-cutin .cutin-portrait-wrap img {
-  --cutin-s: 1.04;
+#skill-cutin.is-cutout-cutin .cutin-portrait-wrap img,
+#skill-cutin.is-cutout-cutin .cutin-portrait-wrap img.is-wide-cutout {
+  --cutin-s: 1;
   --cutin-dy: 0%;
-  width: auto !important;
-  height: calc(92% * var(--cutin-s)) !important;
-  max-width: 108% !important;
-  max-height: 100% !important;
+  width: 96% !important;
+  height: 96% !important;
+  max-width: 96% !important;
+  max-height: 96% !important;
   object-fit: contain !important;
   object-position: center center !important;
-  transform: translateY(var(--cutin-dy));
-  filter: drop-shadow(0 0 18px var(--cutin-glow)) drop-shadow(0 12px 26px rgba(0, 0, 0, 0.85)) !important;
-}
-#skill-cutin.is-cutout-cutin .cutin-portrait-wrap img.is-wide-cutout {
-  max-width: 122% !important;
-  height: auto !important;
-  width: 108% !important;
+  transform: translateY(var(--cutin-dy, 0%)) !important;
+  filter: drop-shadow(0 0 12px var(--cutin-glow)) drop-shadow(0 8px 18px rgba(0, 0, 0, 0.85)) !important;
 }
 #skill-cutin.is-cutout-cutin .cutin-portrait-shine {
   display: none !important;
@@ -13552,11 +13597,17 @@ button, .csh-wing-btn, .csh-hex-btn, .tos-dock-btn {
     radial-gradient(circle at 50% 42%, rgba(250, 204, 21, 0.28) 0%, rgba(88, 28, 135, 0.34) 38%, rgba(3, 5, 14, 0.74) 100%) !important;
 }
 #skill-cutin.is-live-dim-cast .cutin-text {
+  position: absolute !important;
+  left: 50% !important;
+  top: calc(var(--cutin-cy, 32%) + 23%) !important;
+  transform: translateX(-50%) !important;
+  width: 92% !important;
   background: transparent !important;
   border: none !important;
   box-shadow: none !important;
-  padding: 6px 12px 10px !important;
-  margin-bottom: 18px !important;
+  padding: 6px 10px 8px !important;
+  margin: 0 !important;
+  z-index: 8 !important;
 }
 #skill-cutin.is-live-dim-cast .cutin-quote {
   display: none !important;
