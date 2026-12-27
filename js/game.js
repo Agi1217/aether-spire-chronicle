@@ -7215,35 +7215,51 @@ window.AetherSpire = window.AetherSpire || {};
       }
 
       this.pendingSkillHeroId = hero.id;
+      let selectedSkill = skills[0];
       this.dom.skillModalPortrait.src = hero.portrait;
       this.dom.skillModalHero.textContent = `${hero.name}（${hero.race}）`;
       const powBonus = Math.round((NS.getSkillPowerMult(hero.skillLv) - 1) * 100);
-      this.dom.skillModalLevelInfo.textContent = `角色 Lv.${hero.level}・主動技 Lv.${hero.skillLv}（冷卻 CD ${hero.cdMax}${powBonus > 0 ? `・威力 +${powBonus}%` : ''}）`;
+      this.dom.skillModalLevelInfo.textContent = `Lv.${hero.level}・技Lv.${hero.skillLv}・CD ${hero.cdMax}${powBonus > 0 ? `（威力+${powBonus}%）` : ''}`;
+
+      const descEl = document.getElementById('skill-confirm-desc');
+      const confirmBtn = document.getElementById('btn-skill-confirm');
+      const syncSelectedUi = () => {
+        if (descEl && selectedSkill) {
+          descEl.innerHTML = `<div class="tcd-name">${selectedSkill.name}${selectedSkill.tag ? ` <span class="tcd-tag">${selectedSkill.tag}</span>` : ''}</div><p>${selectedSkill.desc || ''}</p>`;
+        }
+        this.dom.skillChoiceList.querySelectorAll('.tos-sk-tab').forEach((b) => {
+          b.classList.toggle('is-selected', b.dataset.skillId === selectedSkill.id);
+        });
+      };
 
       this.dom.skillChoiceList.innerHTML = '';
-      const skillHexIco = `assets/hub_ui/hex_${hero.element || 'light'}.png?v=20261226_76`;
-      skills.forEach((sk, idx) => {
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = 'skill-choice-card';
-        btn.innerHTML = `
-          <div class="sc-icon"><img class="sc-icon-img" src="${idx === 0 ? 'assets/modal_ui/mdl_ico_skill_emblem.webp?v=20261227_94' : skillHexIco}" alt="" draggable="false" loading="lazy" decoding="async" /></div>
-          <div class="sc-body">
-            <div class="sc-head">
-              <strong>${idx + 1}. ${sk.name}</strong>
-              <span class="skill-tag-pill">${sk.tag}</span>
-            </div>
-            <p>${sk.desc}</p>
-          </div>
-          <span class="sc-cast-cta">發動</span>
-        `;
-        btn.addEventListener('click', () => {
+      if (skills.length > 1) {
+        this.dom.skillChoiceList.classList.remove('hidden');
+        skills.forEach((sk, idx) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = `tos-sk-tab ${idx === 0 ? 'is-selected' : ''}`;
+          btn.dataset.skillId = sk.id;
+          btn.textContent = `${idx + 1}. ${sk.name}`;
+          btn.addEventListener('click', () => {
+            selectedSkill = sk;
+            NS.sound.starClick();
+            syncSelectedUi();
+          });
+          this.dom.skillChoiceList.appendChild(btn);
+        });
+      } else {
+        this.dom.skillChoiceList.classList.add('hidden');
+      }
+      syncSelectedUi();
+
+      if (confirmBtn) {
+        confirmBtn.onclick = () => {
           this.pendingSkillHeroId = null;
           this.dom.skillModal.classList.add('hidden');
-          this.executeHeroSkill(hero.id, sk.id);
-        });
-        this.dom.skillChoiceList.appendChild(btn);
-      });
+          this.executeHeroSkill(hero.id, selectedSkill.id);
+        };
+      }
 
       this.dom.skillModal.classList.remove('hidden');
       NS.sound.starClick();
@@ -7668,18 +7684,19 @@ window.AetherSpire = window.AetherSpire || {};
         setTimeout(() => this.dom.stageFrame.classList.remove('shake-hit'), 380);
       }
 
-      // Reset animation classes cleanly so every cast replays full slam-in + dual magic circle!
-      this.dom.cutinOverlay.className = `skill-cutin is-cutout-cutin cutin-${hero.element} ${isBlackGold ? 'cutin-is-blackgold' : ''}`;
+      // Reset animation classes cleanly so every cast replays dimmed live battle + cutout slam + magic circle!
+      this.dom.cutinOverlay.className = `skill-cutin is-cutout-cutin is-live-dim-cast cutin-${hero.element} ${isBlackGold ? 'cutin-is-blackgold' : ''}`;
       void this.dom.cutinOverlay.offsetWidth;
       this.dom.cutinOverlay.classList.add('active');
-      this._runCutInParticles(hero.element, isBlackGold, 1520);
+      this._runCutInParticles(hero.element, isBlackGold, 1380);
       if (this.threeVfx && this.threeVfx.enabled) {
-        this.threeVfx.playUltimate3D({ element: hero.element, isBlackGold, durationMs: 1520 });
+        this.threeVfx.playUltimate3D({ element: hero.element, isBlackGold, durationMs: 1380 });
       }
 
-      await sleep(1420);
+      // Let hero cast magic & particles burst, then vanish and brighten scene BEFORE runestones transform!
+      await sleep(1260);
       this.dom.cutinOverlay.classList.remove('active');
-      await sleep(180);
+      await sleep(280);
     }
 
     async _playBossPhase2TransformCinematic(enemy) {
@@ -7965,20 +7982,12 @@ window.AetherSpire = window.AetherSpire || {};
       this._renderParty();
       NS.sound.skillCast(vfxKey);
 
-      const vfxPromise = this.skillVfx ? this.skillVfx.play(vfxKey, 1280) : Promise.resolve();
-      const heavyImpactIds = [
-        'asura_inferno_burst', 'asura_full_fire', 'asura_x_slash',
-        'thor_order_board', 'thor_thunder_strike', 'fafnir_dragon_roar', 'fafnir_void_breath', 'arthur_full_light',
-        'new_double_t_board', 'new_wood_row6_strike'
-      ];
-      if (heavyImpactIds.includes(skillId)) {
-        setTimeout(() => {
-          this.dom.stageFrame.classList.add('shake-hit');
-          setTimeout(() => this.dom.stageFrame.classList.remove('shake-hit'), 320);
-        }, 360);
+      // 1. FIRST: Dim battle scene, display hero transparent cutout + rune ring + particles, then fade out & brighten!
+      await this._playSkillCutIn(hero, activeSkill.name);
+      // 2. THEN: Play board VFX & transform the runestones right as brightness returns!
+      if (this.skillVfx) {
+        this.skillVfx.play(vfxKey, 920);
       }
-
-      await Promise.all([this._playSkillCutIn(hero, activeSkill.name), vfxPromise]);
       const skillPow = NS.getSkillPowerMult(hero.skillLv);
       this.log(`✨ ${hero.name}（技Lv.${hero.skillLv}）發動絕招《${activeSkill.name}》！`, 'gold');
 

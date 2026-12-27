@@ -16,7 +16,7 @@
   <noscript><link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Noto+Sans+TC:wght@500;700;900&family=Noto+Serif+TC:wght@500;700;900&display=swap" rel="stylesheet" /></noscript>
   <link rel="stylesheet" href="css/tokens.css?v=20261206_6" />
   <link rel="stylesheet" href="css/style.css?v=20261227_159" />
-  <link rel="stylesheet" href="css/sanctuary-theme.css?v=20261227_199" />
+  <link rel="stylesheet" href="css/sanctuary-theme.css?v=20261228_200" />
   <link rel="stylesheet" href="css/holo-card-3d.css?v=20261226_82" />
 </head>
 <body class="theme-ch1">
@@ -1096,24 +1096,22 @@
     </div>
   </div>
 
-  <!-- ==================== MODAL 2: MULTI-SKILL SELECTOR (3 SKILLS PER HERO) ==================== -->
-  <div id="skill-modal" class="modal-backdrop hidden">
-    <div class="gothic-modal skill-modal-card is-tos-modal">
-      <div class="tos-modal-title-row">
-        <img class="tos-modal-ico-lg" src="assets/modal_ui/mdl_ico_skill_emblem.webp?v=20261227_94" alt="" draggable="false" loading="lazy" decoding="async" />
-        <div class="modal-arch-accent">選擇要施放的角色絕招</div>
-        <img class="tos-modal-star" src="assets/hub_ui/seal_star.png?v=20261226_76" alt="" draggable="false" loading="lazy" decoding="async" />
-      </div>
-      <div class="skill-modal-header-row">
+  <!-- ==================== MODAL 2: ToS-STYLE SKILL CONFIRM & MULTI-SKILL SELECTOR ==================== -->
+  <div id="skill-modal" class="modal-backdrop is-tos-cast-backdrop hidden">
+    <div class="gothic-modal skill-modal-card is-tos-cast-dialog" role="dialog" aria-modal="true" aria-label="確認發動角色絕招">
+      <div class="tos-cast-ornament" aria-hidden="true"></div>
+      <div class="skill-modal-header-row is-compact-cast-head">
         <img id="skill-modal-portrait" class="skill-modal-portrait" src="" alt="技能角色" loading="lazy" decoding="async" />
-        <div>
+        <div class="sc-head-copy">
           <div id="skill-modal-hero" class="skill-modal-hero"></div>
           <div id="skill-modal-level-info" class="skill-modal-lv-info"></div>
         </div>
       </div>
-      <div id="skill-choice-list" class="skill-choice-list"></div>
-      <div class="modal-actions">
-        <button id="btn-skill-cancel" class="gothic-btn secondary-btn">取消返回</button>
+      <div id="skill-choice-list" class="skill-choice-list is-tos-cast-list"></div>
+      <div id="skill-confirm-desc" class="tos-cast-desc"></div>
+      <div class="tos-cast-actions">
+        <button id="btn-skill-confirm" type="button" class="tos-cast-btn is-confirm">確定</button>
+        <button id="btn-skill-cancel" type="button" class="tos-cast-btn is-cancel">取消</button>
       </div>
     </div>
   </div>
@@ -1609,7 +1607,7 @@
     </div>
   </div>
 
-  <script defer src="js/game.js?v=20261227_199"></script>
+  <script defer src="js/game.js?v=20261228_200"></script>
   <script defer src="js/holo-card-3d.js?v=20261227_191"></script>
 </body>
 </html>
