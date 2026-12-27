@@ -15,7 +15,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Noto+Sans+TC:wght@500;700;900&family=Noto+Serif+TC:wght@500;700;900&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="css/tokens.css?v=20261206_6" />
   <link rel="stylesheet" href="css/style.css?v=20261227_159" />
-  <link rel="stylesheet" href="css/sanctuary-theme.css?v=20261227_180" />
+  <link rel="stylesheet" href="css/sanctuary-theme.css?v=20261227_181" />
   <link rel="stylesheet" href="css/holo-card-3d.css?v=20261226_82" />
 </head>
 <body class="theme-ch1">
@@ -222,10 +222,13 @@
           <span class="tls-item"><img class="tls-ico-img" src="assets/battle_ui/loot_chest_ico.webp?v=20261226_78" alt="寶箱" draggable="false" loading="lazy" decoding="async" /><b id="hud-loot-cards">0</b></span>
           <span class="tls-item"><img class="tls-ico-img" src="assets/hub_ui/res_coin.png?v=20261226_76" alt="金幣" draggable="false" loading="lazy" decoding="async" /><b id="hud-loot-exp">0</b></span>
         </div>
-        <button id="btn-battle-settings" type="button" class="battle-settings-glow-btn is-minimal-gear is-tos-gear-plate" title="開啟其他選單與戰術側邊欄" aria-expanded="false">
-          <span class="bsg-aura" aria-hidden="true"></span>
-          <img class="bsg-gear-img" src="assets/battle_tos/tos_gear_plate.webp?v=20261227_96" alt="設定" draggable="false" loading="lazy" decoding="async" />
-        </button>
+        <div class="tos-topbar-right-actions">
+          <button id="btn-stage-intel" type="button" class="tos-intel-btn" title="查看本關全波次與王關護盾情報">關資</button>
+          <button id="btn-battle-settings" type="button" class="battle-settings-glow-btn is-minimal-gear is-tos-gear-plate" title="開啟其他選單與戰術側邊欄" aria-expanded="false">
+            <span class="bsg-aura" aria-hidden="true"></span>
+            <img class="bsg-gear-img" src="assets/battle_tos/tos_gear_plate.webp?v=20261227_96" alt="設定" draggable="false" loading="lazy" decoding="async" />
+          </button>
+        </div>
       </div>
 
       <!-- Open Enemy Battleground -->
@@ -1502,6 +1505,7 @@
   <script src="js/archetypes.js?v=20261206_8"></script>
   <script src="js/endless-tower.js?v=20261207_27"></script>
   <script src="js/battle-status.js?v=20261227_176"></script>
+  <script src="js/battle-inspector-ux.js?v=20261227_181"></script>
   <script src="js/stage-env-bg.js?v=20261207_37"></script>
   <!-- Graceful Exit Game Curtain (shown only if browser security prevents window.close() on a manual tab) -->
   <div id="exit-game-curtain" class="exit-game-curtain hidden" role="dialog" aria-modal="true" aria-label="已退出遊戲">
@@ -1513,7 +1517,7 @@
     </div>
   </div>
 
-  <script src="js/game.js?v=20261227_180"></script>
+  <script src="js/game.js?v=20261227_181"></script>
   <script src="js/holo-card-3d.js?v=20261226_81"></script>
 </body>
 </html>

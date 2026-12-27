@@ -1936,6 +1936,12 @@ window.AetherSpire = window.AetherSpire || {};
       };
       this._closeSettingsMenu = () => toggleSettingsMenu(false);
 
+      const intelBtn = document.getElementById('btn-stage-intel');
+      if (intelBtn) {
+        intelBtn.addEventListener('click', () => {
+          if (typeof NS.openStageIntelModal === 'function') NS.openStageIntelModal(this);
+        });
+      }
       if (this.dom.btnBattleSettings) {
         this.dom.btnBattleSettings.addEventListener('click', (e) => {
           e.stopPropagation();
@@ -6401,6 +6407,9 @@ window.AetherSpire = window.AetherSpire || {};
 
         card.addEventListener('mouseenter', () => this._showInspectorForHero(hero));
         card.addEventListener('click', () => this._onHeroCardClick(hero));
+        if (typeof NS.bindLongPress === 'function' && typeof NS.openHeroQuickModal === 'function') {
+          NS.bindLongPress(card, () => NS.openHeroQuickModal(this, hero), 350);
+        }
         this.dom.partyRow.appendChild(card);
       }
     }
@@ -6582,6 +6591,9 @@ window.AetherSpire = window.AetherSpire || {};
           this._showInspectorForEnemy(enemy);
         });
         fig.addEventListener('mouseenter', () => this._showInspectorForEnemy(enemy));
+        if (typeof NS.bindLongPress === 'function' && typeof NS.openEnemyQuickModal === 'function') {
+          NS.bindLongPress(fig, () => NS.openEnemyQuickModal(this, enemy), 350);
+        }
         this.dom.enemiesArea.appendChild(fig);
       }
       // Sync Monochrome Chess Shield board effect whenever any living enemy carries monochrome shield!
