@@ -3709,22 +3709,31 @@ window.AetherSpire = window.AetherSpire || {};
           flippedFlags[idx] = true;
           const el = cardEls[idx];
           const { card, tier } = pulls[idx];
-          if (el) el.classList.add('is-flipped');
+          if (el) {
+            el.classList.add('is-dealt', 'is-flipped');
+            el.dataset.flipped = '1';
+          }
 
           const elMeta = NS.ELEMENTS[card.element] || { color: '#facc15' };
-          NS.sound.gachaCardFlip(tier);
+          try {
+            if (NS.sound && typeof NS.sound.gachaCardFlip === 'function') {
+              NS.sound.gachaCardFlip(tier);
+            }
+          } catch {}
 
-          // Spawn radiant 3D-flip burst centered on the flipping card!
+          // Spawn radiant flip burst centered on the flipping card!
           if (el) {
-            const rect = el.getBoundingClientRect();
-            const cx = rect.left + rect.width * 0.5;
-            const cy = rect.top + rect.height * 0.5;
-            const burstColors = tier === 'blackgold'
-              ? ['#fef08a', '#facc15', '#c084fc', '#ffffff']
-              : tier === 'ssr'
-                ? ['#ffffff', '#fde047', elMeta.color]
-                : [elMeta.color, '#fef08a', '#ffffff'];
-            this._spawnGachaVfxBurst(cx, cy, burstColors, tier === 'blackgold' ? 52 : tier === 'ssr' ? 32 : 20, true);
+            try {
+              const rect = el.getBoundingClientRect();
+              const cx = rect.left + rect.width * 0.5;
+              const cy = rect.top + rect.height * 0.5;
+              const burstColors = tier === 'blackgold'
+                ? ['#fef08a', '#facc15', '#c084fc', '#ffffff']
+                : tier === 'ssr'
+                  ? ['#ffffff', '#fde047', elMeta.color]
+                  : [elMeta.color, '#fef08a', '#ffffff'];
+              this._spawnGachaVfxBurst(cx, cy, burstColors, tier === 'blackgold' ? 52 : tier === 'ssr' ? 32 : 20, true);
+            } catch {}
           }
 
           if (tier === 'blackgold') {
@@ -3788,10 +3797,15 @@ window.AetherSpire = window.AetherSpire || {};
         });
 
         const enterFaceDownStage = async () => {
-          if (closed) return;
+          if (closed || enterFaceDownStage._started) return;
+          enterFaceDownStage._started = true;
           // Transition seamlessly into the Layered Cosmic Nebula + Rotating Magic Circle + 2-2-1/1-Card Reveal!
           if (useThreeGacha) {
-            this.threeGachaCine.stop();
+            try { this.threeGachaCine.stop(); } catch {}
+          }
+          // Ensure spark burst VFX canvas is live during card flips!
+          if (!this._gachaVfxState) {
+            try { this._startGachaVfxLoop(bestTier); } catch {}
           }
           overlay.classList.remove('is-three-gacha-mode');
           overlay.classList.add('is-layered-reveal-mode');
@@ -3806,12 +3820,13 @@ window.AetherSpire = window.AetherSpire || {};
           for (let i = 0; i < cardEls.length; i++) {
             if (closed) return;
             cardEls[i].classList.add('is-dealt');
-            NS.sound.starClick();
-            await sleep(110);
+            try { if (NS.sound) NS.sound.starClick(); } catch {}
+            await sleep(95);
           }
 
-          // Dramatic suspense pause so player sees all face-down card backs clearly!
-          await sleep(880);
+          // Clear deal animation lock so 3D flip stacking context stays crisp on iOS Safari & Chrome!
+          await sleep(520);
+          cardEls.forEach((cel) => cel.classList.add('is-deal-settled'));
           if (closed || autoFlipCancelled) return;
 
           // Sequential Tower-of-Saviors auto-flip reveal!
@@ -3819,7 +3834,7 @@ window.AetherSpire = window.AetherSpire || {};
             if (closed || autoFlipCancelled) return;
             if (!flippedFlags[i]) {
               flipCardAt(i);
-              const pauseMs = pulls[i].tier === 'blackgold' ? 880 : 540;
+              const pauseMs = pulls[i].tier === 'blackgold' ? 760 : 460;
               await sleep(pauseMs);
             }
           }

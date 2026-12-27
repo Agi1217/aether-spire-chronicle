@@ -12219,25 +12219,65 @@ button, .csh-wing-btn, .csh-hex-btn, .tos-dock-btn {
   height: auto !important;
 }
 
-/* Ornate Card Frame Styling matching Image 5 (Zero blinding glare!) */
+/* Ornate Card Frame Styling matching Image 5 (Bulletproof 3D flip across Safari & Chrome!) */
 .gacha-cine-overlay.is-layered-reveal-mode .gacha-flip-card {
   perspective: 960px !important;
+  -webkit-perspective: 960px !important;
   cursor: pointer !important;
 }
+.gacha-cine-overlay.is-layered-reveal-mode .gacha-flip-card.is-deal-settled {
+  animation: none !important;
+  opacity: 1 !important;
+  transform: none !important;
+}
 .gacha-cine-overlay.is-layered-reveal-mode .gfc-inner {
+  position: relative !important;
   width: 100% !important;
   height: 100% !important;
   border-radius: 10px !important;
+  transform-style: preserve-3d !important;
+  -webkit-transform-style: preserve-3d !important;
+  transition: transform 0.62s cubic-bezier(0.22, 1, 0.36, 1) !important;
+}
+.gacha-cine-overlay.is-layered-reveal-mode .gacha-flip-card.is-flipped .gfc-inner {
+  transform: rotateY(180deg) !important;
 }
 .gacha-cine-overlay.is-layered-reveal-mode .gfc-face {
+  position: absolute !important;
+  inset: 0 !important;
   border-radius: 10px !important;
   overflow: hidden !important;
+  backface-visibility: hidden !important;
+  -webkit-backface-visibility: hidden !important;
+  transition: opacity 0.16s ease 0.2s, visibility 0.16s ease 0.2s !important;
+}
+.gacha-cine-overlay.is-layered-reveal-mode .gfc-back {
+  z-index: 2 !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+  transform: rotateY(0deg) translateZ(1px) !important;
+}
+.gacha-cine-overlay.is-layered-reveal-mode .gacha-flip-card.is-flipped .gfc-back {
+  z-index: 1 !important;
+  opacity: 0 !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
 }
 .gacha-cine-overlay.is-layered-reveal-mode .gfc-front {
   padding: 0 !important;
   background: #0b0f1e !important;
   border: 2.5px solid #cbd5e1 !important;
   box-shadow: 0 8px 20px rgba(0, 0, 0, 0.78), inset 0 0 0 1px rgba(255, 255, 255, 0.35) !important;
+  z-index: 1 !important;
+  opacity: 0 !important;
+  visibility: hidden !important;
+  transform: rotateY(180deg) translateZ(1px) !important;
+}
+.gacha-cine-overlay.is-layered-reveal-mode .gacha-flip-card.is-flipped .gfc-front {
+  z-index: 3 !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+  pointer-events: auto !important;
 }
 .gacha-cine-overlay.is-layered-reveal-mode .gfc-front::after {
   display: none !important;
