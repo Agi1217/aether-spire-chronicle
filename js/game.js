@@ -3582,6 +3582,10 @@ window.AetherSpire = window.AetherSpire || {};
         const cardEls = [];
         const useThreeGacha = !!(this.threeGachaCine && this.threeGachaCine.enabled);
 
+        const flipTipEl = document.getElementById('gacha-reveal-flip-tip');
+        const countBar5 = document.getElementById('gacha-reveal-count-5');
+        const countBar1 = document.getElementById('gacha-reveal-count-1');
+
         const finishAndClose = () => {
           if (closed) return;
           closed = true;
@@ -3589,20 +3593,26 @@ window.AetherSpire = window.AetherSpire || {};
           this._stopGachaVfxLoop();
           if (useThreeGacha) this.threeGachaCine.stop();
           overlay.classList.add('hidden');
-          overlay.classList.remove('tier-blackgold', 'is-cine-shake', 'is-three-gacha-mode');
+          overlay.classList.remove('tier-blackgold', 'is-cine-shake', 'is-three-gacha-mode', 'is-layered-reveal-mode');
           this.dom.gachaFlashCurtain.classList.remove('is-flashing', 'is-bg-flash');
           this.dom.gachaSwordScene.classList.remove('is-charging', 'is-drawing', 'hidden');
           this.dom.gachaCardsScene.classList.add('hidden');
+          if (flipTipEl) flipTipEl.classList.add('hidden');
+          if (countBar5) countBar5.classList.add('hidden');
+          if (countBar1) countBar1.classList.add('hidden');
           resolve();
         };
 
         // Reset overlay state cleanly
-        overlay.classList.remove('hidden', 'tier-blackgold', 'is-cine-shake', 'is-three-gacha-mode');
+        overlay.classList.remove('hidden', 'tier-blackgold', 'is-cine-shake', 'is-three-gacha-mode', 'is-layered-reveal-mode');
         if (bestTier === 'blackgold') overlay.classList.add('tier-blackgold');
         if (useThreeGacha) overlay.classList.add('is-three-gacha-mode');
         this.dom.gachaFlashCurtain.classList.remove('is-flashing', 'is-bg-flash');
         this.dom.gachaSwordScene.classList.remove('hidden', 'is-charging', 'is-drawing');
         this.dom.gachaCardsScene.classList.add('hidden');
+        if (flipTipEl) flipTipEl.classList.add('hidden');
+        if (countBar5) countBar5.classList.add('hidden');
+        if (countBar1) countBar1.classList.add('hidden');
         this.dom.gachaCineBanner.classList.remove('is-blackgold-banner');
         this.dom.gachaCineBanner.textContent = '🔮 3D 古神封印卡匣共鳴・準備抽出命運之卡 🔮';
         this.dom.btnGachaSkip.classList.remove('hidden');
@@ -3626,6 +3636,21 @@ window.AetherSpire = window.AetherSpire || {};
           if (flippedFlags.every(Boolean)) {
             this.dom.btnGachaFlipAll.classList.add('hidden');
             this.dom.btnGachaCineClose.classList.remove('hidden');
+            if (flipTipEl) flipTipEl.classList.add('hidden');
+            if (countBar5 && countBar1) {
+              if (pulls.length === 5) {
+                countBar5.classList.remove('hidden');
+                countBar1.classList.add('hidden');
+              } else if (pulls.length === 1) {
+                countBar1.classList.remove('hidden');
+                countBar5.classList.add('hidden');
+              } else {
+                const bEl = countBar1.querySelector('b');
+                if (bEl) bEl.textContent = `獲得 ${pulls.length} 隻召喚獸！`;
+                countBar1.classList.remove('hidden');
+                countBar5.classList.add('hidden');
+              }
+            }
             if (bestTier === 'blackgold') {
               this.dom.gachaCineBanner.classList.add('is-blackgold-banner');
               this.dom.gachaCineBanner.textContent = '👑 黑金傳說降臨！點擊任意卡片可放大欣賞立繪 👑';
@@ -3641,7 +3666,6 @@ window.AetherSpire = window.AetherSpire || {};
           const el = cardEls[idx];
           const { card, tier } = pulls[idx];
           if (el) el.classList.add('is-flipped');
-          if (useThreeGacha) this.threeGachaCine.flipCard3D(idx);
 
           const elMeta = NS.ELEMENTS[card.element] || { color: '#facc15' };
           NS.sound.gachaCardFlip(tier);
@@ -3656,7 +3680,7 @@ window.AetherSpire = window.AetherSpire || {};
               : tier === 'ssr'
                 ? ['#ffffff', '#fde047', elMeta.color]
                 : [elMeta.color, '#fef08a', '#ffffff'];
-            this._spawnGachaVfxBurst(cx, cy, burstColors, tier === 'blackgold' ? 70 : tier === 'ssr' ? 46 : 28, true);
+            this._spawnGachaVfxBurst(cx, cy, burstColors, tier === 'blackgold' ? 52 : tier === 'ssr' ? 32 : 20, true);
           }
 
           if (tier === 'blackgold') {
@@ -3676,9 +3700,9 @@ window.AetherSpire = window.AetherSpire || {};
         grid.innerHTML = '';
 
         pulls.forEach(({ card, tier, isNew }, idx) => {
-          const elMeta = NS.ELEMENTS[card.element];
           const tierMeta = NS.getCardRarityTier(card, false);
-          const backLabel = tierMeta.key === 'blackgold' ? '👑 黑金秘封' : tierMeta.key === 'ssr' ? '✦ SSR 金卡秘封' : tierMeta.key === 'sr' ? '★ 翡銀封印' : '◆ 翡銀封印';
+          const backLabel = tierMeta.key === 'blackgold' ? '👑 黑金秘封' : tierMeta.key === 'ssr' ? 'SSR 金卡秘封' : '翡銀封印';
+          const shortRace = String(card.race || '').replace(/類|族/g, '');
           const cardEl = document.createElement('div');
           cardEl.className = `gacha-flip-card tier-${tierMeta.key}`;
           cardEl.dataset.index = String(idx);
@@ -3692,16 +3716,16 @@ window.AetherSpire = window.AetherSpire || {};
               </div>
               <div class="gfc-face gfc-front">
                 <div class="gfc-art-box">
-                  <img src="${card.portrait}" alt="${card.name}" loading="lazy" decoding="async" />
-                  ${isNew ? '<span class="gfc-badge-new">NEW!</span>' : '<span class="gfc-badge-dup">+1 素材</span>'}
-                  ${NS.renderElementGemBadge(card.element, 'gfc-el-orb')}
-                  <span class="gfc-no-pill">${card.cardNo || 'No.000'}</span>
-                  <span class="gfc-stars-pill">${'★'.repeat(tierMeta.stars)}</span>
-                </div>
-                <div class="gfc-front-foot">
-                  <div class="gfc-name">${card.shortName}</div>
-                  <div class="gfc-rarity">${card.rarity}</div>
-                  <div class="gfc-skill">${(card.skills && card.skills[0]) ? `${card.skills[0].icon} ${card.skills[0].name}` : ''}</div>
+                  <img src="${card.portrait}" alt="${card.name}" loading="eager" decoding="async" />
+                  <div class="gfc-top-badges">
+                    ${NS.renderElementGemBadge(card.element, 'gfc-el-orb')}
+                    ${isNew ? '<span class="gfc-badge-new">NEW!</span>' : '<span class="gfc-badge-dup">+1</span>'}
+                  </div>
+                  <div class="gfc-bottom-caption">
+                    <div class="gfc-stars-row">${'★'.repeat(tierMeta.stars)}</div>
+                    <div class="gfc-name">${card.shortName}</div>
+                    <div class="gfc-subline">${card.cardNo || 'No.000'} · ${tierMeta.label} ${shortRace}</div>
+                  </div>
                 </div>
               </div>
             </div>
@@ -3721,22 +3745,18 @@ window.AetherSpire = window.AetherSpire || {};
 
         const enterFaceDownStage = async () => {
           if (closed) return;
+          // Transition seamlessly into the Layered Cosmic Nebula + Rotating Magic Circle + 2-2-1/1-Card Reveal!
+          if (useThreeGacha) {
+            this.threeGachaCine.stop();
+          }
+          overlay.classList.remove('is-three-gacha-mode');
+          overlay.classList.add('is-layered-reveal-mode');
           this.dom.btnGachaSkip.classList.add('hidden');
           this.dom.gachaSwordScene.classList.add('hidden');
           this.dom.gachaCardsScene.classList.remove('hidden');
-          this.dom.gachaCineBanner.textContent = '✦ 封印解放！3D 實體秘封卡降臨——點擊 3D 卡片翻開或依序揭曉 ✦';
+          if (flipTipEl) flipTipEl.classList.remove('hidden');
+          this.dom.gachaCineBanner.textContent = '✦ 封印解放！點擊卡片翻開揭曉命運 ✦';
           this.dom.btnGachaFlipAll.classList.remove('hidden');
-
-          if (useThreeGacha) {
-            this.threeGachaCine.dealCards3D(pulls, (idx) => {
-              if (!flippedFlags[idx]) {
-                autoFlipCancelled = true;
-                flipCardAt(idx);
-              } else if (pulls[idx] && pulls[idx].card) {
-                this._openCardZoomModal(pulls[idx].card.id, pulls.map((p) => p.card));
-              }
-            });
-          }
 
           // Deal face-down cards one by one from the radiant rift!
           for (let i = 0; i < cardEls.length; i++) {
@@ -3755,7 +3775,7 @@ window.AetherSpire = window.AetherSpire || {};
             if (closed || autoFlipCancelled) return;
             if (!flippedFlags[i]) {
               flipCardAt(i);
-              const pauseMs = pulls[i].tier === 'blackgold' ? 920 : 620;
+              const pauseMs = pulls[i].tier === 'blackgold' ? 880 : 540;
               await sleep(pauseMs);
             }
           }

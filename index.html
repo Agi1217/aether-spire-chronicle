@@ -15,7 +15,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Noto+Sans+TC:wght@500;700;900&family=Noto+Serif+TC:wght@500;700;900&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="css/tokens.css?v=20261206_6" />
   <link rel="stylesheet" href="css/style.css?v=20261227_159" />
-  <link rel="stylesheet" href="css/sanctuary-theme.css?v=20261227_183" />
+  <link rel="stylesheet" href="css/sanctuary-theme.css?v=20261227_184" />
   <link rel="stylesheet" href="css/holo-card-3d.css?v=20261226_82" />
 </head>
 <body class="theme-ch1">
@@ -1328,16 +1328,72 @@
       </div>
     </div>
 
-    <!-- STAGE 2: FACE-DOWN CARDS -> 3D FLIP REVEAL STAGE -->
+    <!-- STAGE 2: COSMIC NEBULA + ROTATING RUNIC CIRCLE + 2-2-1 / 1-CARD REVEAL STAGE -->
     <div id="gacha-cards-scene" class="gacha-cards-scene hidden">
+      <div class="gacha-reveal-bg" aria-hidden="true"></div>
+      <div class="gacha-reveal-magic-ring" aria-hidden="true">
+        <svg viewBox="0 0 600 600" class="grm-svg">
+          <defs>
+            <linearGradient id="grmGoldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#fff8d6" stop-opacity="0.95"/>
+              <stop offset="50%" stop-color="#eab308" stop-opacity="0.8"/>
+              <stop offset="100%" stop-color="#fef08a" stop-opacity="0.92"/>
+            </linearGradient>
+            <radialGradient id="grmCoreGlow" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="#fffbe6" stop-opacity="0.34"/>
+              <stop offset="48%" stop-color="#a855f7" stop-opacity="0.16"/>
+              <stop offset="100%" stop-color="#000000" stop-opacity="0"/>
+            </radialGradient>
+            <path id="grmRunePath" d="M300,300 m-246,0 a246,246 0 1,1 492,0 a246,246 0 1,1 -492,0"/>
+          </defs>
+          <circle cx="300" cy="300" r="288" fill="url(#grmCoreGlow)"/>
+          <circle cx="300" cy="300" r="274" fill="none" stroke="url(#grmGoldGrad)" stroke-width="2.4" stroke-opacity="0.86"/>
+          <circle cx="300" cy="300" r="264" fill="none" stroke="url(#grmGoldGrad)" stroke-width="1" stroke-dasharray="6 5" stroke-opacity="0.65"/>
+          <circle cx="300" cy="300" r="224" fill="none" stroke="url(#grmGoldGrad)" stroke-width="2" stroke-opacity="0.82"/>
+          <circle cx="300" cy="300" r="184" fill="none" stroke="url(#grmGoldGrad)" stroke-width="1.2" stroke-dasharray="10 6" stroke-opacity="0.55"/>
+          <circle cx="300" cy="300" r="126" fill="none" stroke="url(#grmGoldGrad)" stroke-width="1.5" stroke-opacity="0.65"/>
+          <g stroke="url(#grmGoldGrad)" stroke-width="1.6" stroke-opacity="0.62" fill="none">
+            <polygon points="300,76 494,412 106,412"/>
+            <polygon points="300,524 494,188 106,188"/>
+            <line x1="300" y1="26" x2="300" y2="574" stroke-opacity="0.3"/>
+            <line x1="26" y1="300" x2="574" y2="300" stroke-opacity="0.3"/>
+            <line x1="106" y1="106" x2="494" y2="494" stroke-opacity="0.22"/>
+            <line x1="494" y1="106" x2="106" y2="494" stroke-opacity="0.22"/>
+          </g>
+          <text fill="#fef08a" fill-opacity="0.85" font-size="22" font-family="serif" letter-spacing="8">
+            <textPath href="#grmRunePath" startOffset="0%">ᛟ ᚦ ᚨ ᚱ ᚲ ᚷ ᚹ ᚺ ᚾ ᛁ ᛃ ᛇ ᛈ ᛉ ᛊ ᛏ ᛒ ᛖ ᛗ ᛚ ᛜ ᛞ ᛟ ᚦ ᚨ ᚱ ᚲ ᚷ</textPath>
+          </text>
+          <g fill="#fef9c3">
+            <circle cx="300" cy="26" r="5"/>
+            <circle cx="300" cy="574" r="5"/>
+            <circle cx="26" cy="300" r="5"/>
+            <circle cx="574" cy="300" r="5"/>
+            <polygon points="300,56 307,74 324,80 307,86 300,104 293,86 276,80 293,74" opacity="0.9"/>
+            <polygon points="300,496 307,514 324,520 307,526 300,544 293,526 276,520 293,514" opacity="0.9"/>
+          </g>
+        </svg>
+      </div>
+
+      <div id="gacha-reveal-header-art" class="gacha-reveal-header-art">
+        <img src="assets/gacha_reveal/reveal_header_full.webp?v=20261227_184" alt="古神封印召喚完成！點擊卡片可放大檢視" draggable="false" />
+        <div id="gacha-reveal-flip-tip" class="gacha-reveal-flip-tip hidden">點擊卡片翻開・揭曉命運</div>
+      </div>
+
       <div id="gacha-flip-grid" class="gacha-flip-grid"></div>
+
+      <div id="gacha-reveal-count-bar" class="gacha-reveal-count-bar">
+        <img id="gacha-reveal-count-5" class="grc-img-5 hidden" src="assets/gacha_reveal/reveal_count_5.png?v=20261227_184" alt="獲得 5 隻召喚獸！" draggable="false" />
+        <div id="gacha-reveal-count-1" class="grc-text-1 hidden"><span></span><b>獲得 1 隻召喚獸！</b><span></span></div>
+      </div>
     </div>
 
     <!-- BOTTOM CINEMATIC ACTION CONTROLS -->
     <div id="gacha-cine-controls" class="gacha-cine-controls">
       <button id="btn-gacha-skip" type="button" class="gothic-btn secondary-btn">⏭ 略過開匣</button>
       <button id="btn-gacha-flip-all" type="button" class="gothic-btn gold-btn hidden">✨ 全部翻開</button>
-      <button id="btn-gacha-cine-close" type="button" class="gothic-btn gold-btn hidden">✦ 收下卡片（確認完成）</button>
+      <button id="btn-gacha-cine-close" type="button" class="gacha-confirm-img-btn hidden" aria-label="收下卡片（確認完成）">
+        <img src="assets/gacha_reveal/reveal_confirm_btn.webp?v=20261227_184" alt="收下卡片（確認完成）" draggable="false" />
+      </button>
     </div>
   </div>
 
@@ -1520,7 +1576,7 @@
     </div>
   </div>
 
-  <script src="js/game.js?v=20261227_183"></script>
+  <script src="js/game.js?v=20261227_184"></script>
   <script src="js/holo-card-3d.js?v=20261226_81"></script>
 </body>
 </html>
