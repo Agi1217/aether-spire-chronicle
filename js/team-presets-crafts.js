@@ -464,11 +464,21 @@ window.AetherSpire = window.AetherSpire || {};
         <div class="tb-craft-head-right">
           <span class="tb-craft-count">已裝 ${agg.count}/6</span>
           ${currentCraftId ? '<button type="button" class="tbp-act-btn is-danger" id="btn-craft-unequip">卸下</button>' : ''}
+          <button type="button" class="tbp-act-btn is-back-pool" id="btn-craft-back-pool">返回卡池</button>
         </div>
       </div>
       ${summaryChips.length > 0 ? `<div class="tb-craft-summary">全隊武裝加成：${summaryChips.map((s) => `<span>${s}</span>`).join('')}</div>` : ''}
       <div class="tb-craft-grid">${cardsHtml}</div>
     `;
+
+    const backPoolBtn = container.querySelector('#btn-craft-back-pool');
+    if (backPoolBtn) {
+      backPoolBtn.addEventListener('click', () => {
+        if (NS.sound && typeof NS.sound.starClick === 'function') NS.sound.starClick();
+        game.tbSubMode = 'cards';
+        game._renderHubPartyView();
+      });
+    }
 
     const syncPresetCrafts = () => {
       NS.saveTeamCrafts(game.teamCrafts);

@@ -88,6 +88,7 @@ window.AetherSpire = window.AetherSpire || {};
         this.towerBestFloor = 0;
       }
       this.selectedTeamSlot = 0; // 0..5 slot currently being edited in Team Builder
+      this.tbSubMode = 'cards'; // 'cards' (default card pool!) | 'crafts' (armed dragon craft selector!)
       this.fusionStep = 1; // 1 = 選擇強化主卡, 2 = 選擇融合素材(最多10張)
       this.maxFusionMats = 10;
       this.fusionHeroId = this.teamIds[0] || 'arthur';
@@ -1328,6 +1329,10 @@ window.AetherSpire = window.AetherSpire || {};
         tbActiveSlots: document.getElementById('tb-active-slots'),
         tbLeaderSummary: document.getElementById('tb-leader-summary'),
         tbCraftPanel: document.getElementById('tb-craft-panel'),
+        tbBoxSection: document.getElementById('tb-box-section'),
+        tbModeCards: document.getElementById('tb-mode-cards'),
+        tbModeCrafts: document.getElementById('tb-mode-crafts'),
+        tbCraftTabCount: document.getElementById('tb-craft-tab-count'),
         tbCollectionTitle: document.getElementById('tb-collection-title'),
         tbFilterCount: document.getElementById('tb-filter-count'),
         tbElFilters: document.getElementById('tb-el-filters'),
@@ -2352,6 +2357,22 @@ window.AetherSpire = window.AetherSpire || {};
       if (this.dom.btnOpenTrainingLab && typeof NS.openTrainingLabModal === 'function') {
         this.dom.btnOpenTrainingLab.addEventListener('click', () => {
           NS.openTrainingLabModal(this);
+        });
+      }
+      if (this.dom.tbModeCards) {
+        this.dom.tbModeCards.addEventListener('click', () => {
+          if (this.tbSubMode === 'cards') return;
+          NS.sound.starClick();
+          this.tbSubMode = 'cards';
+          this._renderHubPartyView();
+        });
+      }
+      if (this.dom.tbModeCrafts) {
+        this.dom.tbModeCrafts.addEventListener('click', () => {
+          if (this.tbSubMode === 'crafts') return;
+          NS.sound.starClick();
+          this.tbSubMode = 'crafts';
+          this._renderHubPartyView();
         });
       }
       if (this.dom.tbSkillSearch && typeof NS.renderSkillSearchBar === 'function') {
@@ -4536,16 +4557,37 @@ window.AetherSpire = window.AetherSpire || {};
     }
 
     _renderHubPartyView() {
+      const mode = this.tbSubMode === 'crafts' ? 'crafts' : 'cards';
+      const craftEqCount = Array.isArray(this.teamCrafts) ? this.teamCrafts.filter(Boolean).length : 0;
+      if (this.dom.tbModeCards) {
+        this.dom.tbModeCards.classList.toggle('is-active', mode === 'cards');
+        this.dom.tbModeCards.setAttribute('aria-selected', mode === 'cards' ? 'true' : 'false');
+      }
+      if (this.dom.tbModeCrafts) {
+        this.dom.tbModeCrafts.classList.toggle('is-active', mode === 'crafts');
+        this.dom.tbModeCrafts.setAttribute('aria-selected', mode === 'crafts' ? 'true' : 'false');
+      }
+      if (this.dom.tbCraftTabCount) {
+        this.dom.tbCraftTabCount.textContent = `${craftEqCount}/6`;
+      }
+      if (this.dom.tbCraftPanel) {
+        this.dom.tbCraftPanel.classList.toggle('hidden', mode !== 'crafts');
+      }
+      if (this.dom.tbBoxSection) {
+        this.dom.tbBoxSection.classList.toggle('hidden', mode === 'crafts');
+      }
+
       if (this.dom.tbPresetBar && typeof NS.renderTeamPresetBar === 'function') {
         NS.renderTeamPresetBar(this.dom.tbPresetBar, this);
       }
       this.dom.tbActiveSlots.innerHTML = '';
       this.heroes.forEach((h, slotIdx) => {
-        const elMeta = NS.ELEMENTS[h.element];
         const tier = NS.getCardRarityTier(h, h.evolved);
-        const roleTag = slotIdx === 0 ? '👑 隊長' : slotIdx === 5 ? '✦ 戰友' : `隊員 ${slotIdx + 1}`;
+        const roleTag = slotIdx === 0 ? '隊長' : slotIdx === 5 ? '戰友' : `#${slotIdx + 1}`;
         const isSelected = slotIdx === this.selectedTeamSlot;
         const eqCraft = NS.getSlotArmedCraft ? NS.getSlotArmedCraft(this.teamCrafts, slotIdx) : null;
+        const wrap = document.createElement('div');
+        wrap.className = `tb-slot-col ${isSelected ? 'is-selected-col' : ''}`;
         const slotBtn = document.createElement('button');
         slotBtn.type = 'button';
         slotBtn.className = `tb-slot-btn rarity-${tier.key} ${isSelected ? 'is-selected-slot' : ''}`;
@@ -4554,12 +4596,9 @@ window.AetherSpire = window.AetherSpire || {};
             <img src="${h.portrait}" alt="${h.shortName}" loading="lazy" decoding="async" />
             <span class="tbs-role">${roleTag}</span>
             ${NS.renderElementGemBadge(h.element, 'tbs-el')}
-            ${eqCraft ? `<span class="tbs-craft-badge" style="--craft-accent:${eqCraft.accent}" title="武裝龍刻：${eqCraft.name}（${eqCraft.statsText}）">${eqCraft.glyph}</span>` : ''}
-            ${h.evolved ? '<span class="evo-mini-tag">✦解放</span>' : ''}
-            ${isSelected ? '<span class="tbs-sel-pill">替換中</span>' : ''}
+            ${h.evolved ? '<span class="evo-mini-tag">解放</span>' : ''}
             <div class="tbs-overlay-foot">
               <div class="tbs-name">${h.shortName}</div>
-              <div class="tbs-lv">${h.cardNo || ''} Lv.${h.level}・技${h.skillLv}</div>
             </div>
           </div>
         `;
@@ -4568,7 +4607,29 @@ window.AetherSpire = window.AetherSpire || {};
           this.selectedTeamSlot = slotIdx;
           this._renderHubPartyView();
         });
-        this.dom.tbActiveSlots.appendChild(slotBtn);
+
+        // Authentic ToS per-member Dragon Craft button below each portrait!
+        const craftBtn = document.createElement('button');
+        craftBtn.type = 'button';
+        craftBtn.className = `tbs-craft-slot-btn ${eqCraft ? 'is-armed' : ''}`;
+        if (eqCraft) craftBtn.style.setProperty('--craft-accent', eqCraft.accent);
+        craftBtn.title = eqCraft
+          ? `武裝龍刻：${eqCraft.name}（點擊更換）`
+          : `點擊為 ${h.shortName} 裝備武裝龍刻`;
+        craftBtn.innerHTML = eqCraft
+          ? `${eqCraft.glyph}<span>${eqCraft.short.slice(0, 2)}</span>`
+          : '<span>＋龍刻</span>';
+        craftBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          NS.sound.starClick();
+          this.selectedTeamSlot = slotIdx;
+          this.tbSubMode = 'crafts';
+          this._renderHubPartyView();
+        });
+
+        wrap.appendChild(slotBtn);
+        wrap.appendChild(craftBtn);
+        this.dom.tbActiveSlots.appendChild(wrap);
       });
 
       const l1 = this.heroes[0];
@@ -4594,8 +4655,11 @@ window.AetherSpire = window.AetherSpire || {};
         </div>
       `;
 
-      if (this.dom.tbCraftPanel && typeof NS.renderArmedCraftPanel === 'function') {
+      if (this.dom.tbCraftPanel && mode === 'crafts' && typeof NS.renderArmedCraftPanel === 'function') {
         NS.renderArmedCraftPanel(this.dom.tbCraftPanel, this);
+      }
+      if (mode === 'crafts') {
+        return;
       }
 
       const ownedIds = this._getOwnedPlayableCardIds();

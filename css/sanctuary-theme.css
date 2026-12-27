@@ -12544,3 +12544,241 @@ button, .csh-wing-btn, .csh-hex-btn, .tos-dock-btn {
   color: var(--tlab-accent, #fde047);
   align-self: flex-end;
 }
+
+/* =====================================================================
+   CRITICAL FIX: ToS TEAM BUILDER SCROLLING, CARD POOL VISIBILITY &
+   SEPARATE "隊員卡池 / 武裝龍刻" SUB-MODE TABS (v=20261227_186)
+   ===================================================================== */
+.tos-hub-portrait.is-subscreen-full #hub-view-party:not(.hidden) {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 6px !important;
+  overflow-y: auto !important;
+  overflow-x: hidden !important;
+  -webkit-overflow-scrolling: touch !important;
+  padding-bottom: 112px !important;
+  min-height: 0 !important;
+  flex: 1 1 auto !important;
+}
+.tos-hub-portrait.is-subscreen-full #hub-view-party .team-builder-top {
+  flex: 0 0 auto !important;
+  padding: 6px 8px !important;
+  margin: 0 !important;
+}
+.tos-hub-portrait.is-subscreen-full #hub-view-party .tb-preset-bar {
+  margin-bottom: 6px !important;
+  padding: 6px 7px !important;
+}
+.tos-hub-portrait.is-subscreen-full #hub-view-party .tb-preset-head {
+  margin-bottom: 5px !important;
+}
+.tos-hub-portrait.is-subscreen-full #hub-view-party .tbp-avatar {
+  width: 24px !important;
+  height: 24px !important;
+}
+.tos-hub-portrait.is-subscreen-full #hub-view-party .tb-compact-row {
+  margin-bottom: 4px !important;
+  gap: 4px !important;
+}
+.tos-hub-portrait.is-subscreen-full #hub-view-party .tb-compact-row .fusion-sec-title {
+  font-size: 0.72rem !important;
+  line-height: 1.2 !important;
+}
+
+/* Clean non-overlapping 6-slot member row with dedicated ToS Craft slot button underneath! */
+.tos-hub-portrait.is-subscreen-full #hub-view-party .tb-active-slots {
+  display: grid !important;
+  grid-template-columns: repeat(6, minmax(0, 1fr)) !important;
+  gap: 4px !important;
+  padding: 2px 0 4px !important;
+}
+.tb-slot-col {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+.tos-hub-portrait.is-subscreen-full #hub-view-party .tb-slot-btn {
+  width: 100% !important;
+  padding: 1.5px !important;
+  border-radius: 7px !important;
+  overflow: hidden !important;
+}
+.tos-hub-portrait.is-subscreen-full #hub-view-party .tb-slot-btn .tbs-art {
+  position: relative !important;
+  width: 100% !important;
+  height: 62px !important;
+  min-height: 62px !important;
+  aspect-ratio: auto !important;
+  overflow: hidden !important;
+  border-radius: 5px !important;
+}
+.tos-hub-portrait.is-subscreen-full #hub-view-party .tb-slot-btn .tbs-art img {
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: cover !important;
+  object-position: center 15% !important;
+  display: block !important;
+}
+.tos-hub-portrait.is-subscreen-full #hub-view-party .tb-slot-btn .tbs-role {
+  position: absolute !important;
+  top: 2px !important;
+  left: 2px !important;
+  padding: 0 3px !important;
+  font-size: 0.54rem !important;
+  line-height: 1.25 !important;
+  border-radius: 4px !important;
+  background: rgba(2, 6, 23, 0.85) !important;
+  color: #fde047 !important;
+  z-index: 4 !important;
+  max-width: calc(100% - 20px) !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  white-space: nowrap !important;
+}
+.tos-hub-portrait.is-subscreen-full #hub-view-party .tb-slot-btn .tbs-el.el-gem-badge {
+  position: absolute !important;
+  top: 1px !important;
+  right: 1px !important;
+  width: 16px !important;
+  height: 16px !important;
+  z-index: 5 !important;
+}
+.tos-hub-portrait.is-subscreen-full #hub-view-party .tb-slot-btn .tbs-overlay-foot {
+  position: absolute !important;
+  left: 0 !important;
+  right: 0 !important;
+  bottom: 0 !important;
+  padding: 8px 2px 2px !important;
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0) 0%, rgba(2, 6, 23, 0.94) 100%) !important;
+  z-index: 4 !important;
+}
+.tos-hub-portrait.is-subscreen-full #hub-view-party .tb-slot-btn .tbs-name {
+  font-size: 0.58rem !important;
+  line-height: 1.1 !important;
+  color: #fef9c3 !important;
+  text-align: center !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  padding: 0 !important;
+}
+.tbs-craft-slot-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  width: 100%;
+  height: 21px;
+  padding: 0 2px;
+  border-radius: 6px;
+  border: 1px dashed rgba(148, 163, 184, 0.45);
+  background: rgba(15, 23, 42, 0.9);
+  color: #94a3b8;
+  font-size: 0.58rem;
+  font-weight: 800;
+  cursor: pointer;
+  white-space: nowrap;
+  overflow: hidden;
+}
+.tbs-craft-slot-btn.is-armed {
+  border-style: solid;
+  border-color: var(--craft-accent, #38bdf8);
+  background: rgba(15, 23, 42, 0.96);
+  color: #e0f2fe;
+}
+.tbs-craft-slot-btn svg {
+  width: 11px;
+  height: 11px;
+  flex-shrink: 0;
+}
+
+/* Compact Leader Summary inside Team Builder */
+.tos-hub-portrait.is-subscreen-full #hub-view-party .tb-leader-summary {
+  padding: 5px 8px !important;
+  margin-top: 2px !important;
+  gap: 3px !important;
+  font-size: 0.68rem !important;
+}
+.tos-hub-portrait.is-subscreen-full #hub-view-party .tbls-leaders {
+  display: -webkit-box !important;
+  -webkit-line-clamp: 1 !important;
+  -webkit-box-orient: vertical !important;
+  overflow: hidden !important;
+  font-size: 0.68rem !important;
+}
+.tos-hub-portrait.is-subscreen-full #hub-view-party .tbls-arch-row {
+  display: none !important;
+}
+
+/* Authentic ToS Sub-Mode Tab Switcher: 隊員卡池 | 武裝龍刻 */
+.tb-submode-tabs {
+  flex: 0 0 auto;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  padding: 0 2px;
+}
+.tb-submode-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 36px;
+  border-radius: 10px;
+  border: 1px solid rgba(148, 163, 184, 0.36);
+  background: rgba(15, 23, 42, 0.92);
+  color: #cbd5e1;
+  font-size: 0.84rem;
+  font-weight: 900;
+  cursor: pointer;
+}
+.tb-submode-btn em {
+  font-style: normal;
+  font-size: 0.72rem;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: rgba(56, 189, 248, 0.18);
+  color: #7dd3fc;
+}
+.tb-submode-btn.is-active {
+  border-color: #facc15;
+  background: linear-gradient(180deg, rgba(133, 94, 24, 0.78), rgba(44, 30, 10, 0.96));
+  color: #fef9c3;
+  box-shadow: 0 0 12px rgba(250, 204, 21, 0.28);
+}
+.tb-submode-btn.is-active em {
+  background: rgba(250, 204, 21, 0.22);
+  color: #fef08a;
+}
+
+/* Give Card Pool & Craft Panel FULL generous scrollable height! */
+.tos-hub-portrait.is-subscreen-full #hub-view-party .tb-box-section {
+  flex: 1 0 auto !important;
+  min-height: 300px !important;
+  overflow: visible !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 6px !important;
+}
+.tos-hub-portrait.is-subscreen-full #hub-view-party .tb-box-section.hidden,
+.tos-hub-portrait.is-subscreen-full #hub-view-party .tb-craft-panel.hidden {
+  display: none !important;
+}
+.tos-hub-portrait.is-subscreen-full #hub-view-party .tb-card-box-grid {
+  flex: 1 0 auto !important;
+  height: auto !important;
+  min-height: 240px !important;
+  overflow: visible !important;
+  max-height: none !important;
+  padding-bottom: 24px !important;
+}
+.tos-hub-portrait.is-subscreen-full #hub-view-party .tb-craft-panel {
+  flex: 0 0 auto !important;
+  margin-top: 0 !important;
+  margin-bottom: 24px !important;
+}
+.tbp-act-btn.is-back-pool {
+  border-color: rgba(56, 189, 248, 0.72);
+  color: #bae6fd;
+}
