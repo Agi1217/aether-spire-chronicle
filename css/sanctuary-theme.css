@@ -7862,8 +7862,8 @@ body .app-shell.tos-layout .center-arena.tos-battle-stage {
 }
 #stage-env-backdrop.has-gemini-stage-bg .stage-env-vignette {
   background:
-    radial-gradient(ellipse 88% 78% at 50% 46%, rgba(4, 6, 12, 0.14) 0%, rgba(4, 6, 12, 0.38) 72%, rgba(4, 6, 12, 0.58) 100%),
-    linear-gradient(180deg, rgba(4, 6, 12, 0.12) 0%, rgba(4, 6, 12, 0.18) 70%, rgba(6, 8, 12, 0.48) 100%) !important;
+    radial-gradient(ellipse 90% 80% at 50% 46%, rgba(4, 6, 12, 0.04) 0%, rgba(4, 6, 12, 0.18) 72%, rgba(4, 6, 12, 0.36) 100%),
+    linear-gradient(180deg, rgba(4, 6, 12, 0.06) 0%, rgba(4, 6, 12, 0.08) 70%, rgba(6, 8, 12, 0.30) 100%) !important;
 }
 #stage-env-backdrop.has-gemini-stage-bg .stage-env-canvas {
   opacity: 0.45 !important;
@@ -8059,7 +8059,7 @@ body .app-shell.tos-layout .center-arena.tos-battle-stage {
   background-position: center 44% !important;
   animation: hd2dBgDrift 20s ease-in-out infinite !important;
   will-change: transform !important;
-  filter: saturate(0.84) brightness(0.66) contrast(1.10) !important;
+  filter: saturate(0.96) brightness(0.88) contrast(1.04) !important;
 }
 #stage-env-backdrop.has-gemini-stage-bg .stage-env-canvas {
   opacity: 0.92 !important;
