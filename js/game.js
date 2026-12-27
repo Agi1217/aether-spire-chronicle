@@ -8626,6 +8626,139 @@ window.AetherSpire = window.AetherSpire || {};
       }
     }
 
+    _stopComboFireCanvas() {
+      if (this._comboFireRaf) {
+        cancelAnimationFrame(this._comboFireRaf);
+        this._comboFireRaf = null;
+      }
+      this._comboFireParticles = [];
+      const cvs = document.getElementById('lgc-fire-canvas');
+      if (cvs) {
+        const cctx = cvs.getContext('2d');
+        if (cctx) cctx.clearRect(0, 0, cvs.width, cvs.height);
+      }
+    }
+
+    _runComboFireCanvas(comboNum) {
+      const cvs = document.getElementById('lgc-fire-canvas');
+      if (!cvs) return;
+      const ctx = cvs.getContext('2d');
+      if (!ctx) return;
+
+      const W = 280;
+      const H = 220;
+      if (cvs.width !== W) cvs.width = W;
+      if (cvs.height !== H) cvs.height = H;
+
+      // Intensity scales continuously with Combo count! (Matches uploaded ToS blazing screenshot at 7C+)
+      const intensity = comboNum <= 2 ? 0.18
+        : comboNum <= 4 ? 0.42
+        : comboNum <= 6 ? 0.72
+        : comboNum <= 9 ? 1.05
+        : 1.42;
+      this._comboFireIntensity = intensity;
+      this._comboFireTarget = comboNum;
+
+      if (!Array.isArray(this._comboFireParticles)) this._comboFireParticles = [];
+      // Instant flare burst on every +1 Combo!
+      const burst = comboNum >= 7 ? 14 : comboNum >= 4 ? 8 : 3;
+      for (let i = 0; i < burst; i++) {
+        this._comboFireParticles.push({
+          kind: i % 3 === 0 ? 'spark' : 'flame',
+          x: 70 + Math.random() * 175,
+          y: H - 22 - Math.random() * 26,
+          vx: (Math.random() - 0.5) * (1.8 + intensity * 1.4),
+          vy: -(1.8 + Math.random() * (3.2 + intensity * 2.6)),
+          r: (i % 3 === 0) ? (2 + Math.random() * 3.5) : (16 + Math.random() * (22 + intensity * 18)),
+          life: 1.0,
+          decay: (i % 3 === 0) ? (0.02 + Math.random() * 0.025) : (0.032 + Math.random() * 0.026)
+        });
+      }
+
+      if (this._comboFireRaf) return;
+      const tick = () => {
+        const banner = document.getElementById('live-global-combo-banner');
+        if (!banner || !banner.classList.contains('is-visible')) {
+          this._stopComboFireCanvas();
+          return;
+        }
+        const int = this._comboFireIntensity || 0.2;
+        const cNum = this._comboFireTarget || 1;
+        ctx.clearRect(0, 0, W, H);
+        ctx.save();
+        ctx.globalCompositeOperation = 'lighter';
+
+        // Continuous rising tongues of golden/amber/white-hot flame behind the combo readout
+        const spawnChance = Math.min(3, Math.ceil(int * 2.2));
+        if (this._comboFireParticles.length < (cNum >= 7 ? 88 : 52)) {
+          for (let s = 0; s < spawnChance; s++) {
+            const isSpark = Math.random() < 0.28;
+            this._comboFireParticles.push({
+              kind: isSpark ? 'spark' : 'flame',
+              x: 68 + Math.random() * 172,
+              y: H - 20 - Math.random() * 22,
+              vx: (Math.random() - 0.5) * (1.5 + int),
+              vy: -(1.6 + Math.random() * (2.6 + int * 2.4)),
+              r: isSpark ? (2 + Math.random() * 3) : (14 + Math.random() * (20 + int * 16)),
+              life: 1.0,
+              decay: isSpark ? (0.022 + Math.random() * 0.025) : (0.034 + Math.random() * 0.026)
+            });
+          }
+        }
+
+        // Base incandescent glow pool directly behind "7 Combo!!"
+        if (int >= 0.35) {
+          const glowR = 72 + int * 58;
+          const rg = ctx.createRadialGradient(168, H - 56, 8, 168, H - 56, glowR);
+          rg.addColorStop(0.0, `rgba(255, 255, 224, ${Math.min(0.85, int * 0.58)})`);
+          rg.addColorStop(0.35, `rgba(255, 200, 40, ${Math.min(0.75, int * 0.52)})`);
+          rg.addColorStop(0.7, `rgba(249, 100, 18, ${Math.min(0.55, int * 0.38)})`);
+          rg.addColorStop(1.0, 'rgba(220, 38, 38, 0)');
+          ctx.fillStyle = rg;
+          ctx.fillRect(0, 0, W, H);
+        }
+
+        for (let i = this._comboFireParticles.length - 1; i >= 0; i--) {
+          const p = this._comboFireParticles[i];
+          p.life -= p.decay;
+          if (p.life <= 0) {
+            this._comboFireParticles.splice(i, 1);
+            continue;
+          }
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vx += (Math.random() - 0.5) * 0.28;
+          if (p.kind === 'flame') {
+            const rad = p.r * (0.45 + p.life * 0.72);
+            const g = ctx.createRadialGradient(p.x, p.y, rad * 0.06, p.x, p.y, rad);
+            if (p.life > 0.65 && cNum >= 6) {
+              g.addColorStop(0.0, `rgba(255, 255, 240, ${(p.life * 0.75).toFixed(3)})`);
+              g.addColorStop(0.38, `rgba(254, 218, 60, ${(p.life * 0.68).toFixed(3)})`);
+              g.addColorStop(0.72, `rgba(249, 115, 22, ${(p.life * 0.45).toFixed(3)})`);
+              g.addColorStop(1.0, 'rgba(220, 38, 38, 0)');
+            } else {
+              g.addColorStop(0.0, `rgba(254, 232, 96, ${(p.life * 0.62).toFixed(3)})`);
+              g.addColorStop(0.45, `rgba(249, 115, 22, ${(p.life * 0.52).toFixed(3)})`);
+              g.addColorStop(0.8, `rgba(220, 38, 38, ${(p.life * 0.28).toFixed(3)})`);
+              g.addColorStop(1.0, 'rgba(153, 27, 27, 0)');
+            }
+            ctx.fillStyle = g;
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, rad, 0, Math.PI * 2);
+            ctx.fill();
+          } else {
+            ctx.fillStyle = `rgba(255, 245, 160, ${(p.life * 0.95).toFixed(3)})`;
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+        ctx.restore();
+        this._comboFireRaf = requestAnimationFrame(tick);
+      };
+      this._comboFireRaf = requestAnimationFrame(tick);
+    }
+
     _updateLiveGlobalCombo(comboNum, elementType = 'light', isSkyfall = false) {
       if (!this.dom || !this.dom.fxLayer) return;
       let banner = document.getElementById('live-global-combo-banner');
@@ -8639,14 +8772,44 @@ window.AetherSpire = window.AetherSpire || {};
         clearTimeout(this._globalComboHideTimer);
         this._globalComboHideTimer = null;
       }
-      const tier = comboNum >= 10 ? 'tier-3' : comboNum >= 6 ? 'tier-2' : comboNum >= 3 ? 'tier-1' : 'tier-0';
-      banner.className = `live-global-combo is-visible ${tier} el-${elementType || 'light'}`;
-      banner.innerHTML = `<span class="lgc-kicker">${isSkyfall ? 'SKYFALL・天降' : 'CHAIN'}</span><strong class="lgc-num">${comboNum}</strong><span class="lgc-label">COMBO</span>`;
+      const tier = comboNum >= 10 ? 'tier-4'
+        : comboNum >= 7 ? 'tier-3'
+        : comboNum >= 5 ? 'tier-2'
+        : comboNum >= 3 ? 'tier-1'
+        : 'tier-0';
+      const bonusPct = Math.max(0, (comboNum - 1) * 25);
+      const exclaim = comboNum >= 5 ? '!!' : comboNum >= 2 ? '!' : '';
+      banner.className = `live-global-combo is-visible is-tos-corner-fire ${tier} el-${elementType || 'light'}`;
+
+      let fireCvs = document.getElementById('lgc-fire-canvas');
+      if (!fireCvs) {
+        fireCvs = document.createElement('canvas');
+        fireCvs.id = 'lgc-fire-canvas';
+        fireCvs.className = 'lgc-fire-canvas';
+        fireCvs.setAttribute('aria-hidden', 'true');
+        banner.appendChild(fireCvs);
+      }
+      let inner = banner.querySelector('.lgc-row');
+      if (!inner) {
+        inner = document.createElement('div');
+        inner.className = 'lgc-row';
+        banner.appendChild(inner);
+      }
+      inner.innerHTML = `
+        <strong class="lgc-num">${comboNum}</strong>
+        <div class="lgc-meta">
+          <span class="lgc-bonus">${bonusPct > 0 ? `+${bonusPct}%` : ''}</span>
+          <span class="lgc-label">Combo${exclaim}</span>
+        </div>
+      `;
       void banner.offsetWidth;
       banner.classList.add('is-punch');
+      this._runComboFireCanvas(comboNum);
+
       this._globalComboHideTimer = setTimeout(() => {
         if (banner) banner.classList.remove('is-visible', 'is-punch');
-      }, 1550);
+        this._stopComboFireCanvas();
+      }, 1750);
     }
 
     _onLiveComboFeedback(comboNum, clusterType, summary, isSkyfall = false) {
