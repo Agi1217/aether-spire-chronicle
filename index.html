@@ -15,7 +15,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Noto+Sans+TC:wght@500;700;900&family=Noto+Serif+TC:wght@500;700;900&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="css/tokens.css?v=20261206_6" />
   <link rel="stylesheet" href="css/style.css?v=20261207_37" />
-  <link rel="stylesheet" href="css/sanctuary-theme.css?v=20261227_155" />
+  <link rel="stylesheet" href="css/sanctuary-theme.css?v=20261227_158" />
   <link rel="stylesheet" href="css/holo-card-3d.css?v=20261226_82" />
 </head>
 <body class="theme-ch1">
@@ -632,24 +632,23 @@
             </div>
           </div>
 
-          <!-- Classic Illustrated Dual-Realm World Map (Toggleable via bottom-right 世界地圖 button) -->
-          <div id="classic-world-map-wrap" class="classic-world-map-wrap hidden">
-            <div class="cwm-topbar">
-              <button id="btn-back-celestial-hub" type="button" class="gothic-btn gold-btn cwm-back-btn">◀ 返回聖塔主大廳</button>
-              <div id="world-realm-tabs" class="world-realm-switcher" role="tablist" aria-label="切換星穹下界與神域上界">
-                <button id="btn-realm-lower" type="button" class="realm-tab-btn active">🌌 1～5 封印</button>
-                <button id="btn-realm-upper" type="button" class="realm-tab-btn">👑 6～10 封印</button>
+          <!-- Classic Illustrated Dual-Realm World Map (100% Gemini Painted Art matching Reference 1 & 2!) -->
+          <div id="classic-world-map-wrap" class="classic-world-map-wrap is-wm-v2 hidden">
+            <div class="world-map-canvas is-wm-v2-canvas">
+              <img id="world-map-img" src="assets/world_map_v2/world_map_lower_v2.jpg?v=20261227_157" alt="星穹聖塔世界地圖" class="world-map-img" />
+              <div class="cwm-topbar is-wm-v2-topbar">
+                <button id="btn-realm-lower" type="button" class="realm-tab-btn is-shield-tab active"><span>1~5 封印</span></button>
+                <button id="btn-back-celestial-hub" type="button" class="cwm-back-btn is-dragon-banner"><span>◀ 返回聖塔主大廳</span></button>
+                <button id="btn-realm-upper" type="button" class="realm-tab-btn is-shield-tab"><span>6~10 封印</span></button>
               </div>
-            </div>
-            <div class="world-map-canvas">
-              <img id="world-map-img" src="" alt="星穹聖塔世界地圖" class="world-map-img" />
-              <svg class="world-map-leylines" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
-                <path d="M19,70 Q15,48 21,27" class="wm-leyline" />
-                <path d="M21,27 Q50,15 80,28" class="wm-leyline" />
-                <path d="M80,28 Q86,50 81,71" class="wm-leyline" />
-                <path d="M19,70 Q34,58 50,47 M21,27 Q35,38 50,47 M80,28 Q65,38 50,47 M81,71 Q65,58 50,47" class="wm-leyline wm-leyline-core" />
+              <svg class="world-map-leylines is-wm-v2-lines" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+                <path d="M21,36 Q36,34 50,49" class="wm-leyline-dash" />
+                <path d="M50,49 Q65,34 79,36" class="wm-leyline-dash" />
+                <path d="M21,36 Q18,52 21,67" class="wm-leyline-dash" />
+                <path d="M79,36 Q82,52 79,67" class="wm-leyline-dash" />
+                <path d="M21,67 Q36,60 50,49 M79,67 Q64,60 50,49" class="wm-leyline-dash wm-leyline-soft" />
               </svg>
-              <div id="world-map-nodes" class="world-map-nodes"></div>
+              <div id="world-map-nodes" class="world-map-nodes is-wm-v2-nodes"></div>
             </div>
           </div>
           <div id="world-map-quickbar" class="world-map-quickbar"></div>
@@ -1481,7 +1480,7 @@
   <script src="js/stage-story.js?v=20261206_6"></script>
   <script src="js/card-lore.js"></script>
   <script src="js/ui-icons.js?v=20261227_145"></script>
-  <script src="js/world-map-art.js"></script>
+  <script src="js/world-map-art.js?v=20261227_157"></script>
   <script src="js/audio-manifest.js?v=20261227_138"></script>
   <script src="js/audio.js?v=20261227_132"></script>
   <script src="js/bgm.js?v=20261227_138"></script>
@@ -1496,7 +1495,7 @@
   <script src="js/endless-tower.js?v=20261207_27"></script>
   <script src="js/battle-status.js?v=20261206_24"></script>
   <script src="js/stage-env-bg.js?v=20261207_37"></script>
-  <script src="js/game.js?v=20261227_156"></script>
+  <script src="js/game.js?v=20261227_158"></script>
   <script src="js/holo-card-3d.js?v=20261226_81"></script>
 </body>
 </html>

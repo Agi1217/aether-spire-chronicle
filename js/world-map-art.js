@@ -454,9 +454,9 @@ window.AetherSpire = window.AetherSpire || {};
 
   const cgManifest = NS.GEMINI_CG_MANIFEST || {};
   NS.WORLD_MAP_URLS = {
-    lower: cgManifest.world_map_lower || paintLowerRealmMap(),
-    upper: cgManifest.world_map_upper || 'assets/world_map_upper_cg.jpg',
-    lowerOverride: cgManifest.world_map_lower || null,
-    upperOverride: cgManifest.world_map_upper || 'assets/world_map_upper_cg.jpg'
+    lower: 'assets/world_map_v2/world_map_lower_v2.jpg?v=20261227_157',
+    upper: 'assets/world_map_v2/world_map_upper_v2.jpg?v=20261227_157',
+    lowerOverride: 'assets/world_map_v2/world_map_lower_v2.jpg?v=20261227_157',
+    upperOverride: 'assets/world_map_v2/world_map_upper_v2.jpg?v=20261227_157'
   };
 })(window.AetherSpire);

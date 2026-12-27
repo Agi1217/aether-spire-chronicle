@@ -9084,3 +9084,267 @@ button, .csh-wing-btn, .csh-hex-btn, .tos-dock-btn {
     height: calc(62px + env(safe-area-inset-bottom, 0px)) !important;
   }
 }
+
+/* =====================================================================
+   WORLD MAP V2 (1~5 & 6~10 SEAL REALMS) — 100% GEMINI AI ARTWORK & FRAMES
+   Strictly matches Ref 1 (Middle-Earth) & Ref 2 (Celestial Sky Islands)
+   ===================================================================== */
+.classic-world-map-wrap.is-wm-v2 {
+  position: relative !important;
+  flex: 1 1 auto !important;
+  width: 100% !important;
+  height: 100% !important;
+  min-height: 0 !important;
+  overflow: hidden !important;
+}
+.world-map-canvas.is-wm-v2-canvas {
+  position: relative !important;
+  width: 100% !important;
+  height: 100% !important;
+  overflow: hidden !important;
+  border: none !important;
+  background: #060a18 !important;
+}
+.world-map-canvas.is-wm-v2-canvas .world-map-img {
+  position: absolute !important;
+  inset: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: cover !important;
+  display: block !important;
+}
+.cwm-topbar.is-wm-v2-topbar {
+  position: absolute !important;
+  top: 6px !important;
+  left: 4px !important;
+  right: 4px !important;
+  z-index: 12 !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 4px !important;
+  padding: 0 !important;
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  pointer-events: none !important;
+}
+.cwm-topbar.is-wm-v2-topbar button {
+  pointer-events: auto !important;
+  border: none !important;
+  box-shadow: none !important;
+  background-color: transparent !important;
+  cursor: pointer !important;
+  transition: transform 0.14s ease, filter 0.16s ease !important;
+}
+.cwm-topbar.is-wm-v2-topbar button:hover {
+  transform: scale(1.05);
+  filter: brightness(1.14) drop-shadow(0 0 12px rgba(254, 240, 138, 0.72));
+}
+.realm-tab-btn.is-shield-tab {
+  width: clamp(78px, 21.5vw, 94px) !important;
+  height: clamp(68px, 18.5vw, 80px) !important;
+  padding: 0 4px !important;
+  background: url('../assets/world_map_v2/wm_tab_shield.png?v=20261227_157') center / contain no-repeat !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  opacity: 0.78;
+  filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.85)) saturate(0.75);
+}
+.realm-tab-btn.is-shield-tab.active {
+  opacity: 1 !important;
+  filter: drop-shadow(0 4px 12px rgba(0, 0, 0, 0.92)) drop-shadow(0 0 14px rgba(250, 204, 21, 0.68)) brightness(1.08) !important;
+}
+.realm-tab-btn.is-shield-tab span {
+  font-family: 'Noto Serif TC', serif !important;
+  font-size: clamp(0.58rem, 2.5vw, 0.68rem) !important;
+  font-weight: 900 !important;
+  color: #fffbeb !important;
+  text-shadow: 0 1px 4px #000, 0 0 8px rgba(0, 0, 0, 0.95) !important;
+  margin-top: 4px !important;
+  white-space: nowrap !important;
+}
+.cwm-back-btn.is-dragon-banner {
+  flex: 1 1 auto !important;
+  max-width: clamp(190px, 53vw, 246px) !important;
+  height: clamp(54px, 14.8vw, 66px) !important;
+  padding: 0 28px !important;
+  background: url('../assets/world_map_v2/wm_btn_back_banner.png?v=20261227_157') center / 100% 100% no-repeat !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  filter: drop-shadow(0 5px 14px rgba(0, 0, 0, 0.9)) !important;
+}
+.cwm-back-btn.is-dragon-banner span {
+  font-family: 'Noto Serif TC', serif !important;
+  font-size: clamp(0.66rem, 3vw, 0.8rem) !important;
+  font-weight: 900 !important;
+  color: #fffbeb !important;
+  letter-spacing: 0.06em !important;
+  text-shadow: 0 1px 5px #000, 0 0 10px rgba(250, 204, 21, 0.45) !important;
+  white-space: nowrap !important;
+}
+
+/* Golden dashed cartography leyline paths */
+.world-map-leylines.is-wm-v2-lines {
+  position: absolute !important;
+  inset: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  z-index: 2 !important;
+  pointer-events: none !important;
+}
+.wm-leyline-dash {
+  fill: none;
+  stroke: rgba(254, 240, 138, 0.86);
+  stroke-width: 0.55;
+  stroke-dasharray: 1.8 1.8;
+  filter: drop-shadow(0 0 2px rgba(250, 204, 21, 0.9));
+}
+.wm-leyline-dash.wm-leyline-soft {
+  stroke: rgba(254, 240, 138, 0.52);
+}
+
+/* Circular Boss Medallions with Gemini Carved Bezel Rings + Filigree Nameplate Plaques */
+.world-map-nodes.is-wm-v2-nodes {
+  position: absolute !important;
+  inset: 0 !important;
+  z-index: 4 !important;
+}
+.map-region-pin.is-wm-v2-pin {
+  position: absolute !important;
+  transform: translate(-50%, -50%) !important;
+  background: transparent !important;
+  border: none !important;
+  padding: 0 !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  gap: 0 !important;
+  cursor: pointer !important;
+  transition: transform 0.16s ease, filter 0.16s ease !important;
+}
+.map-region-pin.is-wm-v2-pin:hover {
+  transform: translate(-50%, -53%) scale(1.06) !important;
+  z-index: 9 !important;
+  filter: brightness(1.12);
+}
+.map-region-pin.is-wm-v2-pin .mp-medallion.is-ai-ring {
+  position: relative !important;
+  width: clamp(78px, 21vw, 94px) !important;
+  height: clamp(78px, 21vw, 94px) !important;
+  border: none !important;
+  border-radius: 50% !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  overflow: visible !important;
+}
+.map-region-pin.is-wm-v2-pin.is-central-spire .mp-medallion.is-ai-ring {
+  width: clamp(92px, 24.5vw, 108px) !important;
+  height: clamp(92px, 24.5vw, 108px) !important;
+}
+.map-region-pin.is-wm-v2-pin .mp-boss-img {
+  width: 72% !important;
+  height: 72% !important;
+  border-radius: 50% !important;
+  object-fit: cover !important;
+  object-position: center 18% !important;
+  display: block !important;
+  position: relative !important;
+  z-index: 1 !important;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.85);
+}
+.map-region-pin.is-wm-v2-pin .mp-ring-frame {
+  position: absolute !important;
+  inset: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: contain !important;
+  display: block !important;
+  z-index: 2 !important;
+  pointer-events: none !important;
+  filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.86));
+}
+.map-region-pin.is-wm-v2-pin.is-purple-ring .mp-ring-frame {
+  filter: drop-shadow(0 0 12px rgba(192, 132, 252, 0.78)) drop-shadow(0 4px 12px rgba(0, 0, 0, 0.9));
+}
+.map-region-pin.is-wm-v2-pin .mp-el-badge {
+  position: absolute !important;
+  top: 4% !important;
+  left: 2% !important;
+  width: clamp(20px, 5.4vw, 24px) !important;
+  height: clamp(20px, 5.4vw, 24px) !important;
+  border-radius: 50% !important;
+  border: 1.5px solid #fef08a !important;
+  font-size: clamp(0.54rem, 2.3vw, 0.62rem) !important;
+  font-weight: 900 !important;
+  color: #fff !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  z-index: 4 !important;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.85) !important;
+}
+.map-region-pin.is-wm-v2-pin .mp-here-tag {
+  position: absolute !important;
+  top: 0% !important;
+  right: -8% !important;
+  padding: 1px 6px !important;
+  border-radius: 6px !important;
+  background: linear-gradient(180deg, #fde047, #d97706) !important;
+  border: 1px solid #fffbeb !important;
+  color: #1f1302 !important;
+  font-size: 0.52rem !important;
+  font-weight: 900 !important;
+  white-space: nowrap !important;
+  z-index: 5 !important;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.85) !important;
+}
+.map-region-pin.is-wm-v2-pin .mp-plaque.is-ai-plaque {
+  position: relative !important;
+  margin-top: -10px !important;
+  z-index: 3 !important;
+  min-width: clamp(104px, 28vw, 126px) !important;
+  padding: 6px 10px 6px !important;
+  background: url('../assets/world_map_v2/wm_label_plaque.png?v=20261227_157') center / 100% 100% no-repeat !important;
+  border: none !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  text-align: center !important;
+  filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.9)) !important;
+}
+.map-region-pin.is-wm-v2-pin.is-central-spire .mp-plaque.is-ai-plaque {
+  min-width: clamp(122px, 32vw, 146px) !important;
+}
+.map-region-pin.is-wm-v2-pin .mp-seal {
+  font-size: clamp(0.46rem, 2vw, 0.54rem) !important;
+  color: #fde68a !important;
+  font-weight: 800 !important;
+  line-height: 1.15 !important;
+  white-space: nowrap !important;
+  text-shadow: 0 1px 3px #000 !important;
+}
+.map-region-pin.is-wm-v2-pin .mp-title {
+  font-family: 'Noto Serif TC', serif !important;
+  font-size: clamp(0.68rem, 3vw, 0.8rem) !important;
+  font-weight: 900 !important;
+  color: #fffbeb !important;
+  line-height: 1.18 !important;
+  white-space: nowrap !important;
+  text-shadow: 0 1px 4px #000 !important;
+}
+.map-region-pin.is-wm-v2-pin .mp-prog {
+  font-size: clamp(0.48rem, 2.1vw, 0.56rem) !important;
+  color: #bae6fd !important;
+  font-weight: 800 !important;
+  line-height: 1.15 !important;
+  white-space: nowrap !important;
+  text-shadow: 0 1px 3px #000 !important;
+}

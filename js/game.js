@@ -3982,20 +3982,20 @@ window.AetherSpire = window.AetherSpire || {};
 
     _renderWorldMapNodes() {
       this._renderCelestialSealArc();
-      // Exact visual coordinates matching our 9:16 Middle-Earth World Map illustrations!
+      // Exact visual coordinates matching our Gemini 9:16 World Map v2 illustrations (Ref 1 & Ref 2)!
       const realmLowerCoords = [
         { left: '50%', top: '50%', seal: '第一封印', el: 'dark', isCentral: true },
-        { left: '19%', top: '69%', seal: '第二封印', el: 'wood' },
-        { left: '19%', top: '31%', seal: '第三封印', el: 'fire' },
-        { left: '81%', top: '67%', seal: '第四封印', el: 'light' },
-        { left: '81%', top: '31%', seal: '主塔・第五封印', el: 'water' }
+        { left: '20%', top: '69%', seal: '第二封印', el: 'wood' },
+        { left: '20%', top: '31%', seal: '第三封印', el: 'fire' },
+        { left: '80%', top: '69%', seal: '第四封印', el: 'light' },
+        { left: '80%', top: '31%', seal: '主塔・第五封印', el: 'water' }
       ];
       const realmUpperCoords = [
-        { left: '19%', top: '69%', seal: '第六封印・黑金', el: 'light' },
-        { left: '19%', top: '29%', seal: '第七封印・黑金', el: 'dark' },
-        { left: '81%', top: '29%', seal: '第八封印・黑金', el: 'fire' },
-        { left: '81%', top: '69%', seal: '第九封印・黑金', el: 'wood' },
-        { left: '50%', top: '49%', seal: '👑 第十封印・百關之巔', el: 'dark', isCentral: true }
+        { left: '20%', top: '66%', seal: '第六封印・黑金', el: 'light' },
+        { left: '20%', top: '33%', seal: '第七封印・黑金', el: 'dark' },
+        { left: '80%', top: '33%', seal: '第八封印・黑金', el: 'fire' },
+        { left: '80%', top: '66%', seal: '第九封印・黑金', el: 'wood' },
+        { left: '50%', top: '49%', seal: '第十封印・百關之巔', el: 'dark', isCentral: true }
       ];
 
       const isUpper = this.worldMapRealm === 1 && NS.CHAPTERS.length > 5;
@@ -4007,12 +4007,12 @@ window.AetherSpire = window.AetherSpire || {};
       }
       if (this.dom.btnRealmLower) this.dom.btnRealmLower.classList.toggle('active', !isUpper);
       if (this.dom.btnRealmUpper) this.dom.btnRealmUpper.classList.toggle('active', isUpper);
-      // Swap between our two bespoke 9:16 Middle-Earth fantasy continent atlases!
+      // Swap between our two bespoke 9:16 Gemini painted World Maps!
       if (this.dom.worldMapImg && NS.WORLD_MAP_URLS) {
         const mapSrc = isUpper
           ? (NS.WORLD_MAP_URLS.upperOverride || NS.WORLD_MAP_URLS.upper)
           : (NS.WORLD_MAP_URLS.lowerOverride || NS.WORLD_MAP_URLS.lower);
-        if (mapSrc) this.dom.worldMapImg.src = `${mapSrc}${mapSrc.includes('?') ? '&' : '?'}v=20261213_48`;
+        if (mapSrc) this.dom.worldMapImg.src = mapSrc;
       }
 
       const offset = isUpper ? 5 : 0;
@@ -4029,20 +4029,25 @@ window.AetherSpire = window.AetherSpire || {};
         const isCurrent = !this.specialStageId && idx === this.chapterIndex;
         const lvMin = ch.stages[0].recommendedLv || 1;
         const lvMax = ch.stages[9].recommendedLv || 19;
+        const usePurpleRing = isCurrent || (isUpper && localIdx === 4);
+        const ringImg = usePurpleRing
+          ? 'assets/world_map_v2/wm_node_ring_purple.png?v=20261227_158'
+          : 'assets/world_map_v2/wm_node_ring_gold.png?v=20261227_158';
 
         const node = document.createElement('button');
         node.type = 'button';
-        node.className = `map-region-pin pin-${pos.el} ${pos.isCentral ? 'is-central-spire' : ''} ${isCurrent ? 'is-active-region' : ''}`;
+        node.className = `map-region-pin is-wm-v2-pin pin-${pos.el} ${pos.isCentral ? 'is-central-spire' : ''} ${isCurrent ? 'is-active-region' : ''} ${usePurpleRing ? 'is-purple-ring' : ''}`;
         node.style.left = pos.left;
         node.style.top = pos.top;
         node.innerHTML = `
-          <div class="mp-medallion">
-            <img src="${ch.bossPortrait}" alt="${ch.bossName}" />
+          <div class="mp-medallion is-ai-ring">
+            <img class="mp-boss-img" src="${ch.bossPortrait}" alt="${ch.bossName}" />
+            <img class="mp-ring-frame" src="${ringImg}" alt="" draggable="false" aria-hidden="true" />
             <span class="mp-el-badge" style="background:${elMeta.color}">${elMeta.name}</span>
             ${isCurrent ? '<span class="mp-here-tag">目前所在</span>' : ''}
           </div>
-          <div class="mp-plaque">
-            <div class="mp-seal">${pos.seal}・Lv.${lvMin}–${lvMax}</div>
+          <div class="mp-plaque is-ai-plaque">
+            <div class="mp-seal">${pos.seal}・Lv.${lvMin}-${lvMax}</div>
             <div class="mp-title">${ch.shortTitle}</div>
             <div class="mp-prog">${clearedCount} / 10 關${clearedCount >= 10 ? ' ★全破' : ' ▸'}</div>
           </div>
