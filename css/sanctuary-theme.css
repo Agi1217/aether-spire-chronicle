@@ -14233,3 +14233,192 @@ button, .csh-wing-btn, .csh-hex-btn, .tos-dock-btn {
 .sv3-btn-map     { left: 51.6%; top: 62.9%; width: 42.6%; height: 14.3%; }
 .sv3-btn-save    { left: 6.2%; top: 79.2%; width: 42.6%; height: 14.3%; }
 .sv3-btn-exit    { left: 51.6%; top: 79.2%; width: 42.6%; height: 14.3%; }
+
+/* =====================================================================
+   v=20261228_212: TOWER OF SAVIORS EMBOSSED DAMAGE DIGITS, HIT VFX,
+   GHOST HP DRAIN, SQUASH-STRETCH HIT FLASH, TOTAL DAMAGE & KO FLASH!
+   ===================================================================== */
+.fx-float.tos-dmg-pop {
+  --pop-rot: 0deg;
+  animation: tosDmgPopV2 0.78s cubic-bezier(0.16, 1, 0.3, 1) forwards !important;
+  z-index: 80 !important;
+}
+.fx-float.tos-dmg-pop .tos-dmg-val {
+  font-family: 'Impact', 'Arial Black', 'Cinzel', 'Noto Sans TC', sans-serif !important;
+  font-size: 1.56rem !important;
+  font-weight: 900 !important;
+  font-style: italic !important;
+  letter-spacing: -0.02em !important;
+  -webkit-text-stroke: 2.2px #1a0f06 !important;
+  paint-order: stroke fill !important;
+  text-shadow: 0 3px 0 #090503, 0 5px 12px rgba(0, 0, 0, 0.92) !important;
+  background: linear-gradient(180deg, #ffffff 0%, #fef08a 52%, #b45309 100%) !important;
+  -webkit-background-clip: text !important;
+  background-clip: text !important;
+  -webkit-text-fill-color: transparent !important;
+}
+.fx-float.tos-dmg-pop.dmg-water .tos-dmg-val {
+  background: linear-gradient(180deg, #ffffff 0%, #7dd3fc 42%, #0284c7 100%) !important;
+  -webkit-background-clip: text !important;
+  background-clip: text !important;
+  -webkit-text-stroke: 2.2px #041d30 !important;
+}
+.fx-float.tos-dmg-pop.dmg-fire .tos-dmg-val {
+  background: linear-gradient(180deg, #fffbeb 0%, #fb923c 44%, #dc2626 100%) !important;
+  -webkit-background-clip: text !important;
+  background-clip: text !important;
+  -webkit-text-stroke: 2.2px #2b0606 !important;
+}
+.fx-float.tos-dmg-pop.dmg-wood .tos-dmg-val {
+  background: linear-gradient(180deg, #ffffff 0%, #86efac 44%, #15803d 100%) !important;
+  -webkit-background-clip: text !important;
+  background-clip: text !important;
+  -webkit-text-stroke: 2.2px #052613 !important;
+}
+.fx-float.tos-dmg-pop.dmg-light .tos-dmg-val {
+  background: linear-gradient(180deg, #ffffff 0%, #fde047 46%, #b45309 100%) !important;
+  -webkit-background-clip: text !important;
+  background-clip: text !important;
+  -webkit-text-stroke: 2.2px #2b1803 !important;
+}
+.fx-float.tos-dmg-pop.dmg-dark .tos-dmg-val {
+  background: linear-gradient(180deg, #fdf4ff 0%, #e879f9 46%, #6b21a8 100%) !important;
+  -webkit-background-clip: text !important;
+  background-clip: text !important;
+  -webkit-text-stroke: 2.2px #1c052b !important;
+}
+.fx-float.tos-dmg-pop.weak .tos-dmg-val {
+  font-size: 1.98rem !important;
+}
+.fx-float.tos-dmg-pop.is-kill .tos-dmg-val {
+  font-size: 2.26rem !important;
+}
+.fx-float.tos-dmg-pop .tos-weak-tag {
+  font-family: 'Cinzel', 'Impact', sans-serif !important;
+  font-size: 0.72rem !important;
+  font-weight: 900 !important;
+  font-style: italic !important;
+  letter-spacing: 0.16em !important;
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+  margin-bottom: -2px !important;
+  color: #fef08a !important;
+  -webkit-text-stroke: 1.2px #451a03 !important;
+  paint-order: stroke fill !important;
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.95) !important;
+}
+
+@keyframes tosDmgPopV2 {
+  0%   { opacity: 0; transform: translate(-50%, -20%) scale(2.1) rotate(var(--pop-rot)); }
+  12%  { opacity: 1; transform: translate(-50%, -48%) scale(0.92) rotate(var(--pop-rot)); }
+  22%  { opacity: 1; transform: translate(-50%, -56%) scale(1.08) rotate(var(--pop-rot)); }
+  38%  { opacity: 1; transform: translate(-50%, -52%) scale(1.00) rotate(var(--pop-rot)); }
+  76%  { opacity: 1; transform: translate(-50%, -70%) scale(0.98) rotate(var(--pop-rot)); }
+  100% { opacity: 0; transform: translate(-50%, -94%) scale(0.86) rotate(var(--pop-rot)); }
+}
+
+/* Painted Hit VFX Burst Sprite (Screen Blend) */
+.tos-hit-vfx-burst {
+  position: absolute;
+  width: 126px;
+  height: 126px;
+  transform: translate(-50%, -50%) rotate(var(--vfx-rot, 0deg)) scale(0.35);
+  mix-blend-mode: screen;
+  pointer-events: none;
+  z-index: 72;
+  animation: tosHitVfxPop 0.23s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+.tos-hit-vfx-burst.is-weak { width: 158px; height: 158px; }
+.tos-hit-vfx-burst.is-kill { width: 204px; height: 204px; animation-duration: 0.32s; }
+@keyframes tosHitVfxPop {
+  0%   { opacity: 1; transform: translate(-50%, -50%) rotate(var(--vfx-rot, 0deg)) scale(0.35); }
+  45%  { opacity: 1; transform: translate(-50%, -50%) rotate(calc(var(--vfx-rot, 0deg) + 12deg)) scale(1.12); }
+  100% { opacity: 0; transform: translate(-50%, -50%) rotate(calc(var(--vfx-rot, 0deg) + 22deg)) scale(1.36); }
+}
+
+/* Ghost HP Drain White-Gold Trailing Bar */
+.enemy-slim-hp-trail {
+  background: linear-gradient(90deg, #ffffff 0%, #fef08a 100%) !important;
+  opacity: 0.92 !important;
+  transition: width 0.42s cubic-bezier(0.22, 1, 0.36, 1) 0.16s !important;
+}
+
+/* Tactile Squash & Stretch + Pure-White Silhouette Hit Flash */
+.enemy-figure.enemy-hit-recoil .enemy-full-sprite {
+  animation: tosEnemySquashFlash 0.26s cubic-bezier(0.22, 1, 0.36, 1) forwards !important;
+}
+@keyframes tosEnemySquashFlash {
+  0%   { transform: translate3d(0, 0, 0) scale(1, 1); filter: brightness(3.1) contrast(0.35); }
+  22%  { transform: translate3d(-6px, 2px, 0) scale(1.10, 0.90); filter: brightness(2.0) contrast(0.65); }
+  52%  { transform: translate3d(4px, -2px, 0) scale(0.95, 1.05); filter: brightness(1.15); }
+  100% { transform: translate3d(0, 0, 0) scale(1, 1); filter: brightness(1); }
+}
+.enemy-figure.enemy-hit-recoil.recoil-right .enemy-full-sprite {
+  animation-name: tosEnemySquashFlashR !important;
+}
+@keyframes tosEnemySquashFlashR {
+  0%   { transform: translate3d(0, 0, 0) scale(1, 1); filter: brightness(3.1) contrast(0.35); }
+  22%  { transform: translate3d(6px, 2px, 0) scale(1.10, 0.90); filter: brightness(2.0) contrast(0.65); }
+  52%  { transform: translate3d(-4px, -2px, 0) scale(0.95, 1.05); filter: brightness(1.15); }
+  100% { transform: translate3d(0, 0, 0) scale(1, 1); filter: brightness(1); }
+}
+
+/* Grand Total Turn Damage Banner */
+.tos-total-dmg-banner {
+  position: absolute;
+  left: 50%;
+  top: 22%;
+  transform: translate(-50%, -50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  pointer-events: none;
+  z-index: 95;
+  animation: tosTotalSlam 0.84s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+.tos-total-dmg-banner .ttd-kicker {
+  font-family: 'Cinzel', sans-serif;
+  font-size: 0.68rem;
+  font-weight: 900;
+  letter-spacing: 0.24em;
+  color: #fde68a;
+  text-shadow: 0 2px 5px #000;
+  margin-bottom: -4px;
+}
+.tos-total-dmg-banner .ttd-num {
+  font-family: 'Impact', 'Arial Black', 'Cinzel', sans-serif;
+  font-size: clamp(2.1rem, 9vw, 2.95rem);
+  font-weight: 900;
+  font-style: italic;
+  letter-spacing: 0.01em;
+  background: linear-gradient(180deg, #ffffff 0%, #fef08a 42%, #f59e0b 78%, #b45309 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  -webkit-text-stroke: 2.8px #261202;
+  paint-order: stroke fill;
+  text-shadow: 0 4px 0 #090401, 0 8px 20px rgba(0, 0, 0, 0.92);
+}
+@keyframes tosTotalSlam {
+  0%   { opacity: 0; transform: translate(-50%, -44%) scale(2.2); }
+  14%  { opacity: 1; transform: translate(-50%, -50%) scale(0.94); }
+  26%  { opacity: 1; transform: translate(-50%, -50%) scale(1.04); }
+  74%  { opacity: 1; transform: translate(-50%, -52%) scale(1.00); }
+  100% { opacity: 0; transform: translate(-50%, -64%) scale(0.92); }
+}
+
+/* Full-Stage 1-Frame KO White Impact Flash */
+.tos-ko-flash {
+  position: absolute;
+  inset: 0;
+  background: rgba(255, 251, 235, 0.72);
+  pointer-events: none;
+  z-index: 2400;
+  animation: tosKoFlashAnim 0.18s ease-out forwards;
+}
+@keyframes tosKoFlashAnim {
+  0%   { opacity: 0.85; }
+  100% { opacity: 0; }
+}

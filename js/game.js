@@ -9323,6 +9323,7 @@ window.AetherSpire = window.AetherSpire || {};
 
         let atkSeqIdx = 0;
         let phase2TriggeredDuringHits = false;
+        this._turnTotalDmg = 0;
         for (const atkEntry of attackingHeroes) {
           const livingEnemies = this.enemies.filter((e) => e.alive);
           if (livingEnemies.length === 0) break;
@@ -9342,9 +9343,7 @@ window.AetherSpire = window.AetherSpire || {};
             setTimeout(() => heroCardEl.classList.remove('is-attacking', styleCls), 460);
           }
           if (popEl) {
-            popEl.textContent = atkEntry.rawAtk.toLocaleString();
-            popEl.classList.add('show', 'rolling-surge');
-            setTimeout(() => popEl.classList.remove('show', 'rolling-surge'), 820);
+            this._animateRollingHeroPop(popEl, atkEntry.rawAtk);
           }
 
           let targets = [];
@@ -9360,8 +9359,9 @@ window.AetherSpire = window.AetherSpire || {};
             const elMultPreview = NS.getElementMultiplier(atkEntry.hero.element, target.element);
             this._launchHeroAttackVfx(heroCardEl, target.id, atkEntry.hero, atkStyle, elMultPreview > 1, atkEntry.isAoE);
           }
-          // Accelerating Tower-of-Saviors attack travel cadence (gets faster & punchier!)
-          const travelDelay = Math.max(76, 130 - atkSeqIdx * 10 - Math.min(20, totalCombo * 2));
+          // Authentic Tower of Saviors accelerating volley cadence (slow buildup -> blistering rush!)
+          const rushCurve = [115, 84, 62, 50, 44, 40];
+          const travelDelay = Math.max(38, (rushCurve[atkSeqIdx] || 40) - Math.min(10, Math.floor(totalCombo * 0.8)));
           await sleep(travelDelay);
 
           let hitDidKill = false;
@@ -9503,8 +9503,11 @@ window.AetherSpire = window.AetherSpire || {};
           atkSeqIdx++;
           await sleep(postHitDelay);
         }
-        // Refresh full enemy DOM once all hero hit-recoil waves complete
+          // Refresh full enemy DOM once all hero hit-recoil waves complete
         this._renderEnemies();
+        if (this._turnTotalDmg > 0) {
+          this._showTurnTotalDamageBanner(this._turnTotalDmg);
+        }
 
         // Party Status Post-Attack Hooks (Double Strike Follow-up & Vampiric Life-Steal!)
         if (this.partyStatuses && this.partyStatuses.double_strike && this.partyStatuses.double_strike.turns > 0 && attackingHeroes.length > 0 && this.enemies.some((e) => e.alive)) {
@@ -11096,52 +11099,124 @@ window.AetherSpire = window.AetherSpire || {};
       }
     }
 
+    _formatTosDamage(num) {
+      if (typeof num !== 'number' || !isFinite(num)) return String(num);
+      if (num >= 100000000) return `${(num / 100000000).toFixed(num >= 1000000000 ? 1 : 2)}億`;
+      if (num >= 1000000) return `${(num / 1000000).toFixed(1)}M`;
+      if (num >= 100000) return `${(num / 10000).toFixed(1)}萬`;
+      return Math.round(num).toLocaleString();
+    }
+
+    _animateRollingHeroPop(popEl, targetVal) {
+      if (!popEl) return;
+      const goal = Math.max(0, Math.round(Number(targetVal) || 0));
+      popEl.classList.remove('show', 'rolling-surge');
+      void popEl.offsetWidth;
+      popEl.classList.add('show', 'rolling-surge');
+      const startTs = performance.now();
+      const dur = 180;
+      const step = (now) => {
+        const t = Math.min(1, (now - startTs) / dur);
+        const eased = 1 - Math.pow(1 - t, 3);
+        const v = Math.round(goal * (0.18 + 0.82 * eased));
+        popEl.textContent = this._formatTosDamage(v);
+        if (t < 1) requestAnimationFrame(step);
+        else popEl.textContent = this._formatTosDamage(goal);
+      };
+      requestAnimationFrame(step);
+      setTimeout(() => popEl.classList.remove('show', 'rolling-surge'), 760);
+    }
+
+    _showTurnTotalDamageBanner(total) {
+      if (!this.dom || !this.dom.fxLayer || !total || total <= 0) return;
+      const prev = this.dom.fxLayer.querySelector('.tos-total-dmg-banner');
+      if (prev) prev.remove();
+      const el = document.createElement('div');
+      el.className = 'tos-total-dmg-banner';
+      el.innerHTML = `<span class="ttd-kicker">TOTAL DAMAGE</span><b class="ttd-num">${this._formatTosDamage(total)}</b>`;
+      this.dom.fxLayer.appendChild(el);
+      setTimeout(() => el.remove(), 860);
+    }
+
+    _triggerKoFlash() {
+      const stage = this.dom && this.dom.stageFrame;
+      if (!stage) return;
+      const flash = document.createElement('div');
+      flash.className = 'tos-ko-flash';
+      stage.appendChild(flash);
+      setTimeout(() => flash.remove(), 180);
+    }
+
     _spawnDamageOnEnemy(enemyId, val, element, isWeak, isBlocked, isKill = false) {
       this._syncEnemySlimHpBars();
       const targetEl = this.dom.enemiesArea.querySelector(`[data-enemy-id="${enemyId}"]`);
       if (!targetEl) return;
+      if (!isBlocked && typeof val === 'number' && val > 0) {
+        this._turnTotalDmg = (this._turnTotalDmg || 0) + val;
+      }
 
-      // Tower of Saviors signature element-colored floating damage numbers over enemy art!
+      // Tower of Saviors signature element-colored embossed floating damage numbers!
       const stageRect = this.dom.fxLayer.getBoundingClientRect();
       const aRect = targetEl.getBoundingClientRect();
       this._dmgPopCycle = ((this._dmgPopCycle || 0) + 1) % 6;
       const spreadPattern = [
-        { dx: 0, dy: -8 },
-        { dx: -44, dy: -26 },
-        { dx: 46, dy: -18 },
-        { dx: -26, dy: 16 },
-        { dx: 34, dy: 20 },
-        { dx: 4, dy: -36 }
+        { dx: 0, dy: -12, rot: -3 },
+        { dx: -48, dy: -28, rot: -6 },
+        { dx: 50, dy: -20, rot: 5 },
+        { dx: -28, dy: 14, rot: 4 },
+        { dx: 36, dy: 18, rot: -5 },
+        { dx: 6, dy: -42, rot: 2 }
       ];
       const slot = spreadPattern[this._dmgPopCycle];
       const jitterX = slot.dx + (Math.random() - 0.5) * 14;
       const jitterY = slot.dy + (Math.random() - 0.5) * 10;
       const cx = aRect.left + aRect.width / 2 - stageRect.left;
-      const cy = aRect.top + aRect.height * 0.48 - stageRect.top;
+      const cy = aRect.top + aRect.height * 0.46 - stageRect.top;
+
+      // Painted Hit VFX Burst Sprite (screen blend, random angle!)
+      if (!isBlocked) {
+        const safeVfxEl = (isKill || (isWeak && typeof val === 'number' && val >= 50000))
+          ? 'crit'
+          : (['water', 'fire', 'wood', 'light', 'dark'].includes(element) ? element : 'light');
+        const vfx = document.createElement('img');
+        vfx.className = `tos-hit-vfx-burst${isKill ? ' is-kill' : isWeak ? ' is-weak' : ''}`;
+        vfx.src = `assets/hit_vfx/hit_${safeVfxEl}.webp?v=20261228_212`;
+        vfx.alt = '';
+        vfx.draggable = false;
+        vfx.style.left = `${cx + (Math.random() - 0.5) * 28}px`;
+        vfx.style.top = `${cy + (Math.random() - 0.5) * 24}px`;
+        vfx.style.setProperty('--vfx-rot', `${Math.round((Math.random() - 0.5) * 140)}deg`);
+        this.dom.fxLayer.appendChild(vfx);
+        setTimeout(() => vfx.remove(), isKill ? 320 : 230);
+      }
 
       const el = document.createElement('div');
       if (isBlocked) {
         el.className = 'fx-float tos-dmg-pop blocked';
-        el.textContent = `🛡 ${val}`;
+        el.textContent = `${val}`;
       } else {
         const safeEl = element || 'light';
-        const formatted = typeof val === 'number' ? val.toLocaleString() : String(val);
+        const formatted = typeof val === 'number' ? this._formatTosDamage(val) : String(val);
         el.className = `fx-float tos-dmg-pop dmg-${safeEl} ${isWeak ? 'weak' : ''} ${isKill ? 'is-kill' : ''}`;
-        el.innerHTML = `${isWeak ? '<span class="tos-weak-tag">WEAK!</span>' : ''}<span class="tos-dmg-val">${formatted}</span>`;
+        el.style.setProperty('--pop-rot', `${slot.rot}deg`);
+        el.innerHTML = `${isWeak ? '<span class="tos-weak-tag">WEAK</span>' : ''}<span class="tos-dmg-val" data-txt="${formatted}">${formatted}</span>`;
       }
       el.style.left = `${cx + jitterX}px`;
       el.style.top = `${cy + jitterY}px`;
       this.dom.fxLayer.appendChild(el);
-      setTimeout(() => el.remove(), 1180);
+      setTimeout(() => el.remove(), 820);
 
-      // Tactile Enemy Pure-White Hit-Flash + Directional Knockback + Screen Shake + Hitstop!
+      // Tactile Enemy Pure-White Silhouette Flash + Squash & Stretch + Hitstop!
       if (!isBlocked) {
         const dirCls = (this._dmgPopCycle % 2 === 0) ? 'recoil-left' : 'recoil-right';
         targetEl.classList.remove('enemy-hit-recoil', 'recoil-left', 'recoil-right');
         void targetEl.offsetWidth;
         targetEl.classList.add('enemy-hit-recoil', dirCls);
-        setTimeout(() => targetEl.classList.remove('enemy-hit-recoil', 'recoil-left', 'recoil-right'), 320);
+        setTimeout(() => targetEl.classList.remove('enemy-hit-recoil', 'recoil-left', 'recoil-right'), 280);
 
+        if (isKill) {
+          this._triggerKoFlash();
+        }
         const isHeavy = typeof val === 'number' && val >= 20000;
         this._triggerHitImpactJuice({
           isWeak: !!isWeak,
