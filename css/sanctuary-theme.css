@@ -11192,3 +11192,37 @@ button, .csh-wing-btn, .csh-hex-btn, .tos-dock-btn {
 .tos-skill-ico-wrap.is-clear-all-badge.el-water img { filter: hue-rotate(155deg) saturate(1.45); }
 .tos-skill-ico-wrap.is-clear-all-badge.el-wood img  { filter: hue-rotate(78deg) saturate(1.45); }
 .tos-skill-ico-wrap.is-clear-all-badge.el-dark img  { filter: hue-rotate(235deg) saturate(1.4); }
+
+/* =====================================================================
+   FROZEN RUNESTONE FACETED CRYSTAL SHELL (v=20261227_177)
+   Thick translucent glacier-crystal block encasing frozen orbs while
+   letting the elemental color & emblem glow clearly through the center!
+   ===================================================================== */
+.runestone.is-frozen .orb-gem-img {
+  filter: saturate(0.88) brightness(0.98) contrast(1.12) !important;
+}
+.runestone.is-frozen .orb-freeze-overlay {
+  inset: -6% !important;
+  background: url('../assets/shield_vfx/vfx_freeze_shell.webp?v=20261227_177') center / 100% 100% no-repeat !important;
+  filter: drop-shadow(0 0 6px rgba(125, 211, 252, 0.72)) drop-shadow(0 2px 5px rgba(0, 0, 0, 0.7)) !important;
+  display: flex !important;
+  align-items: flex-end !important;
+  justify-content: flex-end !important;
+  padding: 5px !important;
+  animation: tosFreezeGlint 2.6s ease-in-out infinite alternate !important;
+}
+.runestone.is-frozen .orb-freeze-overlay span {
+  font-size: 0.72rem !important;
+  font-weight: 900 !important;
+  line-height: 1 !important;
+  padding: 2px 5px !important;
+  border-radius: 6px !important;
+  background: rgba(8, 36, 62, 0.94) !important;
+  border: 1.5px solid #e0f2fe !important;
+  color: #f0f9ff !important;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.85) !important;
+}
+@keyframes tosFreezeGlint {
+  0%   { filter: drop-shadow(0 0 4px rgba(125, 211, 252, 0.6)) brightness(0.98); }
+  100% { filter: drop-shadow(0 0 9px rgba(186, 230, 253, 0.95)) brightness(1.12); }
+}
