@@ -12391,3 +12391,156 @@ button, .csh-wing-btn, .csh-hex-btn, .tos-dock-btn {
 .gacha-confirm-img-btn:active {
   transform: scale(0.96);
 }
+
+/* =====================================================================
+   KEYWORD SKILL SEARCH (關鍵字搜技) & ENEMY-SKILL TRAINING LAB (敵技練習場)
+   (v=20261227_185)
+   ===================================================================== */
+.tb-header-btns {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.gothic-btn.mini-train-btn {
+  padding: 4px 10px;
+  font-size: 0.74rem;
+  font-weight: 800;
+  border-radius: 8px;
+  border: 1px solid rgba(56, 189, 248, 0.72);
+  background: linear-gradient(180deg, rgba(14, 116, 144, 0.65), rgba(15, 23, 42, 0.94));
+  color: #e0f2fe;
+}
+.sk-search-box {
+  width: 100%;
+  margin: 4px 0 7px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.sk-search-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+.sk-search-input {
+  width: 100%;
+  padding: 8px 34px 8px 11px;
+  border-radius: 10px;
+  border: 1px solid rgba(212, 175, 55, 0.45);
+  background: rgba(9, 14, 26, 0.92);
+  color: #f8fafc;
+  font-size: 16px; /* Prevents iOS Safari auto-zoom */
+  line-height: 1.25;
+  outline: none;
+  box-sizing: border-box;
+}
+.sk-search-input:focus {
+  border-color: #facc15;
+  box-shadow: 0 0 0 2px rgba(250, 204, 21, 0.22);
+}
+.sk-search-input::placeholder {
+  color: #94a3b8;
+  font-size: 0.82rem;
+}
+.sk-search-clear {
+  position: absolute;
+  right: 7px;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: none;
+  background: rgba(51, 65, 85, 0.9);
+  color: #e2e8f0;
+  font-size: 0.78rem;
+  font-weight: 900;
+  cursor: pointer;
+}
+.sk-chip-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+.sk-chip-btn {
+  padding: 3px 9px;
+  border-radius: 999px;
+  border: 1px solid rgba(148, 163, 184, 0.34);
+  background: rgba(15, 23, 42, 0.88);
+  color: #cbd5e1;
+  font-size: 0.72rem;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.sk-chip-btn.is-active {
+  border-color: #facc15;
+  background: rgba(120, 88, 22, 0.56);
+  color: #fef08a;
+}
+
+.tqm-card.is-training-modal {
+  max-width: min(94vw, 440px);
+}
+.tlab-info-pill {
+  margin-bottom: 9px;
+  padding: 7px 10px;
+  border-radius: 9px;
+  background: rgba(14, 116, 144, 0.2);
+  border: 1px solid rgba(56, 189, 248, 0.42);
+  color: #bae6fd;
+  font-size: 0.76rem;
+  line-height: 1.35;
+}
+.tlab-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 7px;
+}
+.tlab-card {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 10px 11px;
+  border-radius: 11px;
+  border: 1px solid rgba(148, 163, 184, 0.28);
+  border-left: 4px solid var(--tlab-accent, #facc15);
+  background: linear-gradient(135deg, rgba(15, 23, 42, 0.94), rgba(10, 15, 28, 0.96));
+  color: #f1f5f9;
+  text-align: left;
+  cursor: pointer;
+}
+.tlab-card:active {
+  transform: scale(0.985);
+}
+.tlab-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.tlab-card-top strong {
+  font-size: 0.88rem;
+  color: #fef9c3;
+}
+.tlab-badge {
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: rgba(30, 41, 59, 0.95);
+  border: 1px solid var(--tlab-accent, #facc15);
+  color: var(--tlab-accent, #facc15);
+  font-size: 0.68rem;
+  font-weight: 900;
+  white-space: nowrap;
+}
+.tlab-card p {
+  margin: 0;
+  font-size: 0.76rem;
+  line-height: 1.35;
+  color: #cbd5e1;
+}
+.tlab-go {
+  font-size: 0.74rem;
+  font-weight: 800;
+  color: var(--tlab-accent, #fde047);
+  align-self: flex-end;
+}

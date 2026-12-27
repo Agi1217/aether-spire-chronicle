@@ -56,7 +56,8 @@ window.AetherSpire = window.AetherSpire || {};
       this.mapSubView = 'overview'; // 'overview' | 'region'
       this.dexOwnerFilter = 'all'; // 'all' | 'owned' | 'blackgold'
       this.dexElFilter = 'all'; // 'all' | 'water' | 'fire' | 'wood' | 'light' | 'dark'
-      this.tbFilter = { el: 'all', rarity: 'all', sort: 'default', dir: 'desc' };
+      this.dexQuery = '';
+      this.tbFilter = { el: 'all', rarity: 'all', sort: 'default', dir: 'desc', q: '' };
       this.fusionS1Filter = { el: 'all', rarity: 'all', sort: 'default', dir: 'desc' };
       this.fusionS2Filter = { el: 'all', rarity: 'all', sort: 'default', dir: 'desc' };
       this.zoomCardList = [];
@@ -1330,6 +1331,9 @@ window.AetherSpire = window.AetherSpire || {};
         tbCollectionTitle: document.getElementById('tb-collection-title'),
         tbFilterCount: document.getElementById('tb-filter-count'),
         tbElFilters: document.getElementById('tb-el-filters'),
+        tbSkillSearch: document.getElementById('tb-skill-search'),
+        dexSkillSearch: document.getElementById('dex-skill-search'),
+        btnOpenTrainingLab: document.getElementById('btn-open-training-lab'),
         tbRarityFilters: document.getElementById('tb-rarity-filters'),
         tbSortSelect: document.getElementById('tb-sort-select'),
         tbSortDir: document.getElementById('tb-sort-dir'),
@@ -2345,6 +2349,24 @@ window.AetherSpire = window.AetherSpire || {};
         this._renderHubPartyView();
       });
 
+      if (this.dom.btnOpenTrainingLab && typeof NS.openTrainingLabModal === 'function') {
+        this.dom.btnOpenTrainingLab.addEventListener('click', () => {
+          NS.openTrainingLabModal(this);
+        });
+      }
+      if (this.dom.tbSkillSearch && typeof NS.renderSkillSearchBar === 'function') {
+        NS.renderSkillSearchBar(this.dom.tbSkillSearch, this.tbFilter.q, (val) => {
+          this.tbFilter.q = val;
+          this._renderHubPartyView();
+        });
+      }
+      if (this.dom.dexSkillSearch && typeof NS.renderSkillSearchBar === 'function') {
+        NS.renderSkillSearchBar(this.dom.dexSkillSearch, this.dexQuery, (val) => {
+          this.dexQuery = val;
+          this._renderCardDexView();
+        });
+      }
+
       if (this.dom.fusionStepPill1) {
         this.dom.fusionStepPill1.addEventListener('click', () => {
           NS.sound.starClick();
@@ -2874,6 +2896,7 @@ window.AetherSpire = window.AetherSpire || {};
         if (this.dexOwnerFilter === 'owned' && !isOwned) return false;
         if (this.dexOwnerFilter === 'blackgold' && !isBg) return false;
         if (this.dexElFilter !== 'all' && c.element !== this.dexElFilter) return false;
+        if (this.dexQuery && typeof NS.matchCardKeyword === 'function' && !NS.matchCardKeyword(c, this.dexQuery)) return false;
         return true;
       });
 
@@ -4596,6 +4619,7 @@ window.AetherSpire = window.AetherSpire || {};
       const tbFiltered = tbEntries.filter((e) => {
         if (this.tbFilter.el !== 'all' && e.base.element !== this.tbFilter.el) return false;
         if (this.tbFilter.rarity !== 'all' && e.tier.key !== this.tbFilter.rarity) return false;
+        if (this.tbFilter.q && typeof NS.matchCardKeyword === 'function' && !NS.matchCardKeyword(e.base, this.tbFilter.q)) return false;
         return true;
       });
       const tbSorted = this._sortPlayableEntries(tbFiltered, this.tbFilter);
@@ -4616,6 +4640,13 @@ window.AetherSpire = window.AetherSpire || {};
         const resetBtn = document.getElementById('btn-tb-reset-filter');
         if (resetBtn) {
           resetBtn.addEventListener('click', () => {
+            this.tbFilter.q = '';
+            if (this.dom.tbSkillSearch && typeof NS.renderSkillSearchBar === 'function') {
+              NS.renderSkillSearchBar(this.dom.tbSkillSearch, '', (val) => {
+                this.tbFilter.q = val;
+                this._renderHubPartyView();
+              });
+            }
             this._resetCardFilterToolbar(
               this.tbFilter,
               { elGroup: this.dom.tbElFilters, rarityGroup: this.dom.tbRarityFilters, sortSelect: this.dom.tbSortSelect, dirBtn: this.dom.tbSortDir },
@@ -5955,7 +5986,7 @@ window.AetherSpire = window.AetherSpire || {};
       this.towerRun = null;
       this.towerStageData = null;
       this.specialStageId = specialId;
-      this._initBattleRunState(st.bgTheme || 'soul', st.shortTitle, st.title, st.isBossStage ? 'boss' : 'ch4', true);
+      this._initBattleRunState(st.bgTheme || 'soul', st.shortTitle, st.title, st.isBossStage ? 'boss' : 'ch4', !st.isTraining);
     }
 
     startStage(chapterIdx, stageIdx = 0, showIntro = false) {
@@ -6323,12 +6354,13 @@ window.AetherSpire = window.AetherSpire || {};
       const waves = this.currentStage.waves;
       const waveData = waves[index];
       const relicAgg = this._getTowerRelicAgg();
-      const rawWaveEnemies = (typeof NS.transformWaveForRebalance === 'function' && !this.towerRun)
+      const isTrainStage = !!(this.currentStage && this.currentStage.isTraining);
+      const rawWaveEnemies = (typeof NS.transformWaveForRebalance === 'function' && !this.towerRun && !isTrainStage)
         ? NS.transformWaveForRebalance(waveData.enemies, this.chapterIndex, this.stageIndex, index, waves.length, !!this.specialStageId)
         : waveData.enemies;
       this.enemies = rawWaveEnemies.map((e) => {
         const inst = { ...e, maxHp: e.hp, alive: true };
-        if (NS.applyHighDiffScaling && !this.towerRun) {
+        if (NS.applyHighDiffScaling && !this.towerRun && !isTrainStage) {
           NS.applyHighDiffScaling(inst, this.chapterIndex, this.stageIndex, !!this.specialStageId);
         }
         inst._phase1MaxHp = inst.maxHp;
@@ -6361,6 +6393,13 @@ window.AetherSpire = window.AetherSpire || {};
         });
       }
       this._syncBoardPuzzleShield();
+      if (this.board && Array.isArray(waveData.initialObstacles)) {
+        waveData.initialObstacles.forEach((ob) => {
+          if (ob && ob.kind && ob.count) {
+            this.board.applyRandomObstacles(ob.kind, ob.count);
+          }
+        });
+      }
       this._showInspectorForEnemy(this.enemies[0]);
 
       const inNonBattleUi = this.titleScreenActive || (this.dom.chapterModal && !this.dom.chapterModal.classList.contains('hidden'));
@@ -6491,11 +6530,13 @@ window.AetherSpire = window.AetherSpire || {};
 
       const envHtml = this.towerRun
         ? `<span class="env-rule-pill is-high-diff"><b>星穹塔 ${this.towerRun.floor}/${this.towerRun.maxFloors || 15}F</b>・遺物${this.towerRun.relics.length}</span>`
-        : this.specialStageId
-          ? `<span class="env-rule-pill is-high-diff"><b>秘境</b>・${this.currentStage ? this.currentStage.shortTitle : '試煉'}</span>`
-          : env
-            ? `<span class="env-rule-pill ${isHighDiff ? 'is-high-diff' : ''}" title="${env.name}：${env.desc}"><b>${env.name}</b> ${env.short}</span>`
-            : '';
+        : (this.currentStage && this.currentStage.isTraining)
+          ? `<span class="env-rule-pill is-high-diff"><b>練習場</b>・累計傷 ${Number(this.totalDamageDealt || 0).toLocaleString()}</span>`
+          : this.specialStageId
+            ? `<span class="env-rule-pill is-high-diff"><b>秘境</b>・${this.currentStage ? this.currentStage.shortTitle : '試煉'}</span>`
+            : env
+              ? `<span class="env-rule-pill ${isHighDiff ? 'is-high-diff' : ''}" title="${env.name}：${env.desc}"><b>${env.name}</b> ${env.short}</span>`
+              : '';
 
       const craftAggForRibbon = this.armedCraftAgg || (NS.computeArmedCraftAggregate ? NS.computeArmedCraftAggregate(this.teamCrafts) : { count: 0, summaryParts: [] });
       const craftRibbonHtml = craftAggForRibbon.count > 0
