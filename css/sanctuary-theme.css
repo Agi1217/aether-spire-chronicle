@@ -9588,6 +9588,66 @@ button, .csh-wing-btn, .csh-hex-btn, .tos-dock-btn {
   white-space: nowrap !important;
   text-shadow: 0 1px 4px #000 !important;
 }
+.bsp-exit-btn .bsp-ico-img {
+  width: 24px !important;
+  height: 24px !important;
+  object-fit: contain !important;
+  filter: drop-shadow(0 1px 4px rgba(0, 0, 0, 0.85)) !important;
+}
+.exit-game-curtain {
+  position: fixed;
+  inset: 0;
+  z-index: 99999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: max(16px, env(safe-area-inset-top, 0px)) 20px max(16px, env(safe-area-inset-bottom, 0px));
+  background: radial-gradient(circle at 50% 30%, rgba(20, 32, 68, 0.96), rgba(4, 7, 18, 0.99));
+  backdrop-filter: blur(10px);
+}
+.exit-game-curtain.hidden {
+  display: none !important;
+}
+.egc-card {
+  width: min(100%, 340px);
+  padding: 28px 22px 24px;
+  border-radius: 16px;
+  border: 1.5px solid rgba(212, 175, 55, 0.72);
+  background: linear-gradient(180deg, #0e1a3a 0%, #070d22 100%);
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.9), inset 0 0 0 1px rgba(254, 240, 138, 0.16);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 12px;
+}
+.egc-ico {
+  width: 72px;
+  height: 72px;
+  object-fit: contain;
+  filter: drop-shadow(0 0 14px rgba(251, 146, 60, 0.55));
+}
+.egc-card h2 {
+  margin: 0;
+  font-family: 'Noto Serif TC', serif;
+  font-size: 1.24rem;
+  font-weight: 900;
+  color: #fffbeb;
+  text-shadow: 0 2px 6px #000;
+}
+.egc-card p {
+  margin: 0;
+  font-size: 0.84rem;
+  line-height: 1.58;
+  color: #cbd5e1;
+}
+.egc-resume-btn {
+  margin-top: 6px;
+  min-width: 156px;
+  padding: 10px 20px !important;
+  font-size: 0.88rem !important;
+}
+
 .map-region-pin.is-wm-v2-pin .mp-prog {
   font-size: clamp(0.48rem, 2.1vw, 0.56rem) !important;
   color: #bae6fd !important;

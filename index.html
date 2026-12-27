@@ -15,7 +15,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Noto+Sans+TC:wght@500;700;900&family=Noto+Serif+TC:wght@500;700;900&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="css/tokens.css?v=20261206_6" />
   <link rel="stylesheet" href="css/style.css?v=20261227_159" />
-  <link rel="stylesheet" href="css/sanctuary-theme.css?v=20261227_161" />
+  <link rel="stylesheet" href="css/sanctuary-theme.css?v=20261227_163" />
   <link rel="stylesheet" href="css/holo-card-3d.css?v=20261226_82" />
 </head>
 <body class="theme-ch1">
@@ -204,7 +204,7 @@
     <button id="btn-open-save-slots" type="button" class="gothic-btn gold-btn bsp-save-slot-btn" title="開啟 3 個獨立儲存槽：手動存檔、讀取進度或開新局">
       <img class="bsp-ico-img" src="assets/settings_ui/set_ico_save.png?v=20261227_90" alt="" draggable="false" />存檔管理與切換槽位（目前：<span id="bsp-active-slot-label">儲存槽 1</span>）
     </button>
-    <button id="btn-reset-levels" type="button" class="gothic-btn danger-subtle-btn bsp-reset-btn" title="將所有角色等級與背包魔物卡片全部重置"><img class="bsp-ico-img" src="assets/settings_ui/set_ico_restart.png?v=20261227_90" alt="" draggable="false" />重置存檔進度</button>
+    <button id="btn-exit-game" type="button" class="gothic-btn danger-subtle-btn bsp-reset-btn bsp-exit-btn" title="自動存檔並關閉分頁退出遊戲"><img class="bsp-ico-img" src="assets/settings_ui/set_ico_exit.png?v=20261227_163" alt="" draggable="false" />結束遊戲</button>
   </aside>
 
   <main id="stage-frame" class="app-shell tos-layout is-side-collapsed">
@@ -1495,7 +1495,17 @@
   <script src="js/endless-tower.js?v=20261207_27"></script>
   <script src="js/battle-status.js?v=20261206_24"></script>
   <script src="js/stage-env-bg.js?v=20261207_37"></script>
-  <script src="js/game.js?v=20261227_158"></script>
+  <!-- Graceful Exit Game Curtain (shown only if browser security prevents window.close() on a manual tab) -->
+  <div id="exit-game-curtain" class="exit-game-curtain hidden" role="dialog" aria-modal="true" aria-label="已退出遊戲">
+    <div class="egc-card">
+      <img class="egc-ico" src="assets/settings_ui/set_ico_exit.png?v=20261227_163" alt="結束遊戲" draggable="false" />
+      <h2>已安全結束《星穹聖塔》</h2>
+      <p>您的冒險進度已自動儲存。<br />因手機瀏覽器安全限制，若此分頁未自動關閉，請直接向上滑動或點擊分頁列「✕」關閉即可。</p>
+      <button id="btn-exit-resume" type="button" class="gothic-btn gold-btn egc-resume-btn">返回遊戲</button>
+    </div>
+  </div>
+
+  <script src="js/game.js?v=20261227_163"></script>
   <script src="js/holo-card-3d.js?v=20261226_81"></script>
 </body>
 </html>

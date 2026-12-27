@@ -1337,6 +1337,9 @@ window.AetherSpire = window.AetherSpire || {};
         btnChapterClose: document.getElementById('btn-chapter-close'),
         btnChapterCloseLabel: document.getElementById('btn-chapter-close-label'),
         btnResetLevels: document.getElementById('btn-reset-levels'),
+        btnExitGame: document.getElementById('btn-exit-game'),
+        exitGameCurtain: document.getElementById('exit-game-curtain'),
+        btnExitResume: document.getElementById('btn-exit-resume'),
 
         storyModal: document.getElementById('story-modal'),
         storyModalCard: document.getElementById('story-modal-card'),
@@ -2336,13 +2339,48 @@ window.AetherSpire = window.AetherSpire || {};
         this._closeHubAndResume();
       });
 
-      this.dom.btnResetLevels.addEventListener('click', () => {
-        if (window.confirm('確定要將所有角色等級、技能等級與背包魔物卡片全部重置嗎？')) {
+      if (this.dom.btnResetLevels) {
+        this.dom.btnResetLevels.addEventListener('click', () => {
+          if (window.confirm('確定要將所有角色等級、技能等級與背包魔物卡片全部重置嗎？')) {
+            toggleSettingsMenu(false);
+            this.dom.chapterModal.classList.add('hidden');
+            this._resetHeroLevels();
+          }
+        });
+      }
+
+      if (this.dom.btnExitGame) {
+        this.dom.btnExitGame.addEventListener('click', () => {
+          // Auto-save active slot so no progress is ever lost
+          try {
+            if (typeof this.activeSaveSlot === 'number' && this._writeSaveSlot) {
+              this._writeSaveSlot(this.activeSaveSlot);
+            }
+          } catch (_) {}
+          if (NS.sound && NS.sound.starClick) NS.sound.starClick();
+          if (NS.bgm && typeof NS.bgm.stop === 'function') NS.bgm.stop();
           toggleSettingsMenu(false);
-          this.dom.chapterModal.classList.add('hidden');
-          this._resetHeroLevels();
-        }
-      });
+
+          // Attempt to close current browser tab/window immediately
+          try { window.open('', '_self'); } catch (_) {}
+          try { window.close(); } catch (_) {}
+          try { self.close(); } catch (_) {}
+
+          // Graceful fallback if iOS Safari / browser blocks closing a manually opened tab
+          setTimeout(() => {
+            if (!window.closed && this.dom.exitGameCurtain) {
+              this.dom.exitGameCurtain.classList.remove('hidden');
+            }
+          }, 180);
+        });
+      }
+      if (this.dom.btnExitResume) {
+        this.dom.btnExitResume.addEventListener('click', () => {
+          if (this.dom.exitGameCurtain) this.dom.exitGameCurtain.classList.add('hidden');
+          if (NS.sound && NS.sound.starClick) NS.sound.starClick();
+          if (this._syncHubBgm) this._syncHubBgm();
+        });
+      }
 
       this.dom.chkInstantCast.addEventListener('change', (e) => {
         this.instantCast = e.target.checked;
