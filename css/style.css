@@ -5683,8 +5683,8 @@ body.theme-ch5 .cathedral-tint {
 
 .gacha-cine-rings {
   position: absolute;
-  width: 460px;
-  height: 460px;
+  width: min(92vw, 460px);
+  height: min(92vw, 460px);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -5697,8 +5697,8 @@ body.theme-ch5 .cathedral-tint {
   box-shadow: 0 0 28px rgba(250, 204, 21, 0.45), inset 0 0 22px rgba(250, 204, 21, 0.25);
 }
 .gcr-outer {
-  width: 440px;
-  height: 440px;
+  width: min(88vw, 440px);
+  height: min(88vw, 440px);
   animation: gcrSpinCW 9s linear infinite;
 }
 .gcr-inner {
@@ -6744,7 +6744,7 @@ body.theme-ch5 .cathedral-tint {
   height: 100%;
 }
 .tos-battle-stage .enemy-figure.is-boss {
-  width: 420px;
+  width: min(94vw, 420px);
 }
 
 .tos-battle-stage .enemy-sprite-stage {
