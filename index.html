@@ -16,7 +16,7 @@
   <noscript><link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Noto+Sans+TC:wght@500;700;900&family=Noto+Serif+TC:wght@500;700;900&display=swap" rel="stylesheet" /></noscript>
   <link rel="stylesheet" href="css/tokens.css?v=20261206_6" />
   <link rel="stylesheet" href="css/style.css?v=20261227_159" />
-  <link rel="stylesheet" href="css/sanctuary-theme.css?v=20261227_198" />
+  <link rel="stylesheet" href="css/sanctuary-theme.css?v=20261227_199" />
   <link rel="stylesheet" href="css/holo-card-3d.css?v=20261226_82" />
 </head>
 <body class="theme-ch1">
@@ -392,21 +392,52 @@
   <!-- Bespoke Per-Hero Full-Screen Ultimate VFX Canvas -->
   <canvas id="skill-vfx-canvas" class="skill-vfx-canvas" aria-hidden="true"></canvas>
 
-  <!-- Japanese RPG Anime Full-Screen Dramatic Skill Cut-In Showcase -->
-  <div id="skill-cutin" class="skill-cutin" aria-hidden="true">
+  <!-- Japanese RPG Anime Full-Screen Cutout Ultimate Skill Showcase (v=20261227_199) -->
+  <div id="skill-cutin" class="skill-cutin is-cutout-cutin" aria-hidden="true">
     <div class="cutin-backdrop"></div>
     <div class="cutin-speedlines"></div>
     <div class="cutin-magic-ring"></div>
+    <div id="cutin-arcane-sigil" class="cutin-arcane-sigil" aria-hidden="true">
+      <svg viewBox="0 0 600 600" class="cas-svg">
+        <defs>
+          <path id="casOuterText" d="M300,300 m-240,0 a240,240 0 1,1 480,0 a240,240 0 1,1 -480,0"/>
+        </defs>
+        <g class="cas-spin-cw">
+          <circle cx="300" cy="300" r="276" fill="none" stroke="currentColor" stroke-width="2.6" stroke-opacity="0.88"/>
+          <circle cx="300" cy="300" r="262" fill="none" stroke="currentColor" stroke-width="1.2" stroke-dasharray="10 7" stroke-opacity="0.72"/>
+          <circle cx="300" cy="300" r="218" fill="none" stroke="currentColor" stroke-width="2" stroke-opacity="0.82"/>
+          <polygon points="300,34 530,432 70,432" fill="none" stroke="currentColor" stroke-width="1.8" stroke-opacity="0.65"/>
+          <polygon points="300,566 530,168 70,168" fill="none" stroke="currentColor" stroke-width="1.8" stroke-opacity="0.65"/>
+          <text fill="currentColor" fill-opacity="0.9" font-size="20" font-family="serif" letter-spacing="10">
+            <textPath href="#casOuterText" startOffset="0%">ᛟ ᚨ ᚱ ᚲ ᚹ ᚺ ᛁ ᛃ ᛇ ᛈ ᛉ ᛊ ᛏ ᛒ ᛖ ᛗ ᛚ ᛜ ᛞ ᛟ ᚨ ᚱ ᚲ ᚹ</textPath>
+          </text>
+        </g>
+        <g class="cas-spin-ccw">
+          <circle cx="300" cy="300" r="172" fill="none" stroke="currentColor" stroke-width="2.2" stroke-dasharray="14 6" stroke-opacity="0.86"/>
+          <circle cx="300" cy="300" r="136" fill="none" stroke="currentColor" stroke-width="1.4" stroke-opacity="0.7"/>
+          <polygon points="300,128 422,178 472,300 422,422 300,472 178,422 128,300 178,178" fill="none" stroke="currentColor" stroke-width="1.8" stroke-opacity="0.78"/>
+          <g fill="currentColor">
+            <circle cx="300" cy="128" r="6"/>
+            <circle cx="300" cy="472" r="6"/>
+            <circle cx="128" cy="300" r="6"/>
+            <circle cx="472" cy="300" r="6"/>
+          </g>
+        </g>
+      </svg>
+    </div>
+    <div id="cutin-hero-aura" class="cutin-hero-aura" aria-hidden="true"></div>
     <div class="cutin-flash-layer"></div>
     <canvas id="cutin-particle-canvas" class="cutin-particle-canvas"></canvas>
     <div class="cutin-band">
       <div class="cutin-portrait-wrap">
         <img id="cutin-portrait" src="" alt="" loading="lazy" decoding="async" />
         <div class="cutin-portrait-shine"></div>
-        <span id="cutin-el-badge" class="cutin-el-badge">光</span>
-        <span id="cutin-rarity-badge" class="cutin-rarity-badge">SSR</span>
       </div>
       <div class="cutin-text">
+        <div class="cutin-badges-row">
+          <span id="cutin-el-badge" class="cutin-el-badge">光</span>
+          <span id="cutin-rarity-badge" class="cutin-rarity-badge">SSR</span>
+        </div>
         <div id="cutin-hero" class="cutin-hero"></div>
         <div id="cutin-skill" class="cutin-skill"></div>
         <div id="cutin-quote" class="cutin-quote"></div>
@@ -1578,7 +1609,7 @@
     </div>
   </div>
 
-  <script defer src="js/game.js?v=20261227_197"></script>
+  <script defer src="js/game.js?v=20261227_199"></script>
   <script defer src="js/holo-card-3d.js?v=20261227_191"></script>
 </body>
 </html>

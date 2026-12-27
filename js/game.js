@@ -7632,18 +7632,34 @@ window.AetherSpire = window.AetherSpire || {};
       const tier = NS.getCardRarityTier(hero, hero.evolved);
       const isBlackGold = tier.key === 'blackgold';
 
-      this.dom.cutinPortrait.src = hero.portrait;
+      // Use crisp full-body transparent cutout for ALL 120 characters (safe fallback to portrait)!
+      const cutoutUrl = (typeof NS.getEnemyCutoutUrl === 'function')
+        ? NS.getEnemyCutoutUrl(hero.portrait)
+        : hero.portrait;
+      const frame = (typeof NS.getVnCutoutFrame === 'function')
+        ? NS.getVnCutoutFrame(hero.portrait)
+        : { a: 0.95, vh: 0.94, s: 1.04, dy: 0 };
+      if (this.dom.cutinPortrait) {
+        this.dom.cutinPortrait.style.setProperty('--cutin-s', String(frame.s || 1.04));
+        this.dom.cutinPortrait.style.setProperty('--cutin-dy', `${Number(frame.dy || 0)}%`);
+        this.dom.cutinPortrait.classList.toggle('is-wide-cutout', (frame.a || 1) > 1.15);
+        this.dom.cutinPortrait.onerror = () => {
+          this.dom.cutinPortrait.onerror = null;
+          this.dom.cutinPortrait.src = hero.portrait;
+        };
+        this.dom.cutinPortrait.src = cutoutUrl || hero.portrait;
+      }
       if (this.dom.cutinElBadge) {
         NS.setElementGemNode(this.dom.cutinElBadge, hero.element);
       }
       if (this.dom.cutinRarityBadge) {
-        this.dom.cutinRarityBadge.textContent = isBlackGold ? '👑 黑金限定' : tier.label;
+        this.dom.cutinRarityBadge.textContent = isBlackGold ? '黑金限定' : tier.label;
       }
       this.dom.cutinHero.textContent = `${hero.cardNo ? `${hero.cardNo}・` : ''}${hero.name}（${hero.race}）`;
       this.dom.cutinSkill.textContent = `✦ ${chosenSkillName || hero.skillName} ✦`;
       this.dom.cutinQuote.textContent = hero.quote || '';
 
-      // Trigger dramatic audio impact + screen shake + 60fps particle burst!
+      // Trigger dramatic audio impact + screen shake + luxury elemental particle burst!
       NS.sound.skillCutInDrama(hero.element, isBlackGold);
       if (this.dom.stageFrame) {
         this.dom.stageFrame.classList.remove('shake-hit');
@@ -7652,16 +7668,16 @@ window.AetherSpire = window.AetherSpire || {};
         setTimeout(() => this.dom.stageFrame.classList.remove('shake-hit'), 380);
       }
 
-      // Reset animation classes cleanly so every cast replays full slam-in + shine!
-      this.dom.cutinOverlay.className = `skill-cutin cutin-${hero.element} ${isBlackGold ? 'cutin-is-blackgold' : ''}`;
+      // Reset animation classes cleanly so every cast replays full slam-in + dual magic circle!
+      this.dom.cutinOverlay.className = `skill-cutin is-cutout-cutin cutin-${hero.element} ${isBlackGold ? 'cutin-is-blackgold' : ''}`;
       void this.dom.cutinOverlay.offsetWidth;
       this.dom.cutinOverlay.classList.add('active');
-      this._runCutInParticles(hero.element, isBlackGold, 1460);
+      this._runCutInParticles(hero.element, isBlackGold, 1520);
       if (this.threeVfx && this.threeVfx.enabled) {
-        this.threeVfx.playUltimate3D({ element: hero.element, isBlackGold, durationMs: 1480 });
+        this.threeVfx.playUltimate3D({ element: hero.element, isBlackGold, durationMs: 1520 });
       }
 
-      await sleep(1380);
+      await sleep(1420);
       this.dom.cutinOverlay.classList.remove('active');
       await sleep(180);
     }
