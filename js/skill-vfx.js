@@ -56,7 +56,8 @@ window.AetherSpire = window.AetherSpire || {};
 
     _resize() {
       if (!this.canvas) return;
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const isMobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent || '') || (window.innerWidth || 999) <= 520;
+      const dpr = isMobile ? 1 : Math.min(window.devicePixelRatio || 1, 1.5);
       this.w = window.innerWidth;
       this.h = window.innerHeight;
       this.canvas.width = Math.floor(this.w * dpr);

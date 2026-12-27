@@ -17,20 +17,25 @@
 
       if (!canvasEl || typeof window.THREE === 'undefined') return;
       const THREE = window.THREE;
+      const isMobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent || '') || (window.innerWidth || 999) <= 520;
 
       try {
         this.renderer = new THREE.WebGLRenderer({
           canvas: canvasEl,
           alpha: true,
-          antialias: true,
-          powerPreference: 'high-performance'
+          antialias: !isMobile,
+          powerPreference: isMobile ? 'low-power' : 'high-performance'
         });
       } catch (e) {
         return;
       }
 
+      canvasEl.addEventListener('webglcontextlost', (e) => {
+        e.preventDefault();
+        this.enabled = false;
+      }, false);
       this.renderer.setClearColor(0x000000, 0);
-      this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      this.renderer.setPixelRatio(isMobile ? 1 : Math.min(window.devicePixelRatio || 1, 1.5));
 
       this.scene = new THREE.Scene();
       this.camZ = 12;

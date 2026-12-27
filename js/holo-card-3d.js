@@ -94,11 +94,17 @@
     }
   }
 
-  // Gentle auto-orbit holographic breathing on the flagship enlarged collector card when idle
+  let idleRafId = null;
+
+  // Gentle auto-orbit holographic breathing ONLY while the zoom modal is actually open (prevents permanent 60fps loop on iPhone!)
   function tickZoomIdle() {
+    idleRafId = null;
     const zf = document.getElementById('zoom-card-frame');
     const modal = document.getElementById('card-zoom-modal');
-    if (zf && modal && !modal.classList.contains('hidden') && activeCard !== zf) {
+    if (!modal || modal.classList.contains('hidden')) {
+      return;
+    }
+    if (zf && activeCard !== zf) {
       autoPhase += 0.022;
       const rx = Math.sin(autoPhase * 0.9) * 5.2;
       const ry = Math.cos(autoPhase * 0.7) * 6.8;
@@ -115,7 +121,25 @@
       zf.style.setProperty('--hc-qy', `${(Math.sin(autoPhase * 0.9) * -6).toFixed(1)}px`);
       zf.style.transform = `perspective(820px) rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg)`;
     }
-    requestAnimationFrame(tickZoomIdle);
+    idleRafId = requestAnimationFrame(tickZoomIdle);
+  }
+
+  function startIdleObserver() {
+    const modal = document.getElementById('card-zoom-modal');
+    if (!modal) return;
+    const sync = () => {
+      const isOpen = !modal.classList.contains('hidden');
+      if (isOpen && !idleRafId) {
+        idleRafId = requestAnimationFrame(tickZoomIdle);
+      } else if (!isOpen && idleRafId) {
+        cancelAnimationFrame(idleRafId);
+        idleRafId = null;
+      }
+    };
+    if (typeof MutationObserver === 'function') {
+      new MutationObserver(sync).observe(modal, { attributes: true, attributeFilter: ['class'] });
+    }
+    sync();
   }
 
   function initCraftPresets() {
@@ -156,10 +180,10 @@
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', () => {
       initCraftPresets();
-      requestAnimationFrame(tickZoomIdle);
+      startIdleObserver();
     });
   } else {
     initCraftPresets();
-    requestAnimationFrame(tickZoomIdle);
+    startIdleObserver();
   }
 })();

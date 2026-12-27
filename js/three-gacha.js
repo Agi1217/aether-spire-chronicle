@@ -463,14 +463,25 @@
 
       if (!canvasEl || typeof window.THREE === 'undefined') return;
       const THREE = window.THREE;
+      const isMobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent || '') || (window.innerWidth || 999) <= 520;
 
       try {
-        this.renderer = new THREE.WebGLRenderer({ canvas: canvasEl, alpha: true, antialias: true });
+        this.renderer = new THREE.WebGLRenderer({
+          canvas: canvasEl,
+          alpha: true,
+          antialias: !isMobile,
+          powerPreference: isMobile ? 'low-power' : 'high-performance'
+        });
       } catch (e) {
         return;
       }
+      canvasEl.addEventListener('webglcontextlost', (e) => {
+        e.preventDefault();
+        this.enabled = false;
+        this.stop();
+      }, false);
       this.renderer.setClearColor(0x000000, 0);
-      this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      this.renderer.setPixelRatio(isMobile ? 1 : Math.min(window.devicePixelRatio || 1, 1.5));
 
       this.scene = new THREE.Scene();
       this.camera = new THREE.PerspectiveCamera(42, 1, 0.1, 100);
@@ -703,14 +714,25 @@
 
       if (!canvasEl || typeof window.THREE === 'undefined') return;
       const THREE = window.THREE;
+      const isMobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent || '') || (window.innerWidth || 999) <= 520;
 
       try {
-        this.renderer = new THREE.WebGLRenderer({ canvas: canvasEl, alpha: true, antialias: true });
+        this.renderer = new THREE.WebGLRenderer({
+          canvas: canvasEl,
+          alpha: true,
+          antialias: !isMobile,
+          powerPreference: isMobile ? 'low-power' : 'high-performance'
+        });
       } catch (e) {
         return;
       }
+      canvasEl.addEventListener('webglcontextlost', (e) => {
+        e.preventDefault();
+        this.enabled = false;
+        this.stop();
+      }, false);
       this.renderer.setClearColor(0x03050f, 0.95);
-      this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      this.renderer.setPixelRatio(isMobile ? 1 : Math.min(window.devicePixelRatio || 1, 1.5));
 
       this.scene = new THREE.Scene();
       this.camera = new THREE.PerspectiveCamera(44, window.innerWidth / Math.max(1, window.innerHeight), 0.1, 120);

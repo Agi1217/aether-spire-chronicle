@@ -15,6 +15,7 @@ window.AetherSpire = window.AetherSpire || {};
   const ACTIVE_SLOT_KEY = 'aether_spire_active_slot_v1';
   const SAVE_SLOT_COUNT = 3;
 
+  const IS_MOBILE_SAFARI_GUARD = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent || '') || (window.innerWidth || 999) <= 520;
   function sleep(ms) {
     return new Promise((res) => setTimeout(res, ms));
   }
@@ -3502,7 +3503,7 @@ window.AetherSpire = window.AetherSpire || {};
           ctx.save();
           ctx.translate(W * 0.5, H * 0.48);
           ctx.rotate(this._gachaVfxState.raySpin);
-          const rayCount = isBg ? 18 : 14;
+          const rayCount = IS_MOBILE_SAFARI_GUARD ? (isBg ? 10 : 8) : (isBg ? 18 : 14);
           const maxR = Math.hypot(W, H) * 0.7;
           for (let i = 0; i < rayCount; i++) {
             ctx.rotate((Math.PI * 2) / rayCount);
@@ -3531,8 +3532,10 @@ window.AetherSpire = window.AetherSpire || {};
           ctx.strokeStyle = sw.color;
           ctx.globalAlpha = Math.max(0, sw.alpha);
           ctx.lineWidth = sw.width;
-          ctx.shadowColor = sw.color;
-          ctx.shadowBlur = 18;
+          if (!IS_MOBILE_SAFARI_GUARD) {
+            ctx.shadowColor = sw.color;
+            ctx.shadowBlur = 18;
+          }
           ctx.beginPath();
           ctx.arc(sw.x, sw.y, sw.r, 0, Math.PI * 2);
           ctx.stroke();
@@ -3562,8 +3565,10 @@ window.AetherSpire = window.AetherSpire || {};
           ctx.save();
           ctx.globalAlpha = Math.max(0, p.alpha * p.life);
           ctx.fillStyle = p.color;
-          ctx.shadowColor = p.color;
-          ctx.shadowBlur = 10;
+          if (!IS_MOBILE_SAFARI_GUARD) {
+            ctx.shadowColor = p.color;
+            ctx.shadowBlur = 10;
+          }
           ctx.beginPath();
           ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
           ctx.fill();
@@ -3578,8 +3583,12 @@ window.AetherSpire = window.AetherSpire || {};
     _spawnGachaVfxBurst(x, y, colors, count = 42, addRing = true) {
       if (!this._gachaVfxState) return;
       const { particles, shockwaves } = this._gachaVfxState;
-      for (let i = 0; i < count; i++) {
-        const ang = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.45;
+      const safeCount = IS_MOBILE_SAFARI_GUARD ? Math.min(24, count) : count;
+      if (IS_MOBILE_SAFARI_GUARD && particles.length > 72) {
+        particles.splice(0, particles.length - 72);
+      }
+      for (let i = 0; i < safeCount; i++) {
+        const ang = (Math.PI * 2 * i) / safeCount + (Math.random() - 0.5) * 0.45;
         const spd = 2.6 + Math.random() * 9.5;
         particles.push({
           x,
@@ -3921,6 +3930,18 @@ window.AetherSpire = window.AetherSpire || {};
     _initCelestialHubSystems() {
       if (this._celestialHubWired) return;
       this._celestialHubWired = true;
+      document.addEventListener('visibilitychange', () => {
+        if (document.hidden) {
+          this._stopGachaVfxLoop();
+          if (this.titleFxRafId) {
+            cancelAnimationFrame(this.titleFxRafId);
+            this.titleFxRafId = null;
+          }
+          if (this.threeGachaAltar && typeof this.threeGachaAltar.stop === 'function') {
+            this.threeGachaAltar.stop();
+          }
+        }
+      });
 
       // 1. Stamina State (120/120 with 5-minute auto-regen)
       this.maxStamina = 120;
@@ -5645,7 +5666,7 @@ window.AetherSpire = window.AetherSpire || {};
         if (this._fusionCineState !== state) return;
         const w = window.innerWidth;
         const h = window.innerHeight;
-        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const dpr = IS_MOBILE_SAFARI_GUARD ? 1 : Math.min(window.devicePixelRatio || 1, 1.5);
         if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
           canvas.width = Math.round(w * dpr);
           canvas.height = Math.round(h * dpr);
@@ -5732,8 +5753,10 @@ window.AetherSpire = window.AetherSpire || {};
           ctx.save();
           ctx.globalAlpha = Math.max(0, p.life);
           ctx.fillStyle = p.color;
-          ctx.shadowColor = p.color;
-          ctx.shadowBlur = 10;
+          if (!IS_MOBILE_SAFARI_GUARD) {
+            ctx.shadowColor = p.color;
+            ctx.shadowBlur = 10;
+          }
           ctx.beginPath();
           ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
           ctx.fill();
@@ -7233,7 +7256,7 @@ window.AetherSpire = window.AetherSpire || {};
         cancelAnimationFrame(this._cutinVfxRaf);
         this._cutinVfxRaf = null;
       }
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const dpr = IS_MOBILE_SAFARI_GUARD ? 1 : Math.min(window.devicePixelRatio || 1, 1.5);
       const W = window.innerWidth;
       const H = window.innerHeight;
       canvas.width = Math.floor(W * dpr);
@@ -9983,7 +10006,7 @@ window.AetherSpire = window.AetherSpire || {};
       const rect = stageEl.getBoundingClientRect();
       const w = Math.max(320, Math.round(rect.width || 620));
       const h = Math.max(160, Math.round(rect.height || 240));
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const dpr = IS_MOBILE_SAFARI_GUARD ? 1 : Math.min(window.devicePixelRatio || 1, 1.5);
       canvas.width = Math.round(w * dpr);
       canvas.height = Math.round(h * dpr);
       canvas.classList.remove('hidden');

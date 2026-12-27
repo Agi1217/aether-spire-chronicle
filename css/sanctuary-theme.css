@@ -9741,10 +9741,12 @@ button, .csh-wing-btn, .csh-hex-btn, .tos-dock-btn {
 }
 @keyframes gachaOrbGlowPulse {
   0%, 100% {
-    filter: brightness(1) drop-shadow(0 0 10px rgba(192, 132, 252, 0.8)) drop-shadow(0 0 4px rgba(250, 204, 21, 0.35)) drop-shadow(0 4px 10px rgba(0, 0, 0, 0.92));
+    opacity: 0.94;
+    transform: scale(0.985);
   }
   50% {
-    filter: brightness(1.16) drop-shadow(0 0 18px rgba(216, 180, 254, 1)) drop-shadow(0 0 9px rgba(250, 204, 21, 0.72)) drop-shadow(0 4px 10px rgba(0, 0, 0, 0.9));
+    opacity: 1;
+    transform: scale(1.03);
   }
 }
 @keyframes gachaOrbSparkle {
@@ -13026,6 +13028,33 @@ button, .csh-wing-btn, .csh-hex-btn, .tos-dock-btn {
   20%      { transform: translate3d(-5px, 2px, 0); }
   45%      { transform: translate3d(5px, -3px, 0); }
   70%      { transform: translate3d(-3px, 2px, 0); }
+}
+
+/* =====================================================================
+   MOBILE / iPHONE SAFARI MEMORY & GPU CRASH PROTECTION (v=20261227_191)
+   Eliminates 20+ simultaneous backdrop-filter blur GPU surfaces and
+   unnecessary animated filter/will-change layers that trigger Jetsam OOM!
+   ===================================================================== */
+@media (max-width: 520px) {
+  .modal-backdrop,
+  .tqm-backdrop,
+  .gothic-modal,
+  .tos-bottom-dock,
+  .vn-top-meta,
+  .vn-chapter-pill,
+  .vn-counter-pill,
+  .ts-edition-pill,
+  .battle-tactical-ribbon,
+  .env-rule-pill,
+  .arch-live-pill,
+  .chapter-modal-header {
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+  .vn-char-sprite,
+  .hero-rune-drag-ghost {
+    will-change: auto !important;
+  }
 }
 .tos-hub-portrait.is-subscreen-full #hub-view-party .tb-craft-panel {
   flex: 0 0 auto !important;
