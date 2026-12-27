@@ -6307,9 +6307,35 @@ window.AetherSpire = window.AetherSpire || {};
       if (nameplateWrap) {
         nameplateWrap.classList.toggle('hidden', isNarration);
       }
+      const applyVnFraming = (imgEl, url) => {
+        if (!imgEl) return;
+        const m = (typeof NS.getVnCutoutFrame === 'function')
+          ? NS.getVnCutoutFrame(url)
+          : { a: 0.95, vh: 0.94, s: 1.04, dy: 0 };
+        imgEl.style.setProperty('--vn-s', String(m.s || 1.04));
+        imgEl.style.setProperty('--vn-dy', `${Number(m.dy || 0)}%`);
+        imgEl.classList.toggle('is-wide-cutout', (m.a || 1) > 1.12);
+      };
+
+      const ambientEl = document.getElementById('vn-ambient-vfx');
+      const auraEl = document.getElementById('vn-speaker-aura');
+      const speedEl = document.getElementById('vn-speedlines-flash');
+      const chThemes = ['embers', 'forest', 'frost', 'holy', 'void', 'mecha', 'void', 'embers', 'frost', 'holy'];
+      if (ambientEl) {
+        const chIdx = Math.max(0, Math.min(9, Number(this.chapterIndex || 0)));
+        ambientEl.dataset.vnTheme = chThemes[chIdx] || 'holy';
+      }
+      if (auraEl) {
+        auraEl.classList.toggle('hidden', isNarration);
+        auraEl.classList.toggle('is-enemy-aura', isEnemy);
+        auraEl.classList.toggle('is-dual-pos', showDual);
+      }
+
       if (prevImg) {
         if (showDual) {
-          prevImg.src = resolveCutout(prevSlide.portrait);
+          const prevUrl = resolveCutout(prevSlide.portrait);
+          applyVnFraming(prevImg, prevSlide.portrait);
+          prevImg.src = prevUrl;
           prevImg.onerror = () => { prevImg.onerror = null; prevImg.src = prevSlide.portrait; };
           prevImg.classList.remove('hidden');
         } else {
@@ -6323,6 +6349,7 @@ window.AetherSpire = window.AetherSpire || {};
         } else {
           this.dom.storyPortrait.classList.remove('hidden');
           this.dom.storyPortrait.classList.remove('is-speaking-pop');
+          applyVnFraming(this.dom.storyPortrait, slide.portrait);
           this.dom.storyPortrait.onerror = () => {
             this.dom.storyPortrait.onerror = null;
             this.dom.storyPortrait.src = slide.portrait;
@@ -6330,6 +6357,25 @@ window.AetherSpire = window.AetherSpire || {};
           this.dom.storyPortrait.src = resolveCutout(slide.portrait);
           void this.dom.storyPortrait.offsetWidth;
           this.dom.storyPortrait.classList.add('is-speaking-pop');
+        }
+      }
+
+      // Contextual dramatic impact shake + focus speed-lines on intense dialogue lines!
+      const rawLineTxt = String(slide.text || '');
+      const isDramatic = !isNarration && /(！|!|吼|斬|轟|裂|爆|覺醒|決戰|毀滅|封印|燃燒|殺|雷霆|崩壞|降臨)/.test(rawLineTxt);
+      if (stageUpper) {
+        stageUpper.classList.remove('vn-impact-shake');
+        if (isDramatic) {
+          void stageUpper.offsetWidth;
+          stageUpper.classList.add('vn-impact-shake');
+        }
+      }
+      if (speedEl) {
+        speedEl.classList.remove('is-impact-flash');
+        speedEl.classList.toggle('is-enemy-flash', isEnemy);
+        if (isDramatic) {
+          void speedEl.offsetWidth;
+          speedEl.classList.add('is-impact-flash');
         }
       }
       if (this.dom.storySpeaker) this.dom.storySpeaker.textContent = slide.speaker || '';

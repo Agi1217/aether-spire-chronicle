@@ -15,7 +15,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Noto+Sans+TC:wght@500;700;900&family=Noto+Serif+TC:wght@500;700;900&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="css/tokens.css?v=20261206_6" />
   <link rel="stylesheet" href="css/style.css?v=20261227_159" />
-  <link rel="stylesheet" href="css/sanctuary-theme.css?v=20261227_188" />
+  <link rel="stylesheet" href="css/sanctuary-theme.css?v=20261227_189" />
   <link rel="stylesheet" href="css/holo-card-3d.css?v=20261226_82" />
 </head>
 <body class="theme-ch1">
@@ -1033,8 +1033,11 @@
         <div id="story-progress-dots" class="story-progress-dots hidden"></div>
       </div>
 
-      <!-- Upper Scenic Character Stage (Single / Dual Half-Body Cutouts or Empty Narration!) -->
+      <!-- Upper Scenic Character Stage (Normalized Heroic Busts + Dynamic Story VFX!) -->
       <div id="story-stage-upper" class="vn-stage-upper" title="點擊繼續對話">
+        <div id="vn-ambient-vfx" class="vn-ambient-vfx" aria-hidden="true"></div>
+        <div id="vn-speaker-aura" class="vn-speaker-aura" aria-hidden="true"></div>
+        <div id="vn-speedlines-flash" class="vn-speedlines-flash" aria-hidden="true"></div>
         <img id="story-prev-portrait" class="vn-char-sprite is-prev-dim hidden" src="" alt="" draggable="false" loading="lazy" decoding="async" />
         <img id="story-portrait" class="vn-char-sprite is-active-speaker" src="" alt="角色立繪" draggable="false" loading="lazy" decoding="async" />
       </div>
@@ -1579,6 +1582,7 @@
   <script src="js/team-presets-crafts.js?v=20261227_186"></script>
   <script src="js/skill-search-training.js?v=20261227_185"></script>
   <script src="js/battle-inspector-ux.js?v=20261227_183"></script>
+  <script src="js/vn-cutout-metrics.js?v=20261227_189"></script>
   <script src="js/stage-env-bg.js?v=20261207_37"></script>
   <!-- Graceful Exit Game Curtain (shown only if browser security prevents window.close() on a manual tab) -->
   <div id="exit-game-curtain" class="exit-game-curtain hidden" role="dialog" aria-modal="true" aria-label="已退出遊戲">
@@ -1590,7 +1594,7 @@
     </div>
   </div>
 
-  <script src="js/game.js?v=20261227_186"></script>
+  <script src="js/game.js?v=20261227_189"></script>
   <script src="js/holo-card-3d.js?v=20261226_81"></script>
 </body>
 </html>

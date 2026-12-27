@@ -12811,6 +12811,7 @@ button, .csh-wing-btn, .csh-hex-btn, .tos-dock-btn {
 .tos-hub-portrait.is-subscreen-full #hub-view-party .tb-craft-panel.hidden {
   display: none !important;
 }
+/* Ensure VN dialogue override wins cleanly over earlier .vn-char-sprite rules */
 .tos-hub-portrait.is-subscreen-full #hub-view-party .tb-card-box-grid {
   flex: 1 0 auto !important;
   height: auto !important;
@@ -12818,6 +12819,173 @@ button, .csh-wing-btn, .csh-hex-btn, .tos-dock-btn {
   overflow: visible !important;
   max-height: none !important;
   padding-bottom: 24px !important;
+}
+
+/* =====================================================================
+   HEROIC NORMALIZED VN STORY CUTOUTS + DYNAMIC ATMOSPHERE & IMPACT VFX
+   (v=20261227_189)
+   - Removes max-width clamp so wide-winged dragons/beasts stay matched
+     in commanding height alongside slender heroes!
+   - Applies per-cutout --vn-s & --vn-dy from vn-cutout-metrics.js.
+   - Adds breathing sway, backlight rim aura, ambient chapter particles,
+     and dramatic focus-line shake on intense lines!
+   ===================================================================== */
+#story-modal.is-vn-v2-backdrop .vn-stage-upper {
+  position: relative !important;
+  overflow: hidden !important;
+}
+#story-modal.is-vn-v2-backdrop .vn-char-sprite {
+  position: absolute !important;
+  --vn-s: 1.04;
+  --vn-dy: 0%;
+  max-width: none !important;
+  width: auto !important;
+  object-fit: contain !important;
+  object-position: center bottom !important;
+  pointer-events: none !important;
+  will-change: transform, opacity;
+  transition: left 0.34s cubic-bezier(0.22, 1, 0.36, 1), height 0.3s ease, bottom 0.3s ease, opacity 0.28s ease, filter 0.28s ease !important;
+}
+#story-modal.is-vn-v2-backdrop .vn-stage-upper.is-single-mode .vn-char-sprite.is-active-speaker {
+  left: 50% !important;
+  bottom: calc(-14% + var(--vn-dy)) !important;
+  height: calc(108% * var(--vn-s)) !important;
+  transform: translateX(-50%) scale(1.03) !important;
+  opacity: 1 !important;
+  filter: contrast(1.05) saturate(1.06) drop-shadow(0 10px 24px rgba(0, 0, 0, 0.84)) !important;
+  z-index: 4 !important;
+  animation: vnSpeakPopHeroic 0.34s cubic-bezier(0.22, 1, 0.36, 1), vnBreathIdle 3.8s ease-in-out 0.34s infinite !important;
+}
+#story-modal.is-vn-v2-backdrop .vn-stage-upper.is-dual-mode .vn-char-sprite.is-prev-dim {
+  left: 25% !important;
+  bottom: calc(-13% + var(--vn-dy)) !important;
+  height: calc(98% * var(--vn-s)) !important;
+  transform: translateX(-50%) scale(0.98) !important;
+  opacity: 0.84 !important;
+  filter: brightness(0.62) saturate(0.82) contrast(1.04) drop-shadow(0 8px 18px rgba(0, 0, 0, 0.88)) !important;
+  z-index: 2 !important;
+  animation: none !important;
+}
+#story-modal.is-vn-v2-backdrop .vn-stage-upper.is-dual-mode .vn-char-sprite.is-active-speaker {
+  left: 71% !important;
+  bottom: calc(-14% + var(--vn-dy)) !important;
+  height: calc(106% * var(--vn-s)) !important;
+  transform: translateX(-50%) scale(1.03) !important;
+  opacity: 1 !important;
+  filter: contrast(1.06) saturate(1.08) drop-shadow(0 10px 24px rgba(0, 0, 0, 0.85)) !important;
+  z-index: 5 !important;
+  animation: vnSpeakPopHeroic 0.34s cubic-bezier(0.22, 1, 0.36, 1), vnBreathIdle 3.8s ease-in-out 0.34s infinite !important;
+}
+/* Give wide dragons/demons/beasts extra commanding scale without looking dwarfed */
+#story-modal.is-vn-v2-backdrop .vn-char-sprite.is-wide-cutout {
+  height: calc(102% * var(--vn-s)) !important;
+}
+@keyframes vnSpeakPopHeroic {
+  0%   { opacity: 0.45; transform: translateX(-50%) translateY(18px) scale(0.96); }
+  65%  { opacity: 1;    transform: translateX(-50%) translateY(-4px) scale(1.05); }
+  100% { opacity: 1;    transform: translateX(-50%) translateY(0) scale(1.03); }
+}
+@keyframes vnBreathIdle {
+  0%, 100% { transform: translateX(-50%) translateY(0px) scale(1.03); }
+  50%      { transform: translateX(-50%) translateY(-5px) scale(1.045); }
+}
+
+/* Soft element/faction spotlight rim aura behind active speaker */
+.vn-speaker-aura {
+  position: absolute;
+  left: 50%;
+  bottom: 4%;
+  width: 78%;
+  height: 82%;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(254, 240, 138, 0.28) 0%, rgba(56, 189, 248, 0.14) 44%, rgba(0, 0, 0, 0) 72%);
+  pointer-events: none;
+  z-index: 1;
+  transition: left 0.34s ease, background 0.34s ease;
+  animation: vnAuraPulse 3.6s ease-in-out infinite;
+}
+.vn-speaker-aura.is-dual-pos {
+  left: 71%;
+  width: 68%;
+}
+.vn-speaker-aura.is-enemy-aura {
+  background: radial-gradient(circle, rgba(232, 121, 249, 0.3) 0%, rgba(239, 68, 68, 0.18) 44%, rgba(0, 0, 0, 0) 72%);
+}
+@keyframes vnAuraPulse {
+  0%, 100% { opacity: 0.6; transform: translateX(-50%) scale(0.96); }
+  50%      { opacity: 1;   transform: translateX(-50%) scale(1.06); }
+}
+
+/* Ambient chapter-themed drifting motes (GPU-only CSS, 0 JS loop cost) */
+.vn-ambient-vfx {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 3;
+  opacity: 0.72;
+  background-repeat: repeat;
+  background-size: 220px 220px;
+  animation: vnMotesDrift 14s linear infinite;
+  --vn-mote-a: rgba(254, 240, 138, 0.7);
+  --vn-mote-b: rgba(255, 255, 255, 0.5);
+  background-image:
+    radial-gradient(2.2px 2.2px at 30px 45px, var(--vn-mote-a), transparent),
+    radial-gradient(1.8px 1.8px at 110px 140px, var(--vn-mote-b), transparent),
+    radial-gradient(2.6px 2.6px at 180px 65px, var(--vn-mote-a), transparent),
+    radial-gradient(1.6px 1.6px at 72px 190px, var(--vn-mote-b), transparent),
+    radial-gradient(2px 2px at 154px 168px, var(--vn-mote-a), transparent);
+}
+.vn-ambient-vfx[data-vn-theme="embers"] { --vn-mote-a: rgba(251, 146, 60, 0.9); --vn-mote-b: rgba(254, 215, 170, 0.65); }
+.vn-ambient-vfx[data-vn-theme="forest"] { --vn-mote-a: rgba(134, 239, 172, 0.85); --vn-mote-b: rgba(254, 249, 195, 0.65); }
+.vn-ambient-vfx[data-vn-theme="frost"]  { --vn-mote-a: rgba(186, 230, 253, 0.92); --vn-mote-b: rgba(255, 255, 255, 0.8); }
+.vn-ambient-vfx[data-vn-theme="void"]   { --vn-mote-a: rgba(216, 180, 254, 0.88); --vn-mote-b: rgba(244, 114, 182, 0.6); }
+.vn-ambient-vfx[data-vn-theme="mecha"]  { --vn-mote-a: rgba(103, 232, 249, 0.85); --vn-mote-b: rgba(250, 204, 21, 0.6); }
+@keyframes vnMotesDrift {
+  0%   { background-position: 0 220px; }
+  100% { background-position: 40px 0; }
+}
+
+/* Dramatic anime radial focus-lines flash + micro camera punch on intense lines */
+.vn-speedlines-flash {
+  position: absolute;
+  inset: -12%;
+  pointer-events: none;
+  z-index: 6;
+  opacity: 0;
+  background: repeating-conic-gradient(
+    from 0deg,
+    rgba(255, 251, 235, 0) 0deg 6deg,
+    rgba(254, 240, 138, 0.28) 6deg 8deg,
+    rgba(255, 251, 235, 0) 8deg 15deg
+  );
+  -webkit-mask-image: radial-gradient(circle at 60% 45%, transparent 24%, #000 72%);
+  mask-image: radial-gradient(circle at 60% 45%, transparent 24%, #000 72%);
+}
+.vn-speedlines-flash.is-enemy-flash {
+  background: repeating-conic-gradient(
+    from 0deg,
+    rgba(255, 255, 255, 0) 0deg 6deg,
+    rgba(232, 121, 249, 0.34) 6deg 8deg,
+    rgba(255, 255, 255, 0) 8deg 15deg
+  );
+}
+.vn-speedlines-flash.is-impact-flash {
+  animation: vnSpeedlineBurst 0.56s ease-out forwards;
+}
+@keyframes vnSpeedlineBurst {
+  0%   { opacity: 0.95; transform: scale(0.92); }
+  45%  { opacity: 0.55; transform: scale(1.04); }
+  100% { opacity: 0;    transform: scale(1.12); }
+}
+.vn-stage-upper.vn-impact-shake {
+  animation: vnImpactShake 0.32s cubic-bezier(0.36, 0.07, 0.19, 0.97);
+}
+@keyframes vnImpactShake {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  20%      { transform: translate3d(-5px, 2px, 0); }
+  45%      { transform: translate3d(5px, -3px, 0); }
+  70%      { transform: translate3d(-3px, 2px, 0); }
 }
 .tos-hub-portrait.is-subscreen-full #hub-view-party .tb-craft-panel {
   flex: 0 0 auto !important;
