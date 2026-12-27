@@ -9860,6 +9860,9 @@ button, .csh-wing-btn, .csh-hex-btn, .tos-dock-btn {
   justify-content: space-between;
   padding-top: 6px;
 }
+#story-modal.is-vn-v2-backdrop #story-prev-line {
+  display: none !important;
+}
 .vn-prev-chip {
   padding: 4px 10px;
   border-radius: 99px;
