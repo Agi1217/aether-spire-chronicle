@@ -26,7 +26,7 @@ window.AetherSpire = window.AetherSpire || {};
     const elMeta = (NS.ELEMENTS && NS.ELEMENTS[safeEl]) || { name: safeEl };
     const src = NS.getGemImageUrl
       ? NS.getGemImageUrl(safeEl, true)
-      : `assets/elemental_gems/${safeEl}_enhanced.png`;
+      : `assets/elemental_gems/${safeEl}_enhanced.png?v=20261227_192`;
     return `<span class="el-gem-badge ${extraClass}" title="${elMeta.name}屬性"><img class="el-gem-badge-img" src="${src}" alt="${elMeta.name}" draggable="false" loading="lazy" decoding="async" /></span>`;
   };
 
@@ -36,7 +36,7 @@ window.AetherSpire = window.AetherSpire || {};
     const elMeta = (NS.ELEMENTS && NS.ELEMENTS[safeEl]) || { name: safeEl };
     const src = NS.getGemImageUrl
       ? NS.getGemImageUrl(safeEl, true)
-      : `assets/elemental_gems/${safeEl}_enhanced.png`;
+      : `assets/elemental_gems/${safeEl}_enhanced.png?v=20261227_192`;
     node.classList.add('el-gem-badge');
     node.style.background = 'transparent';
     node.title = `${elMeta.name}屬性`;
@@ -8681,7 +8681,7 @@ window.AetherSpire = window.AetherSpire || {};
           const meta = NS.ELEMENTS[gem.type];
           const gemImgUrl = NS.getGemImageUrl
             ? NS.getGemImageUrl(gem.type, true)
-            : `assets/elemental_gems/${gem.type}_enhanced.png`;
+            : `assets/elemental_gems/${gem.type}_enhanced.png?v=20261227_192`;
 
           const tile = document.createElement('button');
           tile.type = 'button';

@@ -7,7 +7,7 @@ window.AetherSpire = window.AetherSpire || {};
   let orbUidCounter = 1;
 
   // High-Definition Elemental Gem Assets (Normal + Enhanced for Fire/Water/Wood/Light/Dark/Heart)
-  const GEM_ASSET_VER = '20261206_12';
+  const GEM_ASSET_VER = '20261227_192';
   const GEM_TYPES = ['fire', 'water', 'wood', 'light', 'dark', 'heart'];
   NS.getGemImageUrl = function (type, enhanced = false) {
     const safeType = GEM_TYPES.includes(type) ? type : 'light';

@@ -183,7 +183,7 @@ window.AetherSpire = window.AetherSpire || {};
     }
     if (t === 'forbid_element') {
       const fe = String(shield.forbidEl || shield.element || 'fire').toLowerCase();
-      return `<span class="${cls} is-forbid-badge"><img class="tos-forbid-gem" src="assets/elemental_gems/${fe}_enhanced.png?v=20261206_12" alt="${fe}" draggable="false" /><img class="tos-forbid-ring" src="${TOS_ICON_BASE}/shield_forbid.webp?v=${TOS_ICON_VER}" alt="禁消" draggable="false" /></span>`;
+      return `<span class="${cls} is-forbid-badge"><img class="tos-forbid-gem" src="assets/elemental_gems/${fe}_enhanced.png?v=20261227_192" alt="${fe}" draggable="false" /><img class="tos-forbid-ring" src="${TOS_ICON_BASE}/shield_forbid.webp?v=${TOS_ICON_VER}" alt="禁消" draggable="false" /></span>`;
     }
     if (t === 'skill_lock') {
       return `<span class="${cls} is-act-badge"><img src="${TOS_ICON_BASE}/shield_act_lock.webp?v=${TOS_ICON_VER}" alt="封鎖技能" draggable="false" /><b class="tos-act-ov">ACT</b></span>`;
