@@ -2446,9 +2446,14 @@ window.AetherSpire = window.AetherSpire || {};
         this._advanceStory();
       });
       if (this.dom.storyBodyBox) {
-        this.dom.storyBodyBox.addEventListener('click', () => {
+        this.dom.storyBodyBox.addEventListener('click', (e) => {
+          if (e.target && e.target.closest && e.target.closest('#btn-story-skip, #btn-story-prev, #btn-story-next')) return;
           this._advanceStory();
         });
+      }
+      const vnUpper = document.getElementById('story-stage-upper');
+      if (vnUpper) {
+        vnUpper.addEventListener('click', () => this._advanceStory());
       }
       window.addEventListener('keydown', (e) => {
         if (this.battleState !== 'story' || !this.dom.storyModal || this.dom.storyModal.classList.contains('hidden')) return;
@@ -6050,27 +6055,70 @@ window.AetherSpire = window.AetherSpire || {};
         }
       }
 
-      // Re-trigger dramatic enlarged character card zoom-in + living sheen sweep
-      const portraitWrap = this.dom.storyPortrait && this.dom.storyPortrait.parentElement;
-      if (portraitWrap) {
-        portraitWrap.classList.remove('is-speaking');
-        portraitWrap.style.animation = 'none';
-        const sheen = portraitWrap.querySelector('.story-portrait-sheen');
-        if (sheen) sheen.style.animation = 'none';
-        void portraitWrap.offsetWidth;
-        portraitWrap.style.animation = '';
-        if (sheen) sheen.style.animation = '';
-        portraitWrap.classList.add('is-speaking');
+      // Stage-themed Gemini vertical story backdrop (20 distinct scenes across Ch1~Ch10!)
+      const bgImg = document.getElementById('story-bg-img');
+      if (bgImg) {
+        const ch = Math.max(0, Math.min(9, Number(this.chapterIndex || 0)));
+        const stVar = (Number(this.stageIndex || 0) % 2);
+        const bgNum = String(ch * 2 + stVar + 1).padStart(2, '0');
+        bgImg.src = `assets/story_bg/story_bg_${bgNum}.jpg?v=20261227_166`;
       }
-      this.dom.storyPortrait.src = slide.portrait;
-      if (this.dom.storyPortraitName) {
-        this.dom.storyPortraitName.textContent = slide.speaker || '';
+
+      // Resolve V3 full-body transparent cutouts (reuse existing character PNG/WebP — NO redrawing!)
+      const resolveCutout = (p) => {
+        if (!p) return '';
+        if (typeof NS.getEnemyCutoutUrl === 'function') return NS.getEnemyCutoutUrl(p);
+        return p;
+      };
+      const isNarration = Boolean(slide.isNarration || !slide.portrait || String(slide.speaker || '').includes('旁白'));
+      const stageUpper = document.getElementById('story-stage-upper');
+      const nameplateWrap = document.getElementById('story-nameplate-wrap');
+      const prevImg = document.getElementById('story-prev-portrait');
+      const prevSlide = this.storyIndex > 0 ? slides[this.storyIndex - 1] : null;
+      const showDual = Boolean(
+        !isNarration &&
+        prevSlide &&
+        prevSlide.portrait &&
+        !prevSlide.isNarration &&
+        !String(prevSlide.speaker || '').includes('旁白') &&
+        prevSlide.speaker !== slide.speaker
+      );
+
+      if (stageUpper) {
+        stageUpper.classList.toggle('is-narration-mode', isNarration);
+        stageUpper.classList.toggle('is-dual-mode', showDual);
+        stageUpper.classList.toggle('is-single-mode', !isNarration && !showDual);
       }
-      if (this.dom.storyPortraitSub) {
-        this.dom.storyPortraitSub.textContent = slide.race || (isEnemy ? '章節強敵' : '主角夥伴');
+      if (nameplateWrap) {
+        nameplateWrap.classList.toggle('hidden', isNarration);
       }
-      this.dom.storySpeaker.textContent = slide.speaker;
-      this.dom.storyRace.textContent = slide.race || '';
+      if (prevImg) {
+        if (showDual) {
+          prevImg.src = resolveCutout(prevSlide.portrait);
+          prevImg.onerror = () => { prevImg.onerror = null; prevImg.src = prevSlide.portrait; };
+          prevImg.classList.remove('hidden');
+        } else {
+          prevImg.classList.add('hidden');
+        }
+      }
+
+      if (this.dom.storyPortrait) {
+        if (isNarration) {
+          this.dom.storyPortrait.classList.add('hidden');
+        } else {
+          this.dom.storyPortrait.classList.remove('hidden');
+          this.dom.storyPortrait.classList.remove('is-speaking-pop');
+          this.dom.storyPortrait.onerror = () => {
+            this.dom.storyPortrait.onerror = null;
+            this.dom.storyPortrait.src = slide.portrait;
+          };
+          this.dom.storyPortrait.src = resolveCutout(slide.portrait);
+          void this.dom.storyPortrait.offsetWidth;
+          this.dom.storyPortrait.classList.add('is-speaking-pop');
+        }
+      }
+      if (this.dom.storySpeaker) this.dom.storySpeaker.textContent = slide.speaker || '';
+      if (this.dom.storyRace) this.dom.storyRace.textContent = slide.race || '';
       if (this.dom.storyMoodChip) {
         if (slide.mood) {
           this.dom.storyMoodChip.textContent = slide.mood;
@@ -6080,9 +6128,9 @@ window.AetherSpire = window.AetherSpire || {};
         }
       }
 
-      this.dom.btnStoryNext.textContent = isLast
-        ? (isBossStage ? '直面魔王決戰 ⚔' : '拔劍出征 ⚔')
-        : '繼續對話 ▶';
+      if (this.dom.btnStoryNext) {
+        this.dom.btnStoryNext.setAttribute('aria-label', isLast ? (isBossStage ? '直面魔王決戰' : '拔劍出征') : '繼續對話');
+      }
 
       // Smooth JRPG Typewriter Text Reveal
       const fullText = slide.text || '';

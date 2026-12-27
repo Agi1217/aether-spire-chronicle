@@ -15,7 +15,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Noto+Sans+TC:wght@500;700;900&family=Noto+Serif+TC:wght@500;700;900&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="css/tokens.css?v=20261206_6" />
   <link rel="stylesheet" href="css/style.css?v=20261227_159" />
-  <link rel="stylesheet" href="css/sanctuary-theme.css?v=20261227_163" />
+  <link rel="stylesheet" href="css/sanctuary-theme.css?v=20261227_166" />
   <link rel="stylesheet" href="css/holo-card-3d.css?v=20261226_82" />
 </head>
 <body class="theme-ch1">
@@ -999,56 +999,63 @@
     </div>
   </div>
 
-  <!-- ==================== MODAL 1: GRAND JRPG STAGE INTERLUDE & BOSS STORY THEATER ==================== -->
-  <div id="story-modal" class="modal-backdrop story-theater-backdrop hidden" role="dialog" aria-modal="true" aria-label="過場劇情對話">
-    <div id="story-modal-card" class="gothic-modal story-modal-card story-vn-card is-tos-modal">
-      <div class="story-vn-topbar">
-        <div class="tos-modal-title-row">
-          <img class="tos-modal-star" src="assets/hub_ui/seal_star.png?v=20261226_76" alt="" draggable="false" />
-          <div id="story-chapter-tag" class="modal-arch-accent story-vn-tag">第一章《灰燼邊境》・關卡 1-1 過場劇情</div>
-          <img class="tos-modal-star" src="assets/hub_ui/seal_star.png?v=20261226_76" alt="" draggable="false" />
-        </div>
-        <div class="story-vn-meta">
-          <div id="story-progress-dots" class="story-progress-dots"></div>
-          <span id="story-counter" class="story-counter">1 / 4</span>
-        </div>
+  <!-- ==================== MODAL 1: FULL-BLEED TOS VISUAL NOVEL STORY THEATER ==================== -->
+  <div id="story-modal" class="modal-backdrop story-theater-backdrop is-vn-v2-backdrop hidden" role="dialog" aria-modal="true" aria-label="過場劇情對話">
+    <div id="story-modal-card" class="story-vn-v2-shell">
+      <!-- Full-bleed Stage-Themed Gemini Background (20 distinct scenes across Ch1~Ch10!) -->
+      <div class="vn-bg-wrap" aria-hidden="true">
+        <img id="story-bg-img" class="vn-bg-img" src="assets/story_bg/story_bg_01.jpg?v=20261227_166" alt="" draggable="false" />
+        <div class="vn-bg-shade"></div>
       </div>
-      <div id="story-body-box" class="story-body story-vn-body" title="點擊對話框快速顯示文字或繼續下一句">
-        <div class="story-portrait-stage">
-          <div class="story-portrait-halo" aria-hidden="true"></div>
-          <div class="story-portrait-frame story-vn-portrait">
-            <img id="story-portrait" src="" alt="角色立繪" />
-            <div class="story-portrait-sheen" aria-hidden="true"></div>
-            <span id="story-side-badge" class="story-side-badge">
-              <img id="story-side-badge-ico" class="tos-inline-ico" src="assets/victory_ui/vic_ico_crossed_swords.png?v=20261227_92" alt="" draggable="false" />
-              <span id="story-side-badge-txt">主角團</span>
-            </span>
-            <div class="story-portrait-plaque">
-              <div id="story-portrait-name" class="spp-name">聖光騎士・亞瑟</div>
-              <div id="story-portrait-sub" class="spp-sub">人族・光屬性</div>
-            </div>
-          </div>
-        </div>
-        <div class="story-copy story-vn-copy">
-          <div id="story-prev-line" class="story-prev-line hidden"></div>
-          <div class="story-speaker-row">
-            <div id="story-race" class="story-race">人族</div>
-            <span id="story-mood-chip" class="story-mood-chip hidden">決意</span>
-          </div>
-          <h2 id="story-speaker" class="story-speaker">聖光騎士・亞瑟</h2>
-          <div class="story-dialogue-well">
-            <p id="story-text" class="story-text"></p>
-            <span id="story-typing-caret" class="story-typing-caret">▾</span>
-          </div>
-          <div class="story-tap-hint">點擊對話框、按鈕或按 Enter／空白鍵繼續・可隨時按「上一句」回顧劇情</div>
-        </div>
+
+      <!-- Subtle Minimal Top Chapter Indicator (tucked cleanly under iPhone notch) -->
+      <div class="vn-top-meta">
+        <span id="story-chapter-tag" class="vn-chapter-pill">第一章《灰燼邊境》・1-1</span>
+        <span id="story-counter" class="vn-counter-pill">1 / 4</span>
+        <div id="story-progress-dots" class="story-progress-dots hidden"></div>
       </div>
-      <div class="modal-actions story-vn-actions">
-        <div class="story-vn-left-actions">
-          <button id="btn-story-prev" type="button" class="gothic-btn secondary-btn story-prev-btn" disabled>上一句</button>
-          <button id="btn-story-skip" type="button" class="gothic-btn secondary-btn">略過劇情</button>
+
+      <!-- Upper Scenic Character Stage (Single / Dual Half-Body Cutouts or Empty Narration!) -->
+      <div id="story-stage-upper" class="vn-stage-upper" title="點擊繼續對話">
+        <img id="story-prev-portrait" class="vn-char-sprite is-prev-dim hidden" src="" alt="" draggable="false" />
+        <img id="story-portrait" class="vn-char-sprite is-active-speaker" src="" alt="角色立繪" draggable="false" />
+      </div>
+
+      <!-- Lower Dark Obsidian Dialogue Panel with Gemini Gold Filigree UI -->
+      <div id="story-body-box" class="vn-dialog-lower" title="點擊繼續對話">
+        <!-- Sculpted Antique-Gold Divider Trim Bar -->
+        <img class="vn-divider-img" src="assets/story_ui/vn_dialog_divider.png?v=20261227_166" alt="" draggable="false" aria-hidden="true" />
+
+        <!-- Overlapping Speaker Nameplate Frame (left) + Circular Skip Button (right) -->
+        <div id="story-nameplate-wrap" class="vn-nameplate-wrap">
+          <img class="vn-nameplate-bg" src="assets/story_ui/vn_nameplate_frame.png?v=20261227_166" alt="" draggable="false" aria-hidden="true" />
+          <h2 id="story-speaker" class="vn-speaker-name">聖光騎士・亞瑟</h2>
+          <span id="story-race" class="hidden"></span>
+          <span id="story-mood-chip" class="hidden"></span>
         </div>
-        <button id="btn-story-next" type="button" class="gothic-btn gold-btn">繼續對話</button>
+
+        <button id="btn-story-skip" type="button" class="vn-skip-btn" title="略過劇情" aria-label="略過劇情">
+          <img src="assets/story_ui/vn_btn_skip.png?v=20261227_166" alt="略過" draggable="false" />
+        </button>
+
+        <!-- Clean Spacious Story Text Area -->
+        <div class="vn-text-area">
+          <p id="story-text" class="vn-story-text"></p>
+        </div>
+
+        <!-- Subtle Back Chip (bottom-left) + Glowing Diamond Pointer Next Pin (bottom-right) -->
+        <div class="vn-bottom-bar">
+          <button id="btn-story-prev" type="button" class="vn-prev-chip" disabled>◀ 上一句</button>
+          <button id="btn-story-next" type="button" class="vn-next-pin-btn" aria-label="繼續對話">
+            <img id="story-typing-caret" class="vn-next-pin-img" src="assets/story_ui/vn_btn_next_pin.png?v=20261227_166" alt="繼續" draggable="false" />
+          </button>
+        </div>
+
+        <!-- Hidden compatibility hooks for legacy listeners -->
+        <div id="story-prev-line" class="hidden"></div>
+        <span id="story-side-badge" class="hidden"></span>
+        <span id="story-portrait-name" class="hidden"></span>
+        <span id="story-portrait-sub" class="hidden"></span>
       </div>
     </div>
   </div>
@@ -1505,7 +1512,7 @@
     </div>
   </div>
 
-  <script src="js/game.js?v=20261227_165"></script>
+  <script src="js/game.js?v=20261227_166"></script>
   <script src="js/holo-card-3d.js?v=20261226_81"></script>
 </body>
 </html>
