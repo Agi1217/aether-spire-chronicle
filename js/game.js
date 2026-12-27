@@ -10608,23 +10608,7 @@ window.AetherSpire = window.AetherSpire || {};
 
       // Grand Boss Conquest Victory Emblem Banner
       if (this.dom.resultBossConquest) {
-        if (isBossVictory) {
-          const bossImg = (this.specialStageId === 'special_hell_dragon' && NS.CARD_CATALOG && NS.CARD_CATALOG.boss_nidhogg)
-            ? NS.CARD_CATALOG.boss_nidhogg.portrait
-            : (ch && ch.bossPortrait) || (st.waves && st.waves[st.waves.length - 1] && st.waves[st.waves.length - 1].enemies[0] && st.waves[st.waves.length - 1].enemies[0].portrait) || '';
-          const bossLabel = this.specialStageId === 'special_hell_dragon'
-            ? '虛空黑龍王・尼德霍格'
-            : (ch && ch.bossName) || '章節魔王';
-          const sealTitle = this.specialStageId === 'special_hell_dragon'
-            ? '地獄級降臨《虛空黑龍王》完全制霸'
-            : `第 ${this.chapterIndex + 1} 封印《${ch.shortTitle || ch.title}》完全制霸`;
-          if (this.dom.rbcBossImg && bossImg) this.dom.rbcBossImg.src = bossImg;
-          if (this.dom.rbcSealTitle) this.dom.rbcSealTitle.textContent = sealTitle;
-          if (this.dom.rbcBossName) this.dom.rbcBossName.textContent = `${bossLabel} 討伐成功！`;
-          this.dom.resultBossConquest.classList.remove('hidden');
-        } else {
-          this.dom.resultBossConquest.classList.add('hidden');
-        }
+        this.dom.resultBossConquest.classList.add('hidden');
       }
 
       const rankRibbon = document.getElementById('result-rank-ribbon');

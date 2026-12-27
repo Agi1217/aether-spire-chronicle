@@ -7212,11 +7212,10 @@ body.is-orb-dragging .battle-settings-glow-btn {
   object-fit: contain !important;
   filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.7)) !important;
 }
+#result-modal .result-modal-card.is-gemini-victory #result-boss-conquest,
+#result-modal .result-modal-card.is-gemini-victory .result-boss-conquest,
 #result-modal .result-modal-card.is-gemini-victory .rbc-crown-ribbon {
-  display: inline-flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-  gap: 6px !important;
+  display: none !important;
 }
 
 /* ============================================================================
