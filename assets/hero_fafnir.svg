@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+  <defs>
+    <radialGradient id="dragBg" cx="50%" cy="35%" r="60%">
+      <stop offset="0%" stop-color="#c084fc"/>
+      <stop offset="42%" stop-color="#581c87"/>
+      <stop offset="78%" stop-color="#1e1b4b"/>
+      <stop offset="100%" stop-color="#090612"/>
+    </radialGradient>
+    <linearGradient id="scale" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#4c1d95"/>
+      <stop offset="50%" stop-color="#1e1b4b"/>
+      <stop offset="100%" stop-color="#0f0a1e"/>
+    </linearGradient>
+  </defs>
+  <rect width="256" height="256" fill="#090612"/>
+  <path d="M14 246 L14 108 Q14 16 128 8 Q242 16 242 108 L242 246 Z" fill="url(#dragBg)" stroke="#090612" stroke-width="6"/>
+  <!-- Dragon Wings Spreading -->
+  <path d="M22 140 L72 68 L108 140 L62 184 Z" fill="#2e1065" stroke="#c084fc" stroke-width="3"/>
+  <path d="M234 140 L184 68 L148 140 L194 184 Z" fill="#2e1065" stroke="#c084fc" stroke-width="3"/>
+  <!-- Neck & Scales -->
+  <path d="M70 248 Q84 170 128 156 Q172 170 186 248 Z" fill="url(#scale)" stroke="#a855f7" stroke-width="3.5"/>
+  <path d="M98 182 Q128 194 158 182 M90 210 Q128 222 166 210" fill="none" stroke="#e9d5ff" stroke-width="3" opacity="0.65"/>
+  <!-- Dragon Horns -->
+  <path d="M96 76 L58 24 L84 86 Z" fill="#e2e8f0" stroke="#1e1b4b" stroke-width="3"/>
+  <path d="M160 76 L198 24 L172 86 Z" fill="#e2e8f0" stroke="#1e1b4b" stroke-width="3"/>
+  <!-- Fierce Dragon Head -->
+  <polygon points="128,46 172,92 154,148 128,172 102,148 84,92" fill="url(#scale)" stroke="#d8b4fe" stroke-width="3.5"/>
+  <polygon points="128,54 142,102 128,154 114,102" fill="#3b0764" stroke="#c084fc" stroke-width="2"/>
+  <!-- Glowing Amethyst Dragon Eyes -->
+  <polygon points="96,96 118,106 102,112" fill="#f0abfc"/>
+  <polygon points="160,96 138,106 154,112" fill="#f0abfc"/>
+  <!-- Spectral Breath Spark -->
+  <polygon points="128,156 140,174 128,188 116,174" fill="#e879f9" opacity="0.9"/>
+  <path d="M14 246 L14 108 Q14 16 128 8 Q242 16 242 108 L242 246 Z" fill="none" stroke="#c084fc" stroke-width="5"/>
+</svg>

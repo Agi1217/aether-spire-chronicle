@@ -1,0 +1,169 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 520" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <!-- Deep Sapphire Fantasy Ocean -->
+    <radialGradient id="oceanBg" cx="50%" cy="46%" r="65%">
+      <stop offset="0%" stop-color="#1e2952"/>
+      <stop offset="55%" stop-color="#0f1733"/>
+      <stop offset="100%" stop-color="#070a18"/>
+    </radialGradient>
+    <!-- Central Spire Celestial Light -->
+    <radialGradient id="spireAura" cx="50%" cy="45%" r="50%">
+      <stop offset="0%" stop-color="#bae6fd" stop-opacity="0.72"/>
+      <stop offset="45%" stop-color="#6366f1" stop-opacity="0.32"/>
+      <stop offset="100%" stop-color="#0f172a" stop-opacity="0"/>
+    </radialGradient>
+    <!-- Region Glows -->
+    <radialGradient id="gCh1" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#a855f7" stop-opacity="0.48"/>
+      <stop offset="100%" stop-color="#3b0764" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="gCh2" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#10b981" stop-opacity="0.48"/>
+      <stop offset="100%" stop-color="#064e3b" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="gCh3" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#f43f5e" stop-opacity="0.52"/>
+      <stop offset="100%" stop-color="#7f1d1d" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="gCh4" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#fbbf24" stop-opacity="0.52"/>
+      <stop offset="100%" stop-color="#78350f" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="towerGrad" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#334155"/>
+      <stop offset="38%" stop-color="#e0f2fe"/>
+      <stop offset="68%" stop-color="#7dd3fc"/>
+      <stop offset="100%" stop-color="#1e293b"/>
+    </linearGradient>
+    <linearGradient id="goldLine" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#fef08a"/>
+      <stop offset="100%" stop-color="#d97706"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Ocean & Antique Starry Cartography Grid -->
+  <rect width="1000" height="520" fill="url(#oceanBg)"/>
+  <g stroke="rgba(212,175,55,0.12)" stroke-width="1" fill="none">
+    <circle cx="500" cy="260" r="140"/>
+    <circle cx="500" cy="260" r="245" stroke-dasharray="6 6"/>
+    <circle cx="500" cy="260" r="365"/>
+    <line x1="0" y1="260" x2="1000" y2="260"/>
+    <line x1="500" y1="0" x2="500" y2="520"/>
+    <line x1="160" y1="0" x2="840" y2="520"/>
+    <line x1="840" y1="0" x2="160" y2="520"/>
+  </g>
+
+  <!-- Subtle Ocean Wave Flourishes -->
+  <g stroke="rgba(125,211,252,0.14)" stroke-width="1.5" fill="none">
+    <path d="M40 460 Q65 450 90 460 T140 460"/>
+    <path d="M840 470 Q865 460 890 470 T940 470"/>
+    <path d="M410 485 Q435 475 460 485 T510 485"/>
+    <path d="M52 55 Q77 45 102 55 T152 55"/>
+  </g>
+
+  <!-- ==================== REGION 1 (SW): ASH FRONTIER / BLOOD MOON RUINS ==================== -->
+  <g transform="translate(185, 355)">
+    <ellipse rx="155" ry="96" fill="url(#gCh1)"/>
+    <!-- Jagged Obsidian Island -->
+    <path d="M-125,18 Q-110,-48 -42,-58 Q20,-70 86,-42 Q128,-12 114,42 Q66,76 -26,72 Q-108,68 -125,18 Z" fill="#231932" stroke="#9333ea" stroke-width="2.2"/>
+    <path d="M-98,10 Q-75,-35 -25,-42 Q35,-48 75,-20 Q85,22 40,48 Q-45,52 -98,10 Z" fill="#311f47"/>
+    <!-- Blood Moon Crescent & Ruined Gothic Spire -->
+    <circle cx="-58" cy="-42" r="24" fill="#be123c" opacity="0.82"/>
+    <circle cx="-48" cy="-48" r="21" fill="#17122b"/>
+    <polygon points="-24,18 -14,-44 -4,18" fill="#181226" stroke="#c084fc" stroke-width="1.5"/>
+    <polygon points="10,22 24,-54 38,22" fill="#181226" stroke="#c084fc" stroke-width="1.5"/>
+    <path d="M-10,22 L24,22 L24,-10 Q7,-26 -10,-10 Z" fill="#140e22" stroke="#d4af37" stroke-width="1.4"/>
+  </g>
+
+  <!-- ==================== REGION 2 (NW): EMERALD WORLD-TREE FOREST ==================== -->
+  <g transform="translate(205, 138)">
+    <ellipse rx="165" ry="98" fill="url(#gCh2)"/>
+    <!-- Lush Emerald Continent -->
+    <path d="M-132,12 Q-116,-56 -40,-64 Q36,-74 102,-38 Q138,4 110,54 Q52,78 -44,68 Q-118,62 -132,12 Z" fill="#0d3326" stroke="#34d399" stroke-width="2.2"/>
+    <path d="M-96,8 Q-72,-40 -18,-44 Q42,-48 82,-16 Q88,28 34,46 Q-50,50 -96,8 Z" fill="#114b36"/>
+    <!-- Giant World-Tree Silhouette -->
+    <path d="M-14,34 Q-8,-8 -16,-36 L16,-36 Q8,-8 14,34 Z" fill="#451a03" stroke="#1c1917" stroke-width="1.5"/>
+    <circle cx="0" cy="-44" r="36" fill="#059669" stroke="#6ee7b7" stroke-width="1.6"/>
+    <circle cx="-30" cy="-30" r="24" fill="#10b981" opacity="0.9"/>
+    <circle cx="30" cy="-30" r="24" fill="#10b981" opacity="0.9"/>
+    <circle cx="0" cy="-58" r="22" fill="#34d399" opacity="0.85"/>
+    <!-- Surrounding Pine Groves -->
+    <polygon points="-76,22 -64,-12 -52,22" fill="#047857"/>
+    <polygon points="56,28 68,-8 80,28" fill="#047857"/>
+  </g>
+
+  <!-- ==================== REGION 3 (NE): CRIMSON VOLCANO FORTRESS ==================== -->
+  <g transform="translate(800, 142)">
+    <ellipse rx="165" ry="98" fill="url(#gCh3)"/>
+    <!-- Volcanic Basalt Island -->
+    <path d="M-126,18 Q-118,-48 -46,-62 Q32,-74 106,-40 Q138,10 112,56 Q48,78 -48,68 Q-112,58 -126,18 Z" fill="#361016" stroke="#fb7185" stroke-width="2.2"/>
+    <!-- Erupting Volcano Peak & Lava Rivers -->
+    <polygon points="-68,26 -14,-66 42,26" fill="#4c0c15" stroke="#fb7185" stroke-width="1.6"/>
+    <polygon points="-24,-48 -14,-66 -4,-48" fill="#fef08a"/>
+    <path d="M-14,-48 Q-6,-10 14,26 M-14,-48 Q-36,-12 -46,24" fill="none" stroke="#fb923c" stroke-width="3"/>
+    <!-- Gothic Crimson Fortress Spires -->
+    <rect x="34" y="-22" width="44" height="44" fill="#24080e" stroke="#f43f5e" stroke-width="1.5"/>
+    <polygon points="30,-22 42,-50 54,-22" fill="#7f1d1d" stroke="#fde047" stroke-width="1.2"/>
+    <polygon points="58,-22 70,-52 82,-22" fill="#7f1d1d" stroke="#fde047" stroke-width="1.2"/>
+  </g>
+
+  <!-- ==================== REGION 4 (SE): CELESTIAL FLOATING CLOUD TEMPLE ==================== -->
+  <g transform="translate(808, 362)">
+    <ellipse rx="160" ry="96" fill="url(#gCh4)"/>
+    <!-- Golden Cloud Bank Base -->
+    <path d="M-124,22 Q-118,-36 -50,-48 Q16,-64 88,-38 Q134,-6 112,44 Q64,72 -32,68 Q-112,62 -124,22 Z" fill="#2c2444" stroke="#fbbf24" stroke-width="2.2"/>
+    <ellipse cx="-52" cy="24" rx="48" ry="22" fill="#e2e8f0" opacity="0.22"/>
+    <ellipse cx="44" cy="28" rx="54" ry="24" fill="#fef3c7" opacity="0.24"/>
+    <!-- White-Gold Greek/Gothic Temple Pillars & Dome -->
+    <rect x="-46" y="-22" width="92" height="36" fill="#f8fafc" stroke="#d4af37" stroke-width="1.8"/>
+    <polygon points="-56,-22 0,-58 56,-22" fill="#fef08a" stroke="#b45309" stroke-width="1.8"/>
+    <g stroke="#94a3b8" stroke-width="4">
+      <line x1="-32" y1="-20" x2="-32" y2="12"/>
+      <line x1="-10" y1="-20" x2="-10" y2="12"/>
+      <line x1="10" y1="-20" x2="10" y2="12"/>
+      <line x1="32" y1="-20" x2="32" y2="12"/>
+    </g>
+    <circle cx="0" cy="-64" r="10" fill="#fef08a" opacity="0.9"/>
+  </g>
+
+  <!-- ==================== REGION 5 (CENTER): THE GRAND AETHER SPIRE (以諾塔風格主塔) ==================== -->
+  <g transform="translate(500, 255)">
+    <circle r="165" fill="url(#spireAura)"/>
+    <!-- Glacial Star-Sea Ring Base Island -->
+    <ellipse cx="0" cy="76" rx="118" ry="44" fill="#0f294a" stroke="#38bdf8" stroke-width="2.6"/>
+    <ellipse cx="0" cy="72" rx="88" ry="30" fill="#1e3a8a" stroke="#bae6fd" stroke-width="1.6"/>
+    <!-- Towering Central Aether Spire piercing the heavens -->
+    <polygon points="-46,72 -24,-130 0,-186 24,-130 46,72" fill="url(#towerGrad)" stroke="#0f172a" stroke-width="2.6"/>
+    <polygon points="-64,74 -44,-22 -30,74" fill="#1e293b" stroke="#7dd3fc" stroke-width="1.5"/>
+    <polygon points="64,74 44,-22 30,74" fill="#1e293b" stroke="#7dd3fc" stroke-width="1.5"/>
+    <!-- Stained-Glass Rose Window & Golden Spire Rings -->
+    <circle cx="0" cy="-35" r="20" fill="#fef08a" stroke="#0f172a" stroke-width="2.5"/>
+    <circle cx="0" cy="-35" r="11" fill="#38bdf8"/>
+    <ellipse cx="0" cy="-118" rx="48" ry="12" fill="none" stroke="#fde047" stroke-width="2.4"/>
+    <ellipse cx="0" cy="-148" rx="34" ry="9" fill="none" stroke="#7dd3fc" stroke-width="2"/>
+    <!-- Crown Star Core -->
+    <path d="M0,-212 L6,-192 L26,-186 L6,-180 L0,-160 L-6,-180 L-26,-186 L-6,-192 Z" fill="#fef9c3"/>
+  </g>
+
+  <!-- ==================== GOLDEN ADVENTURE LEYLINE ROUTES (I -> II -> III -> IV -> V) ==================== -->
+  <g fill="none" stroke="url(#goldLine)" stroke-width="3" stroke-dasharray="8 6" opacity="0.82">
+    <!-- I (SW) -> II (NW) -->
+    <path d="M185,305 Q140,245 195,185"/>
+    <!-- II (NW) -> III (NE) -->
+    <path d="M275,112 Q500,52 725,118"/>
+    <!-- III (NE) -> IV (SE) -->
+    <path d="M812,198 Q858,255 815,310"/>
+    <!-- IV (SE) -> V (Center Spire) -->
+    <path d="M726,356 Q620,348 560,295"/>
+    <!-- I (SW) -> V (Center Spire) direct bridge -->
+    <path d="M272,340 Q375,335 440,295" opacity="0.45"/>
+  </g>
+
+  <!-- Antique Compass Rose Bottom Left -->
+  <g transform="translate(64, 462)" opacity="0.72">
+    <circle r="24" fill="rgba(12,14,28,0.75)" stroke="#d4af37" stroke-width="1.6"/>
+    <polygon points="0,-20 5,0 0,20 -5,0" fill="#fde68a"/>
+    <polygon points="-20,0 0,-5 20,0 0,5" fill="#94a3b8"/>
+    <circle r="3.5" fill="#0f172a" stroke="#fde68a" stroke-width="1.2"/>
+  </g>
+</svg>

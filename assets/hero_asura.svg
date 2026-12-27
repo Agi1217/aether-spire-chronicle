@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+  <defs>
+    <radialGradient id="fireBg" cx="50%" cy="38%" r="60%">
+      <stop offset="0%" stop-color="#fb923c"/>
+      <stop offset="42%" stop-color="#be123c"/>
+      <stop offset="80%" stop-color="#450a0a"/>
+      <stop offset="100%" stop-color="#120508"/>
+    </radialGradient>
+    <linearGradient id="emberGold" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#fde047"/>
+      <stop offset="100%" stop-color="#ea580c"/>
+    </linearGradient>
+  </defs>
+  <rect width="256" height="256" fill="#0d0609"/>
+  <path d="M14 246 L14 108 Q14 16 128 8 Q242 16 242 108 L242 246 Z" fill="url(#fireBg)" stroke="#140709" stroke-width="6"/>
+  <!-- Stained glass flame tracery -->
+  <path d="M128 14 C156 50 202 74 190 132 C178 164 152 170 128 170 C104 170 78 164 66 132 C54 74 100 50 128 14 Z" fill="rgba(251,146,60,0.32)" stroke="#1c080b" stroke-width="3.5"/>
+  <!-- Demon Horns -->
+  <path d="M96 74 C72 56 64 32 76 18 C78 38 92 50 108 62 Z" fill="#1f1620" stroke="#fb7185" stroke-width="2.5"/>
+  <path d="M160 74 C184 56 192 32 180 18 C178 38 164 50 148 62 Z" fill="#1f1620" stroke="#fb7185" stroke-width="2.5"/>
+  <!-- Hooded Cloak & Armored Shoulders -->
+  <path d="M34 248 Q46 154 128 146 Q210 154 222 248 Z" fill="#1c1117" stroke="#fb7185" stroke-width="3.5"/>
+  <path d="M62 248 L78 158 L128 178 L178 158 L194 248 Z" fill="#7f1d1d" stroke="#140709" stroke-width="3.5"/>
+  <!-- Phantom Face in Shadow -->
+  <path d="M92 88 C92 58 164 58 164 88 C164 118 148 138 128 140 C108 138 92 118 92 88 Z" fill="#2a1822" stroke="#140709" stroke-width="4"/>
+  <!-- Wild Crimson Hair -->
+  <path d="M80 104 C74 58 102 40 128 42 C156 40 182 58 176 104 C162 84 148 70 128 70 C108 70 94 84 80 104 Z" fill="#991b1b" stroke="#140709" stroke-width="3.5"/>
+  <!-- Glowing Amber Demon Eyes -->
+  <polygon points="100,92 120,97 104,104" fill="#fde047"/>
+  <polygon points="156,92 136,97 152,104" fill="#fde047"/>
+  <!-- Soul Lantern Floating Right -->
+  <g transform="translate(178,128)">
+    <polygon points="18,0 34,14 28,46 8,46 2,14" fill="#1e1b24" stroke="url(#emberGold)" stroke-width="3"/>
+    <ellipse cx="18" cy="27" rx="9" ry="13" fill="#fef08a"/>
+    <ellipse cx="18" cy="27" rx="5" ry="8" fill="#fb7185"/>
+  </g>
+  <path d="M14 246 L14 108 Q14 16 128 8 Q242 16 242 108 L242 246 Z" fill="none" stroke="url(#emberGold)" stroke-width="5"/>
+</svg>

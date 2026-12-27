@@ -1,0 +1,1499 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>星穹聖塔：符石紀元 | Aether Spire</title>
+  <link rel="icon" type="image/png" href="assets/aether_spire_icon.png?v=20261206_5" />
+  <link rel="shortcut icon" href="assets/aether_spire.ico?v=20261206_5" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Noto+Sans+TC:wght@500;700;900&family=Noto+Serif+TC:wght@500;700;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/tokens.css?v=20261206_6" />
+  <link rel="stylesheet" href="css/style.css?v=20261207_37" />
+  <link rel="stylesheet" href="css/sanctuary-theme.css?v=20261227_151" />
+  <link rel="stylesheet" href="css/holo-card-3d.css?v=20261226_82" />
+</head>
+<body class="theme-ch1">
+  <div class="cathedral-bg" aria-hidden="true"></div>
+  <div class="cathedral-tint" aria-hidden="true"></div>
+  <div class="cathedral-vignette" aria-hidden="true"></div>
+  <div id="ambient-motes" class="ambient-motes" aria-hidden="true"></div>
+
+  <!-- ==================== CINEMATIC STORY OPENING TITLE SCREEN ==================== -->
+  <section id="title-screen-overlay" class="title-screen-overlay" aria-label="星穹聖塔：符石紀元 開頭標題畫面">
+    <!-- Layer 1: Stormy Heavens, Cathedral Silhouette & Celestial God-Rays -->
+    <div class="ts-sky-layer" aria-hidden="true"></div>
+    <div class="ts-dragon-float-layer" aria-hidden="true"></div>
+    <div class="ts-hero-float-layer" aria-hidden="true"></div>
+    <div class="ts-godrays" aria-hidden="true"></div>
+    <div class="ts-spire-silhouette" aria-hidden="true"></div>
+
+    <!-- Layer 2: Looming Mythic Bosses in the Storm Rift (Genuine Gemini Thick-Paint CGs) -->
+    <div class="ts-boss-pantheon" aria-hidden="true">
+      <div class="ts-boss-wing ts-boss-left">
+        <img src="assets/boss_ch3_bahamut_cg.jpg" alt="" />
+      </div>
+      <div class="ts-boss-apex">
+        <img src="assets/boss_hell_nidhogg_cg.jpg" alt="" />
+      </div>
+      <div class="ts-boss-wing ts-boss-right">
+        <img src="assets/boss_ch5_leviathan_cg.jpg" alt="" />
+      </div>
+    </div>
+
+    <!-- Layer 3: Rotating Arcane Astrolabe & Live Particle Canvas -->
+    <svg class="ts-astrolabe-svg" viewBox="0 0 600 600" aria-hidden="true">
+      <defs>
+        <linearGradient id="tsGoldRing" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#fef08a" stop-opacity="0.85" />
+          <stop offset="50%" stop-color="#d4af37" stop-opacity="0.3" />
+          <stop offset="100%" stop-color="#c084fc" stop-opacity="0.75" />
+        </linearGradient>
+      </defs>
+      <circle cx="300" cy="300" r="268" fill="none" stroke="url(#tsGoldRing)" stroke-width="1.5" stroke-dasharray="10 7" />
+      <circle cx="300" cy="300" r="228" fill="none" stroke="url(#tsGoldRing)" stroke-width="1" stroke-opacity="0.6" />
+      <polygon points="300,40 525,430 75,430" fill="none" stroke="url(#tsGoldRing)" stroke-width="1.1" stroke-opacity="0.45" />
+      <polygon points="300,560 525,170 75,170" fill="none" stroke="url(#tsGoldRing)" stroke-width="1.1" stroke-opacity="0.45" />
+    </svg>
+    <canvas id="title-fx-canvas" class="ts-fx-canvas" aria-hidden="true"></canvas>
+
+    <!-- Layer 4: Six Heroes V-Formation Foreground Ensemble (Genuine Gemini Thick-Paint CGs) -->
+    <div class="ts-hero-ensemble" aria-hidden="true">
+      <div class="ts-hero-cut ts-hero-far-l"><img src="assets/hero_asura_cg.jpg" alt="熾焰鬼姬・紅蓮" /></div>
+      <div class="ts-hero-cut ts-hero-mid-l"><img src="assets/hero_elise_cg.jpg" alt="月森祭司・艾莉絲" /></div>
+      <div class="ts-hero-cut ts-hero-lead-l"><img src="assets/hero_arthur_cg.jpg" alt="聖光劍聖・亞瑟" /></div>
+      <div class="ts-hero-cut ts-hero-lead-r"><img src="assets/hero_chronos_cg.jpg" alt="星辰時神・克羅諾亞" /></div>
+      <div class="ts-hero-cut ts-hero-mid-r"><img src="assets/hero_thor_cg.jpg" alt="蒼穹雷神・芙蕾雅" /></div>
+      <div class="ts-hero-cut ts-hero-far-r"><img src="assets/hero_fafnir_cg.jpg" alt="紫晶魔龍・法夫納" /></div>
+    </div>
+
+    <!-- Atmospheric Foreground Mist & Vignette -->
+    <div class="ts-mist-layer" aria-hidden="true"></div>
+
+    <!-- Top Utility Ribbon on Title Screen (100% Gemini-Painted Icons!) -->
+    <div class="ts-top-bar">
+      <div class="ts-edition-pill">✦ 十大封印 100 關史詩篇章・120 張全種族圖鑑・無盡星穹塔 Roguelike</div>
+      <button id="btn-title-bgm" type="button" class="gothic-btn ts-audio-btn"><img class="ts-ico-img is-bgm-ico" src="assets/title_ui/ts_ico_bgm.png?v=20261227_88" alt="音樂" draggable="false" /><span id="btn-title-bgm-text">開啟史詩開場交響</span></button>
+    </div>
+
+    <!-- Layer 5: Story Title Crest, Prologue & Action Deck -->
+    <div class="ts-foreground-stage">
+      <div class="ts-title-crest">
+        <div class="ts-overline">✦ CHRONICLE OF THE FIVE SEALS ✦</div>
+        <h1 class="ts-main-title" data-text="星穹聖塔：符石紀元">星穹聖塔：符石紀元</h1>
+        <div class="ts-sub-en">AETHER SPIRE : CHRONICLE OF RUNES</div>
+        <div class="ts-divider"><span>◆</span></div>
+        <p class="ts-story-prologue">
+          五重星穹封印崩裂，虛空黑龍王與古魔盤踞高塔之巔。<br />
+          執掌六色元素符石的召喚師啊——集結人、神、魔、龍、獸、妖與機械之魂，重燃星塔黎明！
+        </p>
+      </div>
+
+      <!-- Floating Six-Element Enhanced Runestone Crest Strip -->
+      <div class="ts-rune-orbit-strip" aria-hidden="true">
+        <span class="ts-rune-orb r-water is-gem-orb"><img src="assets/elemental_gems/water_enhanced.png?v=20261206_12" alt="水強化珠" draggable="false" /></span>
+        <span class="ts-rune-orb r-fire is-gem-orb"><img src="assets/elemental_gems/fire_enhanced.png?v=20261206_12" alt="火強化珠" draggable="false" /></span>
+        <span class="ts-rune-orb r-wood is-gem-orb"><img src="assets/elemental_gems/wood_enhanced.png?v=20261206_12" alt="木強化珠" draggable="false" /></span>
+        <span class="ts-rune-orb r-light is-gem-orb"><img src="assets/elemental_gems/light_enhanced.png?v=20261206_12" alt="光強化珠" draggable="false" /></span>
+        <span class="ts-rune-orb r-dark is-gem-orb"><img src="assets/elemental_gems/dark_enhanced.png?v=20261206_12" alt="暗強化珠" draggable="false" /></span>
+        <span class="ts-rune-orb r-heart is-gem-orb"><img src="assets/elemental_gems/heart_enhanced.png?v=20261206_12" alt="心強化珠" draggable="false" /></span>
+      </div>
+
+      <!-- Primary Call-to-Action & Quick Hub Shortcuts (100% Gemini-Painted Art!) -->
+      <div class="ts-cta-deck">
+        <button id="btn-title-start" type="button" class="ts-start-btn is-gemini-plate">
+          <span class="ts-start-glint" aria-hidden="true"></span>
+          <span class="ts-start-icon"><img class="ts-ico-img is-sword-ico" src="assets/title_ui/ts_ico_winged_sword.png?v=20261227_88" alt="" draggable="false" /></span>
+          <span class="ts-start-copy">
+            <strong>踏入星穹聖塔・開始冒險</strong>
+            <small>TAP TO ENTER THE AETHER SPIRE</small>
+          </span>
+        </button>
+
+        <div class="ts-quick-links">
+          <button id="btn-title-map" type="button" class="ts-sub-btn is-gemini-pill"><img class="ts-ico-img is-sub-ico" src="assets/title_ui/ts_ico_map_compass.png?v=20261227_88" alt="" draggable="false" />十大封印百關地圖</button>
+          <button id="btn-title-gacha" type="button" class="ts-sub-btn is-gemini-pill"><img class="ts-ico-img is-sub-ico" src="assets/gacha_crystal/crystal_hero_violet.png?v=20261226_87" alt="" draggable="false" />古神黑金抽卡壇</button>
+          <button id="btn-title-party" type="button" class="ts-sub-btn is-gemini-pill"><img class="ts-ico-img is-sub-ico" src="assets/title_ui/ts_ico_party_shield.png?v=20261227_88" alt="" draggable="false" />120張全種族隊伍</button>
+        </div>
+        <div class="ts-press-hint">點擊按鈕或按 <b>Enter</b> 鍵展開冒險・滑鼠拖曳自由轉珠 RPG</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== FLOATING GOTHIC SETTINGS & HUB POPOVER (100% GEMINI-PAINTED ICONS!) ==================== -->
+  <div id="battle-settings-backdrop" class="battle-settings-backdrop hidden" aria-hidden="true"></div>
+  <aside id="battle-settings-popover" class="battle-settings-popover is-gemini-settings hidden" role="dialog" aria-label="聖塔設置與功能選單">
+    <div class="bsp-header">
+      <div id="btn-return-title" class="tos-brand-group bsp-brand-btn" role="button" tabindex="0" title="點擊返回遊戲開頭標題畫面">
+        <div class="tos-logo-crest is-gemini-crest"><img class="bsp-crest-img" src="assets/title_ui/ts_ico_map_compass.png?v=20261227_88" alt="星穹聖塔" draggable="false" /></div>
+        <div class="tos-brand-text">
+          <h1 class="tos-brand-title">星穹聖塔</h1>
+          <div id="chapter-pill" class="tos-stage-sub">灰燼邊境・1-1 聖塔外門</div>
+        </div>
+      </div>
+      <button id="btn-settings-close" type="button" class="gothic-btn bsp-close-btn" title="關閉設置選單">✕</button>
+    </div>
+
+    <div class="bsp-section-label">✦ 戰場情報與側邊欄</div>
+    <div class="bsp-battle-meta">
+      <span id="wave-badge" class="wave-badge">WAVE 1 / 2</span>
+      <span class="hud-time-chip" title="滑鼠轉珠可用秒數"><img class="bsp-ico-img" src="assets/settings_ui/set_ico_hourglass.png?v=20261227_90" alt="" draggable="false" /><strong id="move-time-badge">10.0 秒</strong></span>
+    </div>
+    <div class="element-wheel bsp-element-wheel is-gemini-wheel" title="屬性相剋：水剋火、火剋木、木剋水（1.5x）；光暗雙向互剋（1.5x）">
+      <span class="ew-gem"><img src="assets/elemental_gems/water_normal.png?v=20261206_12" alt="水" /></span><span class="ew-arrow">▸</span>
+      <span class="ew-gem"><img src="assets/elemental_gems/fire_normal.png?v=20261206_12" alt="火" /></span><span class="ew-arrow">▸</span>
+      <span class="ew-gem"><img src="assets/elemental_gems/wood_normal.png?v=20261206_12" alt="木" /></span><span class="ew-arrow">▸</span>
+      <span class="ew-gem"><img src="assets/elemental_gems/water_normal.png?v=20261206_12" alt="水" /></span><span class="ew-sep">|</span>
+      <span class="ew-gem"><img src="assets/elemental_gems/light_normal.png?v=20261206_12" alt="光" /></span><span class="ew-arrow">◂▸</span>
+      <span class="ew-gem"><img src="assets/elemental_gems/dark_normal.png?v=20261206_12" alt="暗" /></span>
+    </div>
+    <div class="bsp-tactical-actions">
+      <button id="btn-toggle-side-drawer" type="button" class="gothic-btn gold-btn bsp-drawer-btn is-collapsed" title="展開或收起右側戰術資訊與戰報側邊欄" aria-expanded="false"><img class="bsp-ico-img" src="assets/hub_ui/ico_daily_quest.png?v=20261226_76" alt="" draggable="false" />開啟戰術側邊欄（詳情／陣型／戰報）</button>
+      <button id="btn-hint" type="button" class="gothic-btn hud-hint-btn bsp-hint-btn" title="顯示推薦轉珠路線"><img class="bsp-ico-img" src="assets/hub_ui/seal_star.png?v=20261226_76" alt="" draggable="false" />轉珠路線指引</button>
+    </div>
+
+    <div class="bsp-section-label">✦ 聖塔傳送選單</div>
+    <nav class="bsp-nav-grid" aria-label="聖塔主功能">
+      <button id="btn-chapters" type="button" class="gothic-btn tos-nav-pill nav-map bsp-menu-btn">
+        <img class="bsp-ico-img" src="assets/title_ui/ts_ico_map_compass.png?v=20261227_88" alt="" draggable="false" />世界地圖
+      </button>
+      <button id="btn-party-quick" type="button" class="gothic-btn tos-nav-pill nav-party bsp-menu-btn">
+        <img class="bsp-ico-img" src="assets/title_ui/ts_ico_party_shield.png?v=20261227_88" alt="" draggable="false" />背包編隊
+      </button>
+      <button id="btn-card-dex" type="button" class="gothic-btn tos-nav-pill nav-dex bsp-menu-btn" title="瀏覽背包所有 120 張卡片編號與點擊放大預覽">
+        <img class="bsp-ico-img" src="assets/settings_ui/set_ico_cards.png?v=20261227_90" alt="" draggable="false" />卡片一覽
+      </button>
+      <button id="btn-backpack" type="button" class="gothic-btn tos-nav-pill nav-bag bsp-menu-btn">
+        <img class="bsp-ico-img" src="assets/gacha_crystal/crystal_hero_violet.png?v=20261226_87" alt="" draggable="false" />融合進化 <span id="backpack-count-badge" class="bp-count-pill">0</span>
+      </button>
+      <button id="btn-open-gacha" type="button" class="gothic-btn tos-nav-pill nav-gacha bsp-menu-btn" title="開啟古神封印抽卡壇">
+        <img class="bsp-ico-img" src="assets/hub_ui/ico_gacha_orb.png?v=20261226_76" alt="" draggable="false" />古神召喚 <span id="magic-stone-badge" class="stone-pill"><img class="magic-stone-ico bsp-stone-mini" src="assets/gacha_crystal/magic_stone_crystal.png?v=20261227_145" alt="魔法石" draggable="false" />15</span>
+      </button>
+      <button id="btn-bsp-tower" type="button" class="gothic-btn tos-nav-pill nav-tower bsp-menu-btn" title="挑戰 15 層 Roguelike 古代聖遺物爬塔">
+        <img class="bsp-ico-img" src="assets/hub_ui/ico_endless_tower.png?v=20261226_76" alt="" draggable="false" />無盡星穹塔
+      </button>
+    </nav>
+
+    <div class="bsp-section-label">系統與音訊設置</div>
+    <div id="bgm-now-playing" class="bgm-now-playing bsp-bgm-bar">灰燼邊境・黑鐵攻城戰鼓進行曲</div>
+    <div class="bsp-utils-grid">
+      <button id="btn-bgm" type="button" class="gothic-btn tos-icon-btn bsp-util-btn" title="開關背景音樂"><img class="bsp-ico-img" src="assets/title_ui/ts_ico_bgm.png?v=20261227_88" alt="" draggable="false" />音樂：開</button>
+      <button id="btn-mute" type="button" class="gothic-btn tos-icon-btn bsp-util-btn" title="開關遊戲音效"><img class="bsp-ico-img" src="assets/settings_ui/set_ico_speaker.png?v=20261227_90" alt="" draggable="false" />音效：開</button>
+      <button id="btn-restart" type="button" class="gothic-btn tos-icon-btn bsp-util-btn" title="重新挑戰本關"><img class="bsp-ico-img" src="assets/settings_ui/set_ico_restart.png?v=20261227_90" alt="" draggable="false" />重試本關</button>
+    </div>
+    <div class="bsp-volume-panel" aria-label="背景音樂與音效音量控制">
+      <label class="bsp-vol-row" for="slider-bgm-vol">
+        <span class="bsp-vol-label"><img class="bsp-ico-img is-vol-ico" src="assets/title_ui/ts_ico_bgm.png?v=20261227_88" alt="" />背景音樂</span>
+        <input id="slider-bgm-vol" class="bsp-vol-slider" type="range" min="0" max="100" step="1" value="75" aria-label="背景音樂音量" />
+        <span id="val-bgm-vol" class="bsp-vol-pct">75%</span>
+      </label>
+      <label class="bsp-vol-row" for="slider-sfx-vol">
+        <span class="bsp-vol-label"><img class="bsp-ico-img is-vol-ico" src="assets/settings_ui/set_ico_speaker.png?v=20261227_90" alt="" />遊戲音效</span>
+        <input id="slider-sfx-vol" class="bsp-vol-slider" type="range" min="0" max="100" step="1" value="85" aria-label="遊戲音效音量" />
+        <span id="val-sfx-vol" class="bsp-vol-pct">85%</span>
+      </label>
+    </div>
+    <button id="btn-toggle-story" type="button" class="gothic-btn tos-icon-btn bsp-story-toggle-btn" title="開關關卡之間過場劇情對話">
+      <img class="bsp-ico-img" src="assets/hub_ui/nav_compendium.png?v=20261226_76" alt="" draggable="false" />關卡過場劇情：<b>開</b>
+    </button>
+    <button id="btn-open-save-slots" type="button" class="gothic-btn gold-btn bsp-save-slot-btn" title="開啟 3 個獨立儲存槽：手動存檔、讀取進度或開新局">
+      <img class="bsp-ico-img" src="assets/settings_ui/set_ico_save.png?v=20261227_90" alt="" draggable="false" />存檔管理與切換槽位（目前：<span id="bsp-active-slot-label">儲存槽 1</span>）
+    </button>
+    <button id="btn-reset-levels" type="button" class="gothic-btn danger-subtle-btn bsp-reset-btn" title="將所有角色等級與背包魔物卡片全部重置"><img class="bsp-ico-img" src="assets/settings_ui/set_ico_restart.png?v=20261227_90" alt="" draggable="false" />重置存檔進度</button>
+  </aside>
+
+  <main id="stage-frame" class="app-shell tos-layout is-side-collapsed">
+    <!-- ==================== PRIMARY STAGE: TOWER OF SAVIORS ONE-SCREEN VERTICAL BATTLE FRAME ==================== -->
+    <section class="center-arena tos-battle-stage">
+      <!-- Gemini-Painted Tower of Saviors Gunmetal/Silver Gothic Top Frame -->
+      <div class="tos-star-crown-top is-tos-classic-frame" aria-hidden="true">
+        <img class="tos-crown-img" src="assets/battle_tos/tos_frame_top.png?v=20261227_96" alt="" draggable="false" />
+      </div>
+      <div id="fx-layer" class="fx-layer" aria-hidden="true"></div>
+
+      <!-- Minimalist Battle Top Overlay: Left Loot + Right Twin Silver Gears -->
+      <div class="arena-topbar tos-battle-hud is-minimal-hud">
+        <div class="tos-loot-strip" title="本局戰利品（掉落卡片／獲得經驗值）">
+          <span class="tls-item"><img class="tls-ico-img" src="assets/battle_ui/loot_chest_ico.png?v=20261226_78" alt="寶箱" draggable="false" /><b id="hud-loot-cards">0</b></span>
+          <span class="tls-item"><img class="tls-ico-img" src="assets/hub_ui/res_coin.png?v=20261226_76" alt="金幣" draggable="false" /><b id="hud-loot-exp">0</b></span>
+        </div>
+        <button id="btn-battle-settings" type="button" class="battle-settings-glow-btn is-minimal-gear is-tos-gear-plate" title="開啟其他選單與戰術側邊欄" aria-expanded="false">
+          <span class="bsg-aura" aria-hidden="true"></span>
+          <img class="bsg-gear-img" src="assets/battle_tos/tos_gear_plate.png?v=20261227_96" alt="設定" draggable="false" />
+        </button>
+      </div>
+
+      <!-- Open Enemy Battleground -->
+      <div class="battlefield-stage">
+        <div id="stage-env-backdrop" class="stage-env-backdrop" aria-hidden="true">
+          <div id="stage-env-sky" class="stage-env-sky"></div>
+          <div id="stage-env-scenery" class="stage-env-scenery"></div>
+          <div id="stage-env-mist" class="stage-env-mist"></div>
+          <canvas id="stage-env-canvas" class="stage-env-canvas"></canvas>
+          <div class="stage-env-vignette"></div>
+        </div>
+        <canvas id="dungeon-march-canvas" class="dungeon-march-canvas hidden" aria-hidden="true"></canvas>
+        <div id="dungeon-march-banner" class="dungeon-march-banner hidden" aria-hidden="true">
+          <span class="dmb-arrow">▸▸</span>
+          <span id="dungeon-march-text">深入地城廊道・前進 WAVE 2 / 2</span>
+          <span class="dmb-arrow">▸▸</span>
+        </div>
+        <div id="enemies-area" class="enemies-area"></div>
+        <div class="hd2d-fg-atmosphere" aria-hidden="true">
+          <div class="hd2d-god-rays"></div>
+          <div class="hd2d-bokeh-layer">
+            <span></span><span></span><span></span><span></span><span></span><span></span>
+            <span></span><span></span><span></span><span></span><span></span><span></span>
+          </div>
+          <div class="hd2d-ground-mist"></div>
+        </div>
+        <div id="party-buff-rail" class="party-buff-rail is-battlefield-left" aria-label="我方隊伍增益效果"></div>
+        <!-- Circular Dragonic Craft Seal Medallion (Gemini Gunmetal/Silver, ToS Classic!) -->
+        <button id="btn-resonance" type="button" class="tos-seal-orb-btn v-seal-orb is-battlefield-right is-tos-dragon-orb" disabled title="星穹聖印（龍刻必殺）：充能滿 100% 點擊發動！">
+          <img class="tos-dc-img" src="assets/battle_tos/tos_dragon_craft.png?v=20261227_96" alt="龍刻" draggable="false" />
+          <svg viewBox="0 0 88 88" class="tos-seal-svg">
+            <circle cx="44" cy="44" r="39" class="res-track" />
+            <circle cx="44" cy="44" r="39" id="resonance-ring-fill" class="res-fill" />
+          </svg>
+          <span class="tos-seal-orb-core">
+            <em id="seal-orb-icon" class="hidden"></em>
+            <b id="resonance-pct">35%</b>
+          </span>
+        </button>
+        <div id="wave-banner" class="wave-banner hidden">
+          <div id="wave-banner-title" class="wave-banner-title">第一波</div>
+          <div id="wave-banner-sub" class="wave-banner-sub">準備迎戰</div>
+        </div>
+      </div>
+
+      <!-- Compact 6-Hero Party Row (Full Width, matching 6x5 Board) -->
+      <div id="party-row" class="party-row tos-party-row"></div>
+
+      <!-- Horizontal Full-Width Team HP Bar with Gemini Rose-Pink Heart Gem (ToS Classic!) -->
+      <div class="horizontal-vitals-bar is-gemini-hpbar is-tos-hpbar" aria-label="我方水平生命條">
+        <div id="hp-bar-track" class="hp-bar-track is-horizontal">
+          <img class="tos-hp-heart-img" src="assets/battle_tos/tos_heart_gem.png?v=20261227_96" alt="" draggable="false" aria-hidden="true" />
+          <div class="hp-inner-channel">
+            <div id="hp-delay-fill" class="hp-delay-fill is-horizontal-delay" style="width: 100%;"></div>
+            <div id="hp-bar-fill" class="hp-bar-fill is-horizontal-fill" style="width: 100%; height: 100%;"></div>
+          </div>
+          <span class="h-hp-heart hidden" aria-hidden="true"></span>
+          <span id="hp-shield-badge" class="hp-shield-badge h-shield-badge hidden">減傷</span>
+          <span id="hp-text" class="hp-text h-hp-num">29,550/29,550</span>
+        </div>
+      </div>
+
+      <!-- Free-Arrange Active Banner (Chronoa Skill) -->
+      <div id="free-arrange-bar" class="free-arrange-bar hidden">
+        <span>⏳ <b>時光停滯自由排珠中</b>：可多次放開重抓任意符石 (<strong id="free-arrange-timer">10.0s</strong>)</span>
+        <button id="btn-finish-free-arrange" class="gothic-btn mini-gold-btn">立即結算 ✦</button>
+      </div>
+
+      <!-- Full-Width 6x5 Runestone Board -->
+      <div class="board-with-hp-row is-fullwidth-board">
+        <div class="board-stage-col">
+          <!-- Live ToS Horizontal Move-Timer Bar right atop the 6x5 Board -->
+          <div id="drag-timer-bar" class="drag-timer-bar hidden" aria-hidden="true">
+            <div id="drag-timer-fill" class="drag-timer-fill" style="width: 100%"></div>
+          </div>
+          <!-- Full 6x5 Stained-Glass Runestone Board -->
+          <div class="board-outer-frame">
+            <div id="orb-board" class="orb-board" aria-label="6乘5符石轉珠盤面">
+              <div class="board-grid-bg" aria-hidden="true">
+                <div></div><div></div><div></div><div></div><div></div><div></div>
+                <div></div><div></div><div></div><div></div><div></div><div></div>
+                <div></div><div></div><div></div><div></div><div></div><div></div>
+                <div></div><div></div><div></div><div></div><div></div><div></div>
+                <div></div><div></div><div></div><div></div><div></div><div></div>
+              </div>
+              <svg id="hint-trail-svg" class="board-overlay-svg" viewBox="0 0 100 100" preserveAspectRatio="none"></svg>
+              <svg id="drag-trail-svg" class="board-overlay-svg" viewBox="0 0 100 100" preserveAspectRatio="none"></svg>
+            </div>
+          </div>
+        </div>
+      </div>
+      <!-- Gemini-Painted Tower of Saviors Gunmetal/Silver Gothic Bottom Frame -->
+      <div class="tos-star-crown-bottom is-tos-classic-frame" aria-hidden="true">
+        <img class="tos-crest-img" src="assets/battle_tos/tos_frame_bottom.png?v=20261227_96" alt="" draggable="false" />
+      </div>
+    </section>
+
+    <!-- ==================== RIGHT TACTICAL WING: 4 COLLAPSIBLE INFO PANELS ==================== -->
+    <aside id="tos-side-drawer" class="wing-panel right-wing tos-side-drawer" aria-label="右側戰術資訊區">
+      <div class="side-drawer-topbar">
+        <span class="sdt-title">◈ 戰術資訊總覽</span>
+        <button id="btn-side-collapse-bar" type="button" class="gothic-btn sdt-collapse-btn" title="收起右側全部資訊欄，讓左側戰鬥畫面變大更簡潔">收起全欄 ▶</button>
+      </div>
+      <div id="battle-tactical-ribbon" class="battle-tactical-ribbon in-side-drawer" aria-label="章節環境與隊伍流派"></div>
+
+      <!-- Panel 0 (TOP): 各種轉珠排列陣型增益效果 -->
+      <section class="gothic-box side-formation-box side-collapsible-panel" data-panel="formations">
+        <div class="box-title side-panel-head">
+          <span>✦ 轉珠排列陣型增益</span>
+          <button type="button" class="side-panel-toggle" title="收起／展開此視窗" aria-expanded="true">▾</button>
+        </div>
+        <div class="side-panel-body">
+          <div id="formation-bar" class="formation-legend-bar side-formation-grid" aria-label="轉珠陣型增益提示條"></div>
+        </div>
+      </section>
+
+      <!-- Panel 1: 隊長技、羈絆與龍刻切換 -->
+      <section class="gothic-box tos-tactics-box side-collapsible-panel" data-panel="tactics">
+        <div class="box-title side-panel-head">
+          <span>♛ 隊長技、羈絆與龍刻切換</span>
+          <button type="button" class="side-panel-toggle" title="收起／展開此視窗" aria-expanded="true">▾</button>
+        </div>
+        <div class="side-panel-body">
+          <div class="tos-seal-inline-wrap">
+            <div id="star-seal-picker" class="star-seal-picker" role="group" aria-label="切換星穹聖印"></div>
+            <p id="seal-desc-tip" class="tiny-tip" style="margin:0 0 5px;">滿 100% 點擊血條右側龍刻發動增傷＋底排光強化！</p>
+          </div>
+          <label class="toggle-row compact-toggle">
+            <input type="checkbox" id="chk-instant-cast" />
+            <span>快捷施放第 1 招（取消可挑 3 招）</span>
+          </label>
+          <div id="buff-list" class="buff-list compact-buff-list"></div>
+        </div>
+      </section>
+
+      <!-- Panel 2: 卡片與敵人詳情 -->
+      <section class="gothic-box inspector-box side-collapsible-panel" data-panel="inspector">
+        <div class="box-title side-panel-head">
+          <span>❖ 卡片與敵人詳情（懸停檢視）</span>
+          <button type="button" class="side-panel-toggle" title="收起／展開此視窗" aria-expanded="true">▾</button>
+        </div>
+        <div class="side-panel-body">
+          <div id="inspector-card" class="inspector-card"></div>
+        </div>
+      </section>
+
+      <!-- Panel 3: 戰績與即時戰報 -->
+      <section class="gothic-box stats-log-box side-collapsible-panel" data-panel="log">
+        <div class="box-title side-panel-head">
+          <span>⚔ 戰績與即時戰報</span>
+          <button type="button" class="side-panel-toggle" title="收起／展開此視窗" aria-expanded="true">▾</button>
+        </div>
+        <div class="side-panel-body side-log-body">
+          <div class="mini-stats">
+            <div><span>回合</span><b id="stat-turn">1</b></div>
+            <div><span>最高連擊</span><b id="stat-max-combo">0 Combo</b></div>
+            <div><span>總傷害</span><b id="stat-total-dmg">0</b></div>
+          </div>
+          <div id="combat-log" class="combat-log"></div>
+        </div>
+      </section>
+    </aside>
+  </main>
+
+  <!-- Floating Dragged Ghost Orb -->
+  <div id="ghost-orb" class="ghost-orb" aria-hidden="true"></div>
+
+  <!-- Cursor Countdown Timer Ring -->
+  <div id="cursor-timer" class="cursor-timer" aria-hidden="true">
+    <svg viewBox="0 0 80 80">
+      <circle cx="40" cy="40" r="34" class="ct-track" />
+      <circle cx="40" cy="40" r="34" id="cursor-ring-circle" class="ct-fill" />
+    </svg>
+    <span id="cursor-timer-text">10.0</span>
+  </div>
+
+  <!-- Bespoke Per-Hero Full-Screen Ultimate VFX Canvas -->
+  <canvas id="skill-vfx-canvas" class="skill-vfx-canvas" aria-hidden="true"></canvas>
+
+  <!-- Japanese RPG Anime Full-Screen Dramatic Skill Cut-In Showcase -->
+  <div id="skill-cutin" class="skill-cutin" aria-hidden="true">
+    <div class="cutin-backdrop"></div>
+    <div class="cutin-speedlines"></div>
+    <div class="cutin-magic-ring"></div>
+    <div class="cutin-flash-layer"></div>
+    <canvas id="cutin-particle-canvas" class="cutin-particle-canvas"></canvas>
+    <div class="cutin-band">
+      <div class="cutin-portrait-wrap">
+        <img id="cutin-portrait" src="" alt="" />
+        <div class="cutin-portrait-shine"></div>
+        <span id="cutin-el-badge" class="cutin-el-badge">光</span>
+        <span id="cutin-rarity-badge" class="cutin-rarity-badge">SSR</span>
+      </div>
+      <div class="cutin-text">
+        <div id="cutin-hero" class="cutin-hero"></div>
+        <div id="cutin-skill" class="cutin-skill"></div>
+        <div id="cutin-quote" class="cutin-quote"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Boss Warning & Phase 2 Awakening Full-Screen Dramatic Banner -->
+  <div id="boss-warning-overlay" class="boss-warning-overlay hidden" aria-hidden="true">
+    <div class="bw-stripe bw-top">⚠ WARNING ⚠ WARNING ⚠ WARNING ⚠ WARNING ⚠</div>
+    <div class="bw-core">
+      <div id="bw-kicker" class="bw-kicker">BOSS APPROACHING</div>
+      <div id="bw-title" class="bw-title">魔王降臨</div>
+      <div id="bw-sub" class="bw-sub">準備迎接終極試煉！</div>
+    </div>
+    <div class="bw-stripe bw-bot">⚠ WARNING ⚠ WARNING ⚠ WARNING ⚠ WARNING ⚠</div>
+  </div>
+
+  <!-- ==================== MODAL 0: CLASSIC PORTRAIT WORLD MAP & FULL SUB-SCREENS ==================== -->
+  <div id="chapter-modal" class="modal-backdrop hidden">
+    <div id="hub-modal-card" class="gothic-modal chapter-modal-card tos-hub-portrait">
+      <!-- Dedicated Full Sub-Screen Top Bar (visible in 隊伍 / 背包 / 召喚 / 圖鑑; Top-Left Back to World Map!) -->
+      <div id="hub-subscreen-bar" class="hub-subscreen-bar hidden">
+        <button id="btn-hub-back-to-map" type="button" class="gothic-btn gold-btn hub-back-map-btn" title="返回世界地圖">◀ 返回世界地圖</button>
+        <strong id="hub-subscreen-title" class="hub-subscreen-title">背包編隊</strong>
+        <div class="hub-subscreen-right">
+          <span class="hub-stone-pill"><img class="magic-stone-ico" src="assets/gacha_crystal/magic_stone_crystal.png?v=20261227_145" alt="魔法石" draggable="false" /> <b id="hub-sub-stones">15</b></span>
+          <button id="btn-sub-settings" type="button" class="gothic-btn thb-gear-btn" title="開啟設定選單">⚙</button>
+        </div>
+      </div>
+
+      <!-- Image 2 Celestial Top Player Profile & Resource Bar -->
+      <div class="hub-banner-header tos-hub-topbar is-celestial-bar">
+        <div class="thb-profile-cluster">
+          <div class="thb-lead-frame" title="目前隊長代表">
+            <img id="hub-lead-avatar" src="assets/hero_arthur_cg.jpg" alt="代表" />
+          </div>
+          <div class="thb-lv-stack">
+            <div class="thb-name-row">
+              <strong id="hub-main-title">星穹召喚師</strong>
+              <span class="thb-lv-num">Lv.<b id="hub-player-lv">68</b></span>
+            </div>
+            <div class="thb-exp-track"><div id="hub-player-exp-fill" class="thb-exp-fill" style="width:71%"></div></div>
+            <span id="hub-title-pill" class="thb-title-pill">星穹守護者</span>
+          </div>
+        </div>
+
+        <div class="thb-resource-pills">
+          <div class="thb-pill thb-stamina-pill" title="聖塔體力（每 5 分鐘自動回復 1 點）">
+            <img class="tp-img-ico" src="assets/hub_ui/res_stamina.png?v=20261226_76" alt="體力" draggable="false" />
+            <div class="tp-vals">
+              <b id="hub-stamina-val">120/120</b>
+              <small id="hub-stamina-timer">已滿</small>
+            </div>
+          </div>
+          <div class="thb-pill thb-cards-pill" title="已持有卡片圖鑑">
+            <img class="tp-img-ico" src="assets/hub_ui/res_coin.png?v=20261226_76" alt="卡片圖鑑" draggable="false" />
+            <b id="hub-owned-count">0/120</b>
+          </div>
+          <div id="hub-stone-pill" class="thb-pill hub-stone-pill" title="魔法石">
+            <img class="tp-img-ico magic-stone-ico" src="assets/gacha_crystal/magic_stone_crystal.png?v=20261227_145" alt="魔法石" draggable="false" />
+            <b>15</b>
+          </div>
+        </div>
+
+        <div class="thb-top-actions">
+          <button id="btn-hub-mail" type="button" class="gothic-btn thb-gear-btn thb-mail-btn" title="每日任務與獎勵信箱">
+            <img class="thb-action-img" src="assets/hub_ui/res_mail.png?v=20261226_76" alt="信箱" draggable="false" />
+            <span id="hub-mail-dot" class="hub-red-dot"></span>
+          </button>
+          <button id="btn-hub-settings" type="button" class="gothic-btn thb-gear-btn" title="開啟聖塔設定介面">
+            <img class="thb-action-img" src="assets/hub_ui/res_gear.png?v=20261226_76" alt="設定" draggable="false" />
+          </button>
+        </div>
+        <span id="hub-realm-banner" class="hidden">星穹下界・1-5封印</span>
+      </div>
+
+      <!-- HUB VIEW A: IMAGE 2 CELESTIAL SPIRE 10-SEAL HUB + TOGGLEABLE WORLD MAP -->
+      <div id="hub-view-map" class="hub-view">
+        <!-- Sub-view A1: Image 2 Celestial Spire 10-Seal Arc Main Lobby -->
+        <div id="world-map-overview" class="world-map-overview is-celestial-hub">
+          <!-- Primary Image-2 Celestial Spire View -->
+          <div id="celestial-spire-hub" class="celestial-spire-hub">
+            <!-- Multi-Layer Living Gemini Diorama: Starry Sky + Drifting Clouds + Glowing Spire + Flowing Waterfalls! -->
+            <div class="csh-bg-layer csh-living-bg" aria-hidden="true">
+              <div class="csh-sky-layer"></div>
+              <div class="csh-twinkle-layer">
+                <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+              </div>
+              <div class="csh-cloud-track csh-cloud-upper">
+                <img src="assets/hub_bg_layers/hub_clouds_layer.png?v=20261227_150" alt="" draggable="false" />
+                <img src="assets/hub_bg_layers/hub_clouds_layer.png?v=20261227_150" alt="" draggable="false" />
+              </div>
+              <div class="csh-cloud-track csh-cloud-mid">
+                <img src="assets/hub_bg_layers/hub_clouds_layer.png?v=20261227_150" alt="" draggable="false" />
+                <img src="assets/hub_bg_layers/hub_clouds_layer.png?v=20261227_150" alt="" draggable="false" />
+              </div>
+              <img class="csh-spire-layer" src="assets/hub_bg_layers/hub_spire_cutout.webp?v=20261227_150" alt="" draggable="false" />
+              <div class="csh-spire-beacon">
+                <span class="csb-core"></span>
+                <span class="csb-ray-v"></span>
+                <span class="csb-ray-h"></span>
+              </div>
+              <div class="csh-rose-glint"></div>
+              <div class="csh-waterfall csh-wf-left">
+                <div class="cwf-flow"></div>
+                <div class="cwf-mist"></div>
+              </div>
+              <div class="csh-waterfall csh-wf-right">
+                <div class="cwf-flow"></div>
+                <div class="cwf-mist"></div>
+              </div>
+              <div class="csh-cloud-track csh-cloud-low">
+                <img src="assets/hub_bg_layers/hub_clouds_layer.png?v=20261227_150" alt="" draggable="false" />
+                <img src="assets/hub_bg_layers/hub_clouds_layer.png?v=20261227_150" alt="" draggable="false" />
+              </div>
+              <div class="csh-vignette-veil"></div>
+            </div>
+            <div class="csh-starfield" aria-hidden="true"></div>
+
+            <!-- Top Center: 聖塔十大封印 + Progress -->
+            <div class="csh-title-block">
+              <div class="csh-ornate-banner"><span>聖塔十大封印</span></div>
+              <div id="csh-seal-progress" class="csh-seal-progress">第 1 / 10 重封印</div>
+            </div>
+
+            <!-- 1~10 Curved Celestial Seal Arc -->
+            <div class="csh-arc-stage">
+              <svg class="csh-arc-svg" viewBox="0 0 420 112" preserveAspectRatio="none" aria-hidden="true">
+                <defs>
+                  <linearGradient id="sealArcGold" x1="0%" y1="0%" x2="100%" y2="0%">
+                    <stop offset="0%" stop-color="#fde047" stop-opacity="0.25"/>
+                    <stop offset="25%" stop-color="#fef08a" stop-opacity="0.88"/>
+                    <stop offset="50%" stop-color="#ffffff" stop-opacity="0.95"/>
+                    <stop offset="75%" stop-color="#facc15" stop-opacity="0.72"/>
+                    <stop offset="100%" stop-color="#94a3b8" stop-opacity="0.22"/>
+                  </linearGradient>
+                </defs>
+                <path d="M18,98 Q210,8 402,98" fill="none" stroke="url(#sealArcGold)" stroke-width="1.9"/>
+                <path d="M24,106 Q210,20 396,106" fill="none" stroke="rgba(250, 204, 21, 0.34)" stroke-width="0.9"/>
+              </svg>
+              <div id="seal-arc-track" class="seal-arc-track" aria-label="聖塔第一至第十封印"></div>
+            </div>
+
+            <!-- Left & Right 8 Quick Feature Buttons (Image 2 Wings — 100% Hand-Painted Nano Banana Icons) -->
+            <div class="csh-side-wings">
+              <div class="csh-wing csh-wing-left">
+                <button id="btn-hub-daily-quests" type="button" class="csh-wing-btn">
+                  <span class="cwb-ico"><img src="assets/hub_ui/ico_daily_quest.png?v=20261226_76" alt="每日任務" draggable="false" /></span>
+                  <span class="cwb-txt"><strong>每日任務</strong><small>完成得好禮</small></span>
+                  <span id="quest-red-dot" class="hub-red-dot"></span>
+                </button>
+                <button id="btn-special-tower" type="button" class="csh-wing-btn">
+                  <span class="cwb-ico"><img src="assets/hub_ui/ico_endless_tower.png?v=20261226_76" alt="無盡塔" draggable="false" /></span>
+                  <span class="cwb-txt"><strong>無盡塔</strong><small id="tower-best-floor-pill">挑戰極限</small></span>
+                </button>
+                <button id="btn-special-hell" type="button" class="csh-wing-btn">
+                  <span class="cwb-ico"><img src="assets/hub_ui/ico_daily_challenge.png?v=20261226_76" alt="每日挑戰" draggable="false" /></span>
+                  <span class="cwb-txt"><strong>每日挑戰</strong><small>地獄級限定</small></span>
+                  <span class="hub-red-dot"></span>
+                </button>
+                <button id="btn-hub-leaderboard" type="button" class="csh-wing-btn">
+                  <span class="cwb-ico"><img src="assets/hub_ui/ico_leaderboard.png?v=20261226_76" alt="排行榜" draggable="false" /></span>
+                  <span class="cwb-txt"><strong>排行榜</strong><small>全服競逐</small></span>
+                </button>
+              </div>
+
+              <div class="csh-wing csh-wing-right">
+                <button id="btn-special-soul" type="button" class="csh-wing-btn">
+                  <span class="cwb-ico"><img src="assets/hub_ui/ico_events.png?v=20261226_76" alt="活動" draggable="false" /></span>
+                  <span class="cwb-txt"><strong>活動</strong><small>限時靈魂石</small></span>
+                  <span class="hub-red-dot"></span>
+                </button>
+                <button id="btn-side-gacha" type="button" class="csh-wing-btn is-up-glow">
+                  <span class="cwb-up-tag">UP</span>
+                  <span class="cwb-ico"><img src="assets/hub_ui/ico_gacha_orb.png?v=20261226_76" alt="抽卡壇" draggable="false" /></span>
+                  <span class="cwb-txt"><strong>抽卡壇</strong><small>必得傳說</small></span>
+                </button>
+                <button id="btn-hub-notice" type="button" class="csh-wing-btn">
+                  <span class="cwb-ico"><img src="assets/hub_ui/ico_notice.png?v=20261226_76" alt="公告" draggable="false" /></span>
+                  <span class="cwb-txt"><strong>公告</strong><small>最新資訊</small></span>
+                </button>
+                <button id="btn-side-bag" type="button" class="csh-wing-btn">
+                  <span class="cwb-ico"><img src="assets/hub_ui/ico_giftpack.png?v=20261226_76" alt="強化禮包" draggable="false" /></span>
+                  <span class="cwb-txt"><strong>強化禮包</strong><small>融合升級</small></span>
+                </button>
+              </div>
+            </div>
+
+            <!-- 6 Hand-Painted Gold-Beveled Hexagonal Elemental Trial Emblems -->
+            <div class="csh-hex-strip" aria-label="六大屬性每日試煉入口">
+              <button type="button" class="csh-hex-btn hex-fire" data-trial-el="fire" title="火屬性試煉關卡"><img class="chb-hex-img" src="assets/hub_ui/hex_fire.png?v=20261226_76" alt="火" draggable="false" /><b>火</b></button>
+              <button type="button" class="csh-hex-btn hex-water" data-trial-el="water" title="水屬性試煉關卡"><img class="chb-hex-img" src="assets/hub_ui/hex_water.png?v=20261226_76" alt="水" draggable="false" /><b>水</b></button>
+              <button type="button" class="csh-hex-btn hex-wood" data-trial-el="wood" title="木屬性試煉關卡"><img class="chb-hex-img" src="assets/hub_ui/hex_wood.png?v=20261226_76" alt="木" draggable="false" /><b>木</b></button>
+              <button type="button" class="csh-hex-btn hex-light" data-trial-el="light" title="光屬性試煉關卡"><img class="chb-hex-img" src="assets/hub_ui/hex_light.png?v=20261226_76" alt="光" draggable="false" /><b>光</b></button>
+              <button type="button" class="csh-hex-btn hex-dark" data-trial-el="dark" title="暗屬性試煉關卡"><img class="chb-hex-img" src="assets/hub_ui/hex_dark.png?v=20261226_76" alt="暗" draggable="false" /><b>暗</b></button>
+              <button type="button" class="csh-hex-btn hex-soul" data-trial-el="soul" title="千年靈魂石素材關卡"><img class="chb-hex-img" src="assets/hub_ui/hex_soul.png?v=20261226_76" alt="素材" draggable="false" /><b>素材</b></button>
+            </div>
+
+            <!-- Giant Center Ornate Diamond Sortie Plate + Bottom-Right World Map Medallion -->
+            <div class="csh-cta-row">
+              <button id="btn-hub-quick-sortie" type="button" class="csh-sortie-btn">
+                <strong>出擊</strong>
+                <small id="csh-sortie-sub">繼續冒險 ▸</small>
+              </button>
+              <button id="btn-toggle-classic-map" type="button" class="csh-worldmap-orb" title="切換至經典大陸世界地圖視角">
+                <img class="cwo-img" src="assets/hub_ui/ico_world_map.png?v=20261226_76" alt="世界地圖" draggable="false" />
+                <b>世界地圖</b>
+              </button>
+            </div>
+          </div>
+
+          <!-- Classic Illustrated Dual-Realm World Map (Toggleable via bottom-right 世界地圖 button) -->
+          <div id="classic-world-map-wrap" class="classic-world-map-wrap hidden">
+            <div class="cwm-topbar">
+              <button id="btn-back-celestial-hub" type="button" class="gothic-btn gold-btn cwm-back-btn">◀ 返回聖塔主大廳</button>
+              <div id="world-realm-tabs" class="world-realm-switcher" role="tablist" aria-label="切換星穹下界與神域上界">
+                <button id="btn-realm-lower" type="button" class="realm-tab-btn active">🌌 1～5 封印</button>
+                <button id="btn-realm-upper" type="button" class="realm-tab-btn">👑 6～10 封印</button>
+              </div>
+            </div>
+            <div class="world-map-canvas">
+              <img id="world-map-img" src="" alt="星穹聖塔世界地圖" class="world-map-img" />
+              <svg class="world-map-leylines" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+                <path d="M19,70 Q15,48 21,27" class="wm-leyline" />
+                <path d="M21,27 Q50,15 80,28" class="wm-leyline" />
+                <path d="M80,28 Q86,50 81,71" class="wm-leyline" />
+                <path d="M19,70 Q34,58 50,47 M21,27 Q35,38 50,47 M80,28 Q65,38 50,47 M81,71 Q65,58 50,47" class="wm-leyline wm-leyline-core" />
+              </svg>
+              <div id="world-map-nodes" class="world-map-nodes"></div>
+            </div>
+          </div>
+          <div id="world-map-quickbar" class="world-map-quickbar"></div>
+          <div class="world-map-legend">
+            <span>✦ 點擊地圖上任意「封印大陸區域」或下方封印徽章，即可展開該章 1～10 關挑選進入！</span>
+          </div>
+        </div>
+
+        <!-- Sub-view A2: Selected Region 10-Stage List -->
+        <div id="world-map-region-detail" class="world-map-region-detail hidden">
+          <div class="region-detail-topbar">
+            <button id="btn-back-world-map" type="button" class="gothic-btn secondary-btn">◀ 返回世界地圖</button>
+            <div id="chapter-tabs" class="chapter-tabs compact-tabs"></div>
+          </div>
+          <div id="chapter-boss-banner" class="chapter-boss-banner"></div>
+          <div id="stage-grid" class="stage-grid"></div>
+        </div>
+      </div>
+
+      <!-- HUB VIEW B: TOWER OF SAVIORS 2-STEP CARD FUSION LAB (10-CARD LIMIT!) -->
+      <div id="hub-view-bag" class="hub-view hidden">
+        <!-- Step Progress Wizard Bar -->
+        <div class="fusion-step-bar">
+          <button id="fusion-step-pill-1" type="button" class="fusion-step-pill active">
+            <span class="fsp-num">1</span>
+            <span class="fsp-label">選擇強化主卡</span>
+          </button>
+          <span class="fusion-step-arrow">▸</span>
+          <button id="fusion-step-pill-2" type="button" class="fusion-step-pill">
+            <span class="fsp-num">2</span>
+            <span class="fsp-label">選擇融合素材（上限 10 張）</span>
+          </button>
+          <span class="fusion-step-arrow">▸</span>
+          <div class="fusion-step-pill is-static">
+            <span class="fsp-num">3</span>
+            <span class="fsp-label">疊卡融合・閃光升級</span>
+          </div>
+        </div>
+
+        <!-- STEP 1: CHOOSE MAIN TARGET CARD TO POWER UP -->
+        <div id="fusion-step-1" class="fusion-step-pane">
+          <div class="fusion-step1-head">
+            <div>
+              <div class="fusion-sec-title" style="margin-bottom:2px;">✦ 步驟 ①：請先點選您要進行強化合成的主角卡片</div>
+              <small class="tiny-tip" style="margin:0;">點擊任意卡片立即選定為主卡並進入挑選融合素材（支援目前上陣隊伍與背包內所有已持有角色卡）</small>
+            </div>
+            <span id="fusion-s1-count" class="card-filter-count">顯示 0 / 0 張</span>
+          </div>
+          <div class="card-filter-bar" id="fusion-s1-toolbar" aria-label="主卡篩選與排序">
+            <div class="cfb-group" id="fusion-s1-el-filters" role="group" aria-label="主卡屬性篩選">
+              <button type="button" class="dex-pill active" data-el="all">全屬</button>
+              <button type="button" class="dex-pill el-w" data-el="water">水</button>
+              <button type="button" class="dex-pill el-f" data-el="fire">火</button>
+              <button type="button" class="dex-pill el-g" data-el="wood">木</button>
+              <button type="button" class="dex-pill el-l" data-el="light">光</button>
+              <button type="button" class="dex-pill el-d" data-el="dark">暗</button>
+            </div>
+            <div class="cfb-group" id="fusion-s1-rarity-filters" role="group" aria-label="主卡稀有度篩選">
+              <button type="button" class="dex-pill active" data-rarity="all">全稀有度</button>
+              <button type="button" class="dex-pill rar-bg" data-rarity="blackgold">👑 黑金</button>
+              <button type="button" class="dex-pill rar-ssr" data-rarity="ssr">SSR</button>
+              <button type="button" class="dex-pill rar-sr" data-rarity="sr">SR</button>
+              <button type="button" class="dex-pill rar-r" data-rarity="r">R</button>
+            </div>
+            <div class="cfb-sort-box">
+              <label for="fusion-s1-sort" class="cfb-sort-label">排序</label>
+              <select id="fusion-s1-sort" class="cfb-sort-select" aria-label="主卡排序方式">
+                <option value="default">✨ 上陣優先</option>
+                <option value="rarity">👑 稀有度</option>
+                <option value="level">⬆ 等級 (Lv)</option>
+                <option value="skill">⚡ 技能強度</option>
+                <option value="skillLv">🔥 技能等級</option>
+                <option value="atk">⚔ 攻擊力</option>
+                <option value="power">🛡 綜合戰力</option>
+                <option value="cardNo">🔢 卡片編號</option>
+              </select>
+              <button id="fusion-s1-dir" type="button" class="cfb-dir-btn" title="切換升冪／降冪排列">↓ 高→低</button>
+            </div>
+          </div>
+          <div id="fusion-hero-list" class="fusion-main-card-grid"></div>
+        </div>
+
+        <!-- STEP 2: CHOSEN MAIN CARD ALTAR + 10-SLOT TRAY + SACRIFICE CARDS PICKER -->
+        <div id="fusion-step-2" class="fusion-step-pane hidden">
+          <div class="fusion-layout">
+            <div class="fusion-left">
+              <div class="fusion-left-topbar">
+                <span class="fusion-sec-title" style="margin:0;">✦ 已選強化主卡</span>
+                <button id="btn-fusion-change-main" type="button" class="gothic-btn mini-sec-btn">◀ 重選主卡</button>
+              </div>
+              <div id="fusion-target-preview" class="fusion-target-preview"></div>
+              <div class="fusion-tray-box">
+                <div class="fusion-tray-head">
+                  <span>已放入祭壇素材（點擊單格可移除）</span>
+                  <b id="fusion-tray-count">0 / 10</b>
+                </div>
+                <div id="fusion-selected-tray" class="fusion-selected-tray"></div>
+              </div>
+            </div>
+            <div class="fusion-right">
+              <div class="fusion-right-head">
+                <span class="fusion-sec-title" style="margin:0;">✦ 步驟 ②：點選要犧牲融合的卡片（最多 10 張・同屬 1.5× 經驗 / 2× 技經）</span>
+                <div class="fusion-quick-btns">
+                  <span id="fusion-s2-count" class="card-filter-count">顯示 0 / 0 種</span>
+                  <button id="btn-fusion-auto" type="button" class="gothic-btn mini-gold-btn">✨ 一鍵選10張</button>
+                  <button id="btn-fusion-clear" type="button" class="gothic-btn mini-sec-btn">清空</button>
+                </div>
+              </div>
+              <div class="card-filter-bar is-compact" id="fusion-s2-toolbar" aria-label="融合素材篩選與排序">
+                <div class="cfb-group" id="fusion-s2-el-filters" role="group" aria-label="素材屬性篩選">
+                  <button type="button" class="dex-pill active" data-el="all">全屬</button>
+                  <button type="button" class="dex-pill el-same" data-el="same">★同屬</button>
+                  <button type="button" class="dex-pill el-w" data-el="water">水</button>
+                  <button type="button" class="dex-pill el-f" data-el="fire">火</button>
+                  <button type="button" class="dex-pill el-g" data-el="wood">木</button>
+                  <button type="button" class="dex-pill el-l" data-el="light">光</button>
+                  <button type="button" class="dex-pill el-d" data-el="dark">暗</button>
+                </div>
+                <div class="cfb-group" id="fusion-s2-rarity-filters" role="group" aria-label="素材稀有度篩選">
+                  <button type="button" class="dex-pill active" data-rarity="all">全稀</button>
+                  <button type="button" class="dex-pill rar-bg" data-rarity="blackgold">黑金</button>
+                  <button type="button" class="dex-pill rar-ssr" data-rarity="ssr">SSR</button>
+                  <button type="button" class="dex-pill rar-sr" data-rarity="sr">SR</button>
+                  <button type="button" class="dex-pill rar-r" data-rarity="r">R</button>
+                </div>
+                <div class="cfb-sort-box">
+                  <select id="fusion-s2-sort" class="cfb-sort-select" aria-label="素材排序方式">
+                    <option value="default">★ 同屬經驗優先</option>
+                    <option value="exp">📈 角色經驗</option>
+                    <option value="skillExp">🔥 技能經驗</option>
+                    <option value="rarity">👑 稀有度</option>
+                    <option value="skill">⚡ 技能強度</option>
+                    <option value="count">📦 持有數量</option>
+                    <option value="cardNo">🔢 卡片編號</option>
+                  </select>
+                  <button id="fusion-s2-dir" type="button" class="cfb-dir-btn" title="切換升冪／降冪排列">↓ 高→低</button>
+                </div>
+              </div>
+              <div id="fusion-bag-grid" class="fusion-bag-grid"></div>
+              <div class="fusion-altar-bar">
+                <div id="fusion-selected-summary" class="fusion-selected-summary">請點擊上方卡片（最多 10 張）放入融合祭壇</div>
+                <button id="btn-fusion-exec" type="button" class="gothic-btn gold-btn fusion-exec-btn" disabled>✦ 開始融合強化 ✦</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- HUB VIEW C: FREE 6-SLOT TEAM BUILDER & FULL CARD COLLECTION BOX -->
+      <div id="hub-view-party" class="hub-view hidden">
+        <div class="team-builder-top">
+          <div class="tb-header-row">
+            <span class="fusion-sec-title">1. 目前上陣隊伍（點擊任意格子，再從下方背包挑選卡片替換上陣！）</span>
+            <button id="btn-team-default" type="button" class="gothic-btn mini-sec-btn">↩ 還原初始主角隊</button>
+          </div>
+          <div id="tb-active-slots" class="tb-active-slots"></div>
+          <div id="tb-leader-summary" class="tb-leader-summary"></div>
+        </div>
+        <div class="tb-box-section">
+          <div class="tb-header-row">
+            <span id="tb-collection-title" class="fusion-sec-title">2. 我的卡片背包（所有英雄與捕獲的魔物／魔王卡皆可上陣！）</span>
+            <span id="tb-filter-count" class="card-filter-count">顯示 0 / 0 張</span>
+          </div>
+          <div class="card-filter-bar" id="tb-filter-toolbar" aria-label="背包編隊篩選與排序">
+            <div class="cfb-group" id="tb-el-filters" role="group" aria-label="編隊屬性篩選">
+              <button type="button" class="dex-pill active" data-el="all">全屬</button>
+              <button type="button" class="dex-pill el-w" data-el="water">水</button>
+              <button type="button" class="dex-pill el-f" data-el="fire">火</button>
+              <button type="button" class="dex-pill el-g" data-el="wood">木</button>
+              <button type="button" class="dex-pill el-l" data-el="light">光</button>
+              <button type="button" class="dex-pill el-d" data-el="dark">暗</button>
+            </div>
+            <div class="cfb-group" id="tb-rarity-filters" role="group" aria-label="編隊稀有度篩選">
+              <button type="button" class="dex-pill active" data-rarity="all">全稀有度</button>
+              <button type="button" class="dex-pill rar-bg" data-rarity="blackgold">👑 黑金</button>
+              <button type="button" class="dex-pill rar-ssr" data-rarity="ssr">SSR</button>
+              <button type="button" class="dex-pill rar-sr" data-rarity="sr">SR</button>
+              <button type="button" class="dex-pill rar-r" data-rarity="r">R</button>
+            </div>
+            <div class="cfb-sort-box">
+              <label for="tb-sort-select" class="cfb-sort-label">排序</label>
+              <select id="tb-sort-select" class="cfb-sort-select" aria-label="編隊卡片排序方式">
+                <option value="default">✨ 上陣優先</option>
+                <option value="rarity">👑 稀有度</option>
+                <option value="level">⬆ 等級 (Lv)</option>
+                <option value="skill">⚡ 技能強度</option>
+                <option value="skillLv">🔥 技能等級</option>
+                <option value="atk">⚔ 攻擊力</option>
+                <option value="power">🛡 綜合戰力</option>
+                <option value="cardNo">🔢 卡片編號</option>
+              </select>
+              <button id="tb-sort-dir" type="button" class="cfb-dir-btn" title="切換升冪／降冪排列">↓ 高→低</button>
+            </div>
+          </div>
+          <div id="hub-party-grid" class="tb-card-box-grid"></div>
+        </div>
+      </div>
+
+      <!-- HUB VIEW D: FULL-BLEED PORTRAIT CELESTIAL MAGIC-CIRCLE GACHA ALTAR -->
+      <div id="hub-view-gacha" class="hub-view hidden">
+        <div class="gacha-sanctuary-stage">
+          <div class="gs-bg-backdrop" aria-hidden="true"></div>
+          <div class="gs-top-overlay">
+            <div class="gs-title-mark">
+              <strong class="gs-logo-title">星穹聖塔</strong>
+              <span class="gs-logo-sub">・古神封印召喚壇・</span>
+            </div>
+            <div class="gs-up-pill">✦ UP 機率提升中</div>
+          </div>
+
+          <!-- Center Stage: Left Utility Pills | Center 3D Seal Card-Box | Right Featured UP Card -->
+          <div class="gs-mid-arena">
+            <div class="gs-left-rail">
+              <button id="btn-gacha-events" type="button" class="gs-side-btn">
+                <img src="assets/hub_ui/ico_events.png?v=20261226_76" alt="限時活動" draggable="false" />
+                <span>限時活動</span>
+              </button>
+              <button id="btn-gacha-rates" type="button" class="gs-side-btn">
+                <img src="assets/hub_ui/ico_daily_quest.png?v=20261226_76" alt="機率" draggable="false" />
+                <span>機率</span>
+              </button>
+              <button id="btn-gacha-history" type="button" class="gs-side-btn">
+                <img src="assets/hub_ui/ico_leaderboard.png?v=20261226_76" alt="抽卡紀錄" draggable="false" />
+                <span>抽卡紀錄</span>
+              </button>
+            </div>
+
+            <!-- Layered Rotating Clockwork Gears + Hybrid Gemini Jewel-Cut Crystal + Live Three.js 3D Rings! -->
+            <div id="gacha-sword-stage" class="gacha-sword-stage is-three-altar is-floating-sanctuary is-hybrid-crystal">
+              <div id="gacha-gears-rig" class="gacha-gears-rig" aria-hidden="true">
+                <img class="gg-gear gg-main" src="assets/gacha_crystal/gacha_gear_main.png?v=20261227_145" alt="" draggable="false" />
+                <img class="gg-gear gg-small-l" src="assets/gacha_crystal/gacha_gear_small.png?v=20261227_145" alt="" draggable="false" />
+                <img class="gg-gear gg-small-r" src="assets/gacha_crystal/gacha_gear_small.png?v=20261227_145" alt="" draggable="false" />
+              </div>
+              <div id="gacha-hero-crystal-wrap" class="gacha-hero-crystal-wrap is-mode-violet" aria-hidden="true">
+                <img class="ghc-img ghc-violet" src="assets/gacha_crystal/crystal_hero_violet.png?v=20261226_87" alt="" draggable="false" />
+                <img class="ghc-img ghc-gold" src="assets/gacha_crystal/crystal_hero_gold.png?v=20261226_87" alt="" draggable="false" />
+              </div>
+              <canvas id="gacha-3d-altar-canvas" class="gacha-3d-altar-canvas" aria-hidden="true"></canvas>
+              <div class="gacha-seal-ring"></div>
+              <button id="gacha-sword-handle" type="button" class="gacha-sword-handle" title="點擊中央水晶確認消耗魔法石並啟動召喚！">
+                <span class="sword-pommel">✦</span>
+                <span class="sword-grip"></span>
+                <span class="sword-guard"></span>
+                <span class="sword-blade"></span>
+                <span class="sword-pull-hint">✦ 點擊紫水晶・確認單抽（<img class="magic-stone-ico" src="assets/gacha_crystal/magic_stone_crystal.png?v=20261227_145" alt="石" draggable="false" /> 5） ✦</span>
+              </button>
+            </div>
+
+            <!-- Right Featured UP Black-Gold Card Frame -->
+            <button id="gacha-up-card" type="button" class="gs-up-card" title="點擊查看當期 UP 黑金神卡詳情">
+              <span class="gs-up-head">當期 UP</span>
+              <div class="gs-up-portrait">
+                <img id="gacha-up-img" src="assets/CG-T/bg_uranus_cg-S.jpg" alt="當期 UP 黑金神卡" draggable="false" />
+              </div>
+              <strong id="gacha-up-name">烏拉諾斯</strong>
+              <small class="gs-up-tier">黑金・限定</small>
+              <span class="gs-up-timer">剩餘 <b id="gacha-up-timer">12:00:00</b></span>
+            </button>
+          </div>
+
+          <!-- Real Hard-Pity Progress Bar (30-Pull Guarantee) -->
+          <div class="gs-pity-panel" title="連續 29 抽未得黑金時，第 30 抽 100% 必得【黑金限定】神卡！">
+            <div class="gs-pity-top">
+              <span class="gs-pity-label">◈ 保底進度</span>
+              <div class="gs-pity-track"><div id="gacha-pity-fill" class="gs-pity-fill" style="width:0%"></div></div>
+              <b id="gacha-pity-count" class="gs-pity-num">0 / 30</b>
+            </div>
+            <div id="gacha-pity-tip" class="gs-pity-tip">距離必得【黑金限定】還差 30 次</div>
+          </div>
+
+          <!-- Twin Ornate Summon CTA Buttons -->
+          <div class="gs-cta-row">
+            <button id="btn-gacha-single" type="button" class="gs-pull-btn gs-btn-single is-selected-mode" title="切換為單抽模式（中央水晶轉為紫色・點擊水晶才正式扣石）">
+              <strong>單抽 <em>x1</em></strong>
+              <span class="gs-cost"><img class="magic-stone-ico" src="assets/gacha_crystal/magic_stone_crystal.png?v=20261227_145" alt="石" draggable="false" /><b>5</b></span>
+            </button>
+            <button id="btn-gacha-multi" type="button" class="gs-pull-btn gs-btn-multi" title="切換為五連抽模式（中央水晶轉為金色・點擊水晶才正式扣石）">
+              <span class="gs-guarantee-tag">必得 SR 以上</span>
+              <strong>五連抽 <em>x5</em></strong>
+              <span class="gs-cost"><img class="magic-stone-ico" src="assets/gacha_crystal/magic_stone_crystal.png?v=20261227_145" alt="石" draggable="false" /><b>20</b></span>
+            </button>
+          </div>
+
+          <!-- Hidden-when-idle result hook so the glowing magic circle altar stays 100% open & clean! -->
+          <div id="gacha-reveal-stage" class="gacha-reveal-stage is-compact-sanctuary is-auto-hide"></div>
+        </div>
+      </div>
+
+      <!-- HUB VIEW E: ALL 90 CARDS COMPENDIUM / BACKPACK GALLERY (卡片編號＋點擊放大圖!) -->
+      <div id="hub-view-dex" class="hub-view hidden">
+        <div class="dex-toolbar">
+          <div class="dex-filter-group" id="dex-owner-filters" role="group" aria-label="篩選持有狀態">
+            <button type="button" class="dex-pill active" data-owner="all">全部卡片</button>
+            <button type="button" class="dex-pill" data-owner="owned">✅ 已持有背包</button>
+            <button type="button" class="dex-pill" data-owner="blackgold">👑 黑金限定</button>
+          </div>
+          <div class="dex-filter-group" id="dex-el-filters" role="group" aria-label="篩選屬性">
+            <button type="button" class="dex-pill active" data-el="all">全屬</button>
+            <button type="button" class="dex-pill el-w" data-el="water">水</button>
+            <button type="button" class="dex-pill el-f" data-el="fire">火</button>
+            <button type="button" class="dex-pill el-g" data-el="wood">木</button>
+            <button type="button" class="dex-pill el-l" data-el="light">光</button>
+            <button type="button" class="dex-pill el-d" data-el="dark">暗</button>
+          </div>
+          <div id="dex-summary-pill" class="dex-summary-pill">已持有 0 / 120 張・點擊卡片放大檢視</div>
+        </div>
+        <div id="dex-card-grid" class="dex-card-grid"></div>
+      </div>
+
+      <!-- IMAGE 2 CELESTIAL 5-SLOT BOTTOM NAVIGATION BAR (100% Nano Banana Painted Icons) -->
+      <nav class="tos-bottom-dock is-portrait-dock is-celestial-nav" aria-label="聖塔主選單導覽列">
+        <button id="hub-tab-map" type="button" class="tos-dock-btn is-nav-slot active">
+          <span class="nav-ico"><img class="nav-img-ico" src="assets/hub_ui/nav_adventure.png?v=20261226_76" alt="冒險" draggable="false" /></span>
+          <span class="dock-lbl">冒險</span>
+        </button>
+        <button id="hub-tab-party" type="button" class="tos-dock-btn is-nav-slot">
+          <span class="nav-ico"><img class="nav-img-ico" src="assets/hub_ui/nav_team.png?v=20261226_76" alt="隊伍" draggable="false" /></span>
+          <span class="dock-lbl">隊伍</span>
+        </button>
+        <button id="hub-tab-gacha" type="button" class="tos-dock-btn is-center-summon-orb">
+          <span class="cso-crown-arch" aria-hidden="true"></span>
+          <span class="cso-ico"><img class="cso-orb-img" src="assets/hub_ui/ico_gacha_orb.png?v=20261226_76" alt="抽卡" draggable="false" /></span>
+          <span class="dock-lbl">抽卡</span>
+        </button>
+        <button id="hub-tab-dex" type="button" class="tos-dock-btn is-nav-slot">
+          <span class="nav-ico"><img class="nav-img-ico" src="assets/hub_ui/nav_compendium.png?v=20261226_76" alt="圖鑑" draggable="false" /></span>
+          <span class="dock-lbl">圖鑑</span>
+        </button>
+        <button id="hub-tab-bag" type="button" class="tos-dock-btn is-nav-slot">
+          <span class="nav-ico"><img class="nav-img-ico" src="assets/hub_ui/nav_bag.png?v=20261226_76" alt="背包" draggable="false" /></span>
+          <em id="hub-bag-count" class="bp-count-pill">0</em>
+          <span class="dock-lbl">背包</span>
+        </button>
+        <!-- Keep hidden compatibility hook for existing return-to-battle logic -->
+        <button id="btn-chapter-close" type="button" class="hidden" aria-hidden="true"><span id="btn-chapter-close-label">返回戰鬥</span></button>
+      </nav>
+    </div>
+  </div>
+
+  <!-- ==================== UTILITY MODAL: DAILY QUESTS / LEADERBOARD / STRATEGY NOTICE ==================== -->
+  <div id="hub-utility-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="聖塔功能面板">
+    <div class="gothic-modal hub-utility-card">
+      <div class="hum-header">
+        <strong id="hum-title">📜 每日任務</strong>
+        <button id="btn-hum-close" type="button" class="gothic-btn secondary-btn hum-close-btn">✕ 關閉</button>
+      </div>
+      <div id="hum-body" class="hum-body"></div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 1: GRAND JRPG STAGE INTERLUDE & BOSS STORY THEATER ==================== -->
+  <div id="story-modal" class="modal-backdrop story-theater-backdrop hidden" role="dialog" aria-modal="true" aria-label="過場劇情對話">
+    <div id="story-modal-card" class="gothic-modal story-modal-card story-vn-card is-tos-modal">
+      <div class="story-vn-topbar">
+        <div class="tos-modal-title-row">
+          <img class="tos-modal-star" src="assets/hub_ui/seal_star.png?v=20261226_76" alt="" draggable="false" />
+          <div id="story-chapter-tag" class="modal-arch-accent story-vn-tag">第一章《灰燼邊境》・關卡 1-1 過場劇情</div>
+          <img class="tos-modal-star" src="assets/hub_ui/seal_star.png?v=20261226_76" alt="" draggable="false" />
+        </div>
+        <div class="story-vn-meta">
+          <div id="story-progress-dots" class="story-progress-dots"></div>
+          <span id="story-counter" class="story-counter">1 / 4</span>
+        </div>
+      </div>
+      <div id="story-body-box" class="story-body story-vn-body" title="點擊對話框快速顯示文字或繼續下一句">
+        <div class="story-portrait-stage">
+          <div class="story-portrait-halo" aria-hidden="true"></div>
+          <div class="story-portrait-frame story-vn-portrait">
+            <img id="story-portrait" src="" alt="角色立繪" />
+            <div class="story-portrait-sheen" aria-hidden="true"></div>
+            <span id="story-side-badge" class="story-side-badge">
+              <img id="story-side-badge-ico" class="tos-inline-ico" src="assets/victory_ui/vic_ico_crossed_swords.png?v=20261227_92" alt="" draggable="false" />
+              <span id="story-side-badge-txt">主角團</span>
+            </span>
+            <div class="story-portrait-plaque">
+              <div id="story-portrait-name" class="spp-name">聖光騎士・亞瑟</div>
+              <div id="story-portrait-sub" class="spp-sub">人族・光屬性</div>
+            </div>
+          </div>
+        </div>
+        <div class="story-copy story-vn-copy">
+          <div id="story-prev-line" class="story-prev-line hidden"></div>
+          <div class="story-speaker-row">
+            <div id="story-race" class="story-race">人族</div>
+            <span id="story-mood-chip" class="story-mood-chip hidden">決意</span>
+          </div>
+          <h2 id="story-speaker" class="story-speaker">聖光騎士・亞瑟</h2>
+          <div class="story-dialogue-well">
+            <p id="story-text" class="story-text"></p>
+            <span id="story-typing-caret" class="story-typing-caret">▾</span>
+          </div>
+          <div class="story-tap-hint">點擊對話框、按鈕或按 Enter／空白鍵繼續・可隨時按「上一句」回顧劇情</div>
+        </div>
+      </div>
+      <div class="modal-actions story-vn-actions">
+        <div class="story-vn-left-actions">
+          <button id="btn-story-prev" type="button" class="gothic-btn secondary-btn story-prev-btn" disabled>上一句</button>
+          <button id="btn-story-skip" type="button" class="gothic-btn secondary-btn">略過劇情</button>
+        </div>
+        <button id="btn-story-next" type="button" class="gothic-btn gold-btn">繼續對話</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 2: MULTI-SKILL SELECTOR (3 SKILLS PER HERO) ==================== -->
+  <div id="skill-modal" class="modal-backdrop hidden">
+    <div class="gothic-modal skill-modal-card is-tos-modal">
+      <div class="tos-modal-title-row">
+        <img class="tos-modal-ico-lg" src="assets/modal_ui/mdl_ico_skill_emblem.png?v=20261227_94" alt="" draggable="false" />
+        <div class="modal-arch-accent">選擇要施放的角色絕招</div>
+        <img class="tos-modal-star" src="assets/hub_ui/seal_star.png?v=20261226_76" alt="" draggable="false" />
+      </div>
+      <div class="skill-modal-header-row">
+        <img id="skill-modal-portrait" class="skill-modal-portrait" src="" alt="技能角色" />
+        <div>
+          <div id="skill-modal-hero" class="skill-modal-hero"></div>
+          <div id="skill-modal-level-info" class="skill-modal-lv-info"></div>
+        </div>
+      </div>
+      <div id="skill-choice-list" class="skill-choice-list"></div>
+      <div class="modal-actions">
+        <button id="btn-skill-cancel" class="gothic-btn secondary-btn">取消返回</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 3: DRAGONIC CRAFT 10s GEM-PAIR MINIGAME ==================== -->
+  <div id="resonance-modal" class="modal-backdrop hidden">
+    <div class="gothic-modal resonance-modal-card dragoncraft-card is-tos-modal">
+      <div class="tos-modal-title-row">
+        <img class="tos-modal-ico-lg" src="assets/modal_ui/mdl_ico_dragon_crest.png?v=20261227_94" alt="" draggable="false" />
+        <div class="modal-arch-accent" id="resonance-title">星穹龍刻脈動・10 秒配對同形寶石</div>
+      </div>
+      <div class="res-hud dragoncraft-hud">
+        <span>龍刻分數：<strong id="resonance-score" class="gold-num">0</strong></span>
+        <span>配對連擊：<strong id="resonance-combo" class="cyan-num">0 連配</strong></span>
+        <span>剩餘時間：<strong id="resonance-countdown" class="gold-num">10.0s</strong></span>
+      </div>
+      <div class="dc-timer-track" aria-hidden="true">
+        <div id="resonance-timer-fill" class="dc-timer-fill" style="width:100%"></div>
+      </div>
+      <div class="dc-milestones" id="resonance-milestones">
+        <span class="dc-ms" data-req="2000"><img class="tos-ms-ico" src="assets/hub_ui/seal_star.png?v=20261226_76" alt="" draggable="false" />一階 2,000</span>
+        <span class="dc-ms" data-req="4500"><img class="tos-ms-ico" src="assets/hub_ui/seal_star.png?v=20261226_76" alt="" draggable="false" />二階 4,500</span>
+        <span class="dc-ms" data-req="7000"><img class="tos-ms-ico" src="assets/battle_ui/crown_top.png?v=20261226_78" alt="" draggable="false" />滿階 7,000+</span>
+      </div>
+      <div id="resonance-arena" class="resonance-arena dragoncraft-grid"></div>
+      <div class="dc-tip">
+        <img class="tos-inline-ico" src="assets/modal_ui/mdl_ico_dragon_crest.png?v=20261227_94" alt="" draggable="false" />
+        <span>點選兩顆形狀完全相同的寶石即可消除得分！全盤 6 對清空立刻換盤並獲 +1,500 分獎勵</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 4: VICTORY / BOSS CONQUEST / DEFEAT ==================== -->
+  <div id="result-modal" class="modal-backdrop result-backdrop hidden" role="dialog" aria-modal="true" aria-label="關卡結算畫面">
+    <canvas id="victory-vfx-canvas" class="victory-vfx-canvas" aria-hidden="true"></canvas>
+    <div id="victory-flash-burst" class="victory-flash-burst" aria-hidden="true"></div>
+    <div id="result-modal-card" class="gothic-modal result-modal-card is-gemini-victory">
+      <div class="vic-inner-frame" aria-hidden="true"></div>
+      <div id="result-boss-conquest" class="result-boss-conquest hidden">
+        <div class="rbc-crown-ribbon">
+          <img class="vic-inline-ico" src="assets/battle_ui/crown_top.png?v=20261226_78" alt="" draggable="false" />
+          <span>封印解放・章節魔王討伐大捷</span>
+          <img class="vic-inline-ico" src="assets/battle_ui/crown_top.png?v=20261226_78" alt="" draggable="false" />
+        </div>
+        <div class="rbc-emblem-row">
+          <div class="rbc-boss-medallion">
+            <img id="rbc-boss-img" src="" alt="討伐魔王" />
+            <span class="rbc-slain-stamp">討伐達成</span>
+          </div>
+          <div class="rbc-copy">
+            <div id="rbc-seal-title" class="rbc-seal-title">第一封印《灰燼邊境》完全制霸</div>
+            <div id="rbc-boss-name" class="rbc-boss-name">骸骨死靈大帝・德古拉 已擊破！</div>
+            <div class="rbc-sub-tag">獲得大關魔王討伐榮耀與豐厚魔法石獎勵</div>
+          </div>
+        </div>
+      </div>
+      <div id="result-rank-ribbon" class="result-rank-ribbon" aria-hidden="true">
+        <div class="rrr-rays"></div>
+        <div class="rrr-orb-wrap">
+          <img class="rrr-orb-img" src="assets/victory_ui/vic_ico_rank_orb.png?v=20261227_92" alt="" draggable="false" />
+          <div id="result-rank-badge" class="rrr-badge">S</div>
+        </div>
+        <div id="result-rank-label" class="rrr-label">PERFECT VICTORY・神級連擊凱旋</div>
+      </div>
+      <div class="vic-title-row">
+        <img class="vic-title-star" src="assets/hub_ui/seal_star.png?v=20261226_76" alt="" draggable="false" />
+        <h2 id="result-title" class="result-title victory">聖塔試煉凱旋</h2>
+        <img class="vic-title-star" src="assets/hub_ui/seal_star.png?v=20261226_76" alt="" draggable="false" />
+      </div>
+      <p id="result-subtitle" class="result-subtitle"></p>
+      <div id="result-stats" class="result-stats"></div>
+      <div id="result-drops" class="result-drops"></div>
+      <div id="result-growth" class="result-growth"></div>
+      <div id="result-auto-return-bar" class="result-auto-return-bar hidden">
+        <div class="rar-head">
+          <span id="result-auto-return-text">5 秒後自動返回世界地圖</span>
+          <button id="btn-result-pause-auto" type="button" class="rar-pause-btn">暫停倒數</button>
+        </div>
+        <div class="rar-track"><div id="result-auto-return-fill" class="rar-fill" style="width: 100%"></div></div>
+      </div>
+      <div class="modal-actions center result-actions-row">
+        <button id="btn-result-next" type="button" class="gothic-btn gold-btn vic-next-btn hidden">
+          <img class="vic-btn-ico vic-btn-ico-lg" src="assets/victory_ui/vic_ico_crossed_swords.png?v=20261227_92" alt="" draggable="false" />
+          <span id="btn-result-next-label">繼續闖關</span>
+          <span class="vic-next-tri" aria-hidden="true"></span>
+        </button>
+        <button id="btn-result-chapters" type="button" class="gothic-btn secondary-btn vic-sub-btn">
+          <img class="vic-btn-ico" src="assets/victory_ui/vic_ico_world_scroll.png?v=20261227_92" alt="" draggable="false" />
+          <span>返回世界地圖</span>
+        </button>
+        <button id="btn-result-backpack" type="button" class="gothic-btn secondary-btn vic-sub-btn">
+          <img class="vic-btn-ico" src="assets/hub_ui/nav_bag.png?v=20261226_76" alt="" draggable="false" />
+          <span>背包融合強化</span>
+        </button>
+        <button id="btn-result-replay" type="button" class="gothic-btn secondary-btn vic-sub-btn">
+          <img class="vic-btn-ico" src="assets/settings_ui/set_ico_restart.png?v=20261227_90" alt="" draggable="false" />
+          <span>重新挑戰本關</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 5: FULL-SIZE ENLARGED CARD LIGHTBOX (卡片放大鑑賞) ==================== -->
+  <div id="card-zoom-modal" class="modal-backdrop card-zoom-backdrop hidden" role="dialog" aria-modal="true" aria-label="卡片放大鑑賞視窗">
+    <div class="gothic-modal card-zoom-modal-card is-tos-modal">
+      <div class="cz-topbar">
+        <div class="cz-title-wrap">
+          <img class="tos-inline-ico-md" src="assets/hub_ui/nav_compendium.png?v=20261226_76" alt="" draggable="false" />
+          <div id="zoom-header-title" class="cz-header-title">No.001・聖光騎士・亞瑟</div>
+        </div>
+        <div class="cz-top-actions">
+          <button id="btn-zoom-lock" type="button" class="gothic-btn cz-lock-btn">
+            <img id="zoom-lock-ico" class="tos-btn-ico" src="assets/modal_ui/mdl_ico_lock_open.png?v=20261227_94" alt="" draggable="false" />
+            <span id="zoom-lock-txt">未上鎖</span>
+          </button>
+          <button id="btn-zoom-close" type="button" class="gothic-btn secondary-btn cz-close-btn">✕ 關閉</button>
+        </div>
+      </div>
+      <div class="cz-body">
+        <div class="cz-art-stage">
+          <button id="btn-zoom-prev" type="button" class="cz-nav-arrow cz-prev" title="上一張卡片 (←)">◀</button>
+          <div id="zoom-card-frame" class="cz-card-frame" role="button" tabindex="0" title="點擊卡面觸發閃光與縮放特效！">
+            <img id="zoom-card-img" src="" alt="卡片放大立繪" />
+            <div class="cz-holo-sheen" aria-hidden="true"></div>
+            <div id="zoom-card-flash" class="cz-card-flash" aria-hidden="true"></div>
+            <div class="cz-sparkle-field" aria-hidden="true">
+              <span></span><span></span><span></span><span></span><span></span><span></span>
+            </div>
+            <span id="zoom-card-no" class="cz-no-badge">No.001</span>
+            <span id="zoom-card-el" class="cz-el-badge">光</span>
+            <div class="cz-art-footer">
+              <div id="zoom-card-stars" class="cz-stars">★★★★★★</div>
+              <div id="zoom-card-name-plate" class="cz-name-plate">聖光騎士・亞瑟</div>
+              <div id="zoom-card-rarity-plate" class="cz-rarity-plate">SSR 主角</div>
+            </div>
+            <div class="cz-tap-hint">
+              <img class="tos-inline-ico" src="assets/modal_ui/mdl_ico_holo_prism.png?v=20261227_94" alt="" draggable="false" />
+              <span>點擊卡面全螢幕高清鑑賞</span>
+            </div>
+          </div>
+          <button id="btn-zoom-next" type="button" class="cz-nav-arrow cz-next" title="下一張卡片 (→)">▶</button>
+        </div>
+        <div class="hc3d-preset-bar" role="group" aria-label="切換 3D 流麻全息工藝">
+          <button type="button" class="hc3d-preset-btn active" data-holo-preset="sar_quicksand"><img class="tos-preset-ico" src="assets/hub_ui/seal_star.png?v=20261226_76" alt="" draggable="false" />流麻金箔</button>
+          <button type="button" class="hc3d-preset-btn" data-holo-preset="cracked_ice"><img class="tos-preset-ico" src="assets/modal_ui/mdl_ico_holo_prism.png?v=20261227_94" alt="" draggable="false" />碎冰稜鏡</button>
+          <button type="button" class="hc3d-preset-btn" data-holo-preset="cosmos_waves"><img class="tos-preset-ico" src="assets/modal_ui/mdl_ico_skill_emblem.png?v=20261227_94" alt="" draggable="false" />星芒虹彩</button>
+          <button type="button" class="hc3d-preset-btn" data-holo-preset="matte_velvet"><img class="tos-preset-ico" src="assets/hub_ui/nav_compendium.png?v=20261226_76" alt="" draggable="false" />啞光絲絨</button>
+        </div>
+        <div id="zoom-card-info" class="cz-info-panel"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== FULL-SCREEN PURE HD CARD ARTWORK VIEWER (點擊卡面閃光放大純圖鑑賞) ==================== -->
+  <div id="card-art-fullscreen" class="card-art-fullscreen hidden" role="dialog" aria-modal="true" aria-label="高清角色插畫全螢幕鑑賞" title="點擊畫面任意處返回卡片詳細介紹">
+    <div id="caf-flash" class="caf-flash" aria-hidden="true"></div>
+    <div class="caf-glow-backdrop" aria-hidden="true"></div>
+    <img id="caf-hd-img" class="caf-hd-img" src="" alt="高清角色插畫" />
+    <div class="caf-return-tip">點擊畫面任意處返回卡片詳細介紹</div>
+  </div>
+
+  <!-- ==================== MODAL 6: TOWER OF SAVIORS FULL-SCREEN SEAL SWORD GACHA CINEMATIC ==================== -->
+  <div id="gacha-cinematic-overlay" class="gacha-cine-overlay hidden" role="dialog" aria-modal="true" aria-label="古神封印召喚演出">
+    <canvas id="gacha-three-canvas" class="gacha-three-canvas"></canvas>
+    <canvas id="gacha-vfx-canvas" class="gacha-vfx-canvas" aria-hidden="true"></canvas>
+    <div id="gacha-flash-curtain" class="gacha-flash-curtain" aria-hidden="true"></div>
+
+    <div class="gacha-cine-topbar">
+      <div id="gacha-cine-kicker" class="gacha-cine-kicker">ANCIENT SEAL SUMMONING RITUAL</div>
+      <div id="gacha-cine-banner" class="gacha-cine-banner">🔮 開啟古神封印卡匣・抽出命運之卡 🔮</div>
+    </div>
+
+    <!-- STAGE 1: SWORD IN THE STONE & SEAL LIBERATION -->
+    <div id="gacha-sword-scene" class="gacha-sword-scene">
+      <div class="gacha-cine-pillar"></div>
+      <div class="gacha-cine-rings">
+        <div class="gcr-ring gcr-outer"></div>
+        <div class="gcr-ring gcr-inner"></div>
+      </div>
+
+      <div id="gacha-cine-sword" class="gacha-cine-sword">
+        <svg viewBox="0 0 180 340" class="gacha-sword-svg" aria-hidden="true">
+          <defs>
+            <linearGradient id="gcBladeGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#94a3b8"/>
+              <stop offset="35%" stop-color="#f8fafc"/>
+              <stop offset="50%" stop-color="#fef08a"/>
+              <stop offset="65%" stop-color="#e2e8f0"/>
+              <stop offset="100%" stop-color="#64748b"/>
+            </linearGradient>
+            <linearGradient id="gcGoldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#fffbeb"/>
+              <stop offset="38%" stop-color="#facc15"/>
+              <stop offset="75%" stop-color="#b45309"/>
+              <stop offset="100%" stop-color="#fef08a"/>
+            </linearGradient>
+            <radialGradient id="gcCoreGem" cx="42%" cy="35%" r="60%">
+              <stop offset="0%" stop-color="#ffffff"/>
+              <stop offset="35%" stop-color="#38bdf8"/>
+              <stop offset="100%" stop-color="#1d4ed8"/>
+            </radialGradient>
+          </defs>
+          <!-- Pommel Jewel -->
+          <polygon points="90,8 106,24 90,42 74,24" fill="url(#gcGoldGrad)" stroke="#fef08a" stroke-width="2"/>
+          <circle cx="90" cy="24" r="6" fill="url(#gcCoreGem)"/>
+          <!-- Ornate Grip -->
+          <rect x="81" y="40" width="18" height="58" rx="4" fill="#312e81" stroke="url(#gcGoldGrad)" stroke-width="2.5"/>
+          <path d="M81 52 L99 58 M81 66 L99 72 M81 80 L99 86" stroke="#fde047" stroke-width="2.2"/>
+          <!-- Winged Crossguard -->
+          <path d="M22 96 C48 86 72 94 90 106 C108 94 132 86 158 96 C140 116 116 122 90 124 C64 122 40 116 22 96 Z" fill="url(#gcGoldGrad)" stroke="#fffbeb" stroke-width="2"/>
+          <polygon points="90,92 104,108 90,124 76,108" fill="url(#gcCoreGem)" stroke="#fef08a" stroke-width="2"/>
+          <!-- Broad Rune Blade -->
+          <polygon points="75,122 105,122 101,296 90,332 79,296" fill="url(#gcBladeGrad)" stroke="#e2e8f0" stroke-width="1.5"/>
+          <line x1="90" y1="126" x2="90" y2="318" stroke="#fef08a" stroke-width="2.5" opacity="0.85"/>
+          <!-- Glowing Runes on Blade -->
+          <path d="M90 144 L96 154 L90 164 L84 154 Z M90 182 L96 192 L90 202 L84 192 Z M90 220 L95 230 L90 240 L85 230 Z" fill="#fef08a" opacity="0.9"/>
+        </svg>
+      </div>
+
+      <div id="gacha-cine-pedestal" class="gacha-cine-pedestal">
+        <svg viewBox="0 0 360 150" class="gacha-pedestal-svg" aria-hidden="true">
+          <defs>
+            <linearGradient id="gcStoneGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stop-color="#475569"/>
+              <stop offset="45%" stop-color="#1e293b"/>
+              <stop offset="100%" stop-color="#090d1a"/>
+            </linearGradient>
+          </defs>
+          <!-- Ancient Runic Stone Slab -->
+          <polygon points="62,24 298,24 342,138 18,138" fill="url(#gcStoneGrad)" stroke="#94a3b8" stroke-width="2.5"/>
+          <polygon points="96,12 264,12 292,34 68,34" fill="#334155" stroke="#cbd5e1" stroke-width="2"/>
+          <!-- Sword Slot Glow -->
+          <ellipse cx="180" cy="24" rx="46" ry="9" fill="#fef08a" opacity="0.92"/>
+          <!-- Glowing Energy Cracks radiating from sword slot -->
+          <g class="pedestal-cracks" stroke="#fef08a" stroke-width="3" fill="none" stroke-linecap="round">
+            <path d="M180 26 L150 56 L112 72 L78 118"/>
+            <path d="M180 26 L212 52 L255 68 L286 116"/>
+            <path d="M180 26 L176 74 L196 102 L182 134"/>
+            <path d="M150 56 L136 96 L118 128"/>
+            <path d="M212 52 L228 94 L246 130"/>
+          </g>
+        </svg>
+      </div>
+    </div>
+
+    <!-- STAGE 2: FACE-DOWN CARDS -> 3D FLIP REVEAL STAGE -->
+    <div id="gacha-cards-scene" class="gacha-cards-scene hidden">
+      <div id="gacha-flip-grid" class="gacha-flip-grid"></div>
+    </div>
+
+    <!-- BOTTOM CINEMATIC ACTION CONTROLS -->
+    <div id="gacha-cine-controls" class="gacha-cine-controls">
+      <button id="btn-gacha-skip" type="button" class="gothic-btn secondary-btn">⏭ 略過開匣</button>
+      <button id="btn-gacha-flip-all" type="button" class="gothic-btn gold-btn hidden">✨ 全部翻開</button>
+      <button id="btn-gacha-cine-close" type="button" class="gothic-btn gold-btn hidden">✦ 收下卡片（確認完成）</button>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 7: 3-SLOT ADVENTURE SAVE / CONTINUE / NEW GAME SELECTOR ==================== -->
+  <div id="save-slot-modal" class="modal-backdrop save-slot-backdrop hidden" role="dialog" aria-modal="true" aria-label="冒險存檔槽選擇">
+    <div class="gothic-modal save-slot-modal-card">
+      <div class="ss-header">
+        <div class="ss-title-group">
+          <span class="ss-eyebrow">CHRONICLE ARCHIVE · 3 INDEPENDENT SAVE SLOTS</span>
+          <div class="ss-title-row">
+            <img class="ss-title-ico" src="assets/save_ui/ss_ico_save_book.png?v=20261227_91" alt="" draggable="false" />
+            <h2 id="ss-modal-title">選擇冒險進度或重新開始新的一局</h2>
+          </div>
+          <p id="ss-modal-sub">提供 3 個獨立儲存槽，所有通關、抽卡、等級與隊伍皆會自動即時保存於您選定的槽位！</p>
+        </div>
+        <button id="btn-save-slot-close" type="button" class="gothic-btn secondary-btn ss-close-btn">✕ 返回</button>
+      </div>
+      <div class="ss-ornament-divider" aria-hidden="true"><span></span></div>
+      <div id="save-slots-grid" class="save-slots-grid"></div>
+      <div class="ss-footer-tip">
+        <img class="ss-tip-ico" src="assets/battle_ui/gear_duo.png?v=20261226_78" alt="" draggable="false" />
+        <span>遊戲進行中隨時可點擊右上角 <b>「設置」</b></span>
+        <span class="ss-tip-arrow">›</span>
+        <img class="ss-tip-ico" src="assets/save_ui/ss_ico_save_book.png?v=20261227_91" alt="" draggable="false" />
+        <span><b>「存檔管理」</b> 進行手動備份或切換其他儲存槽</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== FULL-SCREEN TOWER OF SAVIORS CARD FUSION CEREMONY OVERLAY ==================== -->
+  <div id="fusion-cinematic-overlay" class="fusion-cinematic-overlay hidden" role="dialog" aria-modal="true" aria-label="卡片融合強化儀式">
+    <canvas id="fc-vfx-canvas" class="fc-vfx-canvas" aria-hidden="true"></canvas>
+    <div id="fc-flash-burst" class="fc-flash-burst" aria-hidden="true"></div>
+
+    <div class="fc-top-banner">
+      <span id="fc-phase-kicker" class="fc-phase-kicker">POWER-UP FUSION RITUAL</span>
+      <h2 id="fc-phase-title" class="fc-phase-title">✦ 啟動強化融合祭壇 ✦</h2>
+    </div>
+
+    <div id="fc-stage" class="fc-stage">
+      <div id="fc-magic-ring" class="fc-magic-ring" aria-hidden="true"></div>
+      <div id="fc-shockwave" class="fc-shockwave" aria-hidden="true"></div>
+
+      <!-- Center Main Hero Card -->
+      <div id="fc-main-card" class="fc-main-card">
+        <div class="fc-card-frame">
+          <img id="fc-main-img" src="" alt="" />
+          <span id="fc-main-el" class="fc-main-el"></span>
+          <span id="fc-main-lv-badge" class="fc-main-lv-badge">Lv.1</span>
+          <div class="fc-main-nameplate">
+            <strong id="fc-main-name">主角</strong>
+            <small id="fc-main-skill-lv">技 Lv.1</small>
+          </div>
+        </div>
+        <div id="fc-stack-counter" class="fc-stack-counter hidden">疊卡融合 0 / 0</div>
+      </div>
+
+      <!-- Orbiting & Stacking Sacrifice Cards Container -->
+      <div id="fc-mat-layer" class="fc-mat-layer"></div>
+    </div>
+
+    <!-- Post-Flash Level Up & Stat Delta Result Panel -->
+    <div id="fc-result-panel" class="fc-result-panel hidden">
+      <div id="fc-levelup-stamp" class="fc-levelup-stamp">✦ LEVEL UP! ✦</div>
+      <div id="fc-result-bars" class="fc-result-bars"></div>
+      <div id="fc-stat-deltas" class="fc-stat-deltas"></div>
+    </div>
+
+    <div class="fc-controls">
+      <button id="btn-fc-skip" type="button" class="gothic-btn secondary-btn">⏭ 略過動畫</button>
+      <button id="btn-fc-confirm" type="button" class="gothic-btn gold-btn hidden">✦ 確認強化完成 ✦</button>
+    </div>
+  </div>
+
+  <!-- ==================== FULL-SCREEN BOSS PHASE-2 TRANSFORMATION CINEMATIC OVERLAY ==================== -->
+  <div id="boss-transform-overlay" class="boss-transform-overlay hidden" role="dialog" aria-modal="true" aria-label="魔王狂暴二階段變身演出">
+    <canvas id="bt-vfx-canvas" class="bt-vfx-canvas" aria-hidden="true"></canvas>
+    <div id="bt-flash-burst" class="bt-flash-burst" aria-hidden="true"></div>
+
+    <div class="bt-top-header">
+      <span id="bt-kicker" class="bt-kicker">PHASE 2 AWAKENING · 狂暴二階段變身</span>
+      <h2 id="bt-title" class="bt-title">骸骨死靈大帝・德古拉</h2>
+      <div id="bt-banner" class="bt-banner">血月狂暴覺醒・真紅不死形態!!</div>
+    </div>
+
+    <div id="bt-boss-stage" class="bt-boss-stage">
+      <div id="bt-aura-ring" class="bt-aura-ring" aria-hidden="true"></div>
+      <div id="bt-boss-frame" class="bt-boss-frame">
+        <img id="bt-boss-img" src="" alt="魔王變身立繪" />
+        <div class="bt-crack-overlay" aria-hidden="true"></div>
+        <span id="bt-phase-badge" class="bt-phase-badge hidden">🔥 PHASE 2 AWAKE 🔥</span>
+      </div>
+    </div>
+
+    <div class="bt-bottom-hud">
+      <p id="bt-quote" class="bt-quote"></p>
+      <div id="bt-hp-box" class="bt-hp-box hidden">
+        <div class="bt-hp-head">
+          <span class="bt-hp-label">🔥 第二血條狂暴再生</span>
+          <strong id="bt-hp-value" class="bt-hp-value">0 / 0</strong>
+        </div>
+        <div class="bt-hp-track">
+          <div id="bt-hp-fill" class="bt-hp-fill" style="width: 0%"></div>
+        </div>
+        <div id="bt-shield-pill" class="bt-shield-pill hidden"></div>
+      </div>
+      <button id="btn-bt-skip" type="button" class="gothic-btn secondary-btn bt-skip-btn">⏭ 略過變身演出</button>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 6: ENDLESS TOWER ROGUELIKE RELIC 3-CHOICE DRAFT ==================== -->
+  <div id="tower-relic-modal" class="modal-backdrop tower-relic-backdrop hidden" role="dialog" aria-modal="true" aria-label="無盡星穹塔古代聖遺物三選一">
+    <div class="gothic-modal tower-relic-card is-tos-modal">
+      <div class="trm-header">
+        <div class="trm-kicker">ENDLESS AETHER SPIRE · ANCIENT RELIC BLESSING</div>
+        <div class="tos-modal-title-row">
+          <img class="tos-modal-ico-lg" src="assets/modal_ui/mdl_ico_relic_chalice.png?v=20261227_94" alt="" draggable="false" />
+          <h2 id="tower-draft-title" class="trm-title">突破第 1 層・選擇古代聖遺物</h2>
+        </div>
+        <p id="tower-draft-sub" class="trm-sub">獲得魔法石與全隊經驗！挑選 1 件改寫規則的聖遺物後直闖下一層</p>
+      </div>
+      <div id="tower-relic-choices" class="tower-relic-grid"></div>
+      <div class="tower-owned-strip">
+        <span class="tos-label">
+          <img class="tos-inline-ico" src="assets/hub_ui/ico_endless_tower.png?v=20261226_76" alt="" draggable="false" />
+          <span>本局已持有聖遺物：</span>
+        </span>
+        <div id="tower-owned-relics" class="tower-owned-list"></div>
+      </div>
+      <div class="modal-actions tower-draft-actions">
+        <button id="btn-tower-retreat" type="button" class="gothic-btn secondary-btn tos-act-btn">
+          <img class="tos-btn-ico" src="assets/victory_ui/vic_ico_world_scroll.png?v=20261227_92" alt="" draggable="false" />
+          <span>攜帶戰利品返回世界地圖</span>
+        </button>
+        <button id="btn-tower-skip-relic" type="button" class="gothic-btn gold-btn tos-act-btn">
+          <img class="tos-btn-ico magic-stone-ico" src="assets/gacha_crystal/magic_stone_crystal.png?v=20261227_145" alt="魔法石" draggable="false" />
+          <span>略過聖遺物（回血+50%・+2石）</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Full-Screen Transparent Three.js WebGL 3D Battle & Ultimate VFX Overlay -->
+  <canvas id="three-vfx-canvas" class="three-vfx-canvas" aria-hidden="true"></canvas>
+
+  <!-- Lean Milestone 3 Script Pipeline (3,200+ lines of legacy procedural Canvas card painters removed!) -->
+  <script src="js/gemini-cg-manifest.js?v=20261206_10"></script>
+  <script src="js/cg-art-bridge.js?v=20261227_132"></script>
+  <script src="js/data.js?v=20261226_73"></script>
+  <script src="js/expansion-100.js?v=20261206_25"></script>
+  <script src="js/expansion-120.js?v=20261206_25"></script>
+  <script src="js/stage-story.js?v=20261206_6"></script>
+  <script src="js/card-lore.js"></script>
+  <script src="js/ui-icons.js?v=20261227_145"></script>
+  <script src="js/world-map-art.js"></script>
+  <script src="js/audio-manifest.js?v=20261227_138"></script>
+  <script src="js/audio.js?v=20261227_132"></script>
+  <script src="js/bgm.js?v=20261227_138"></script>
+  <script src="js/skill-vfx.js?v=20261227_122"></script>
+  <script src="js/vendor/three.min.js?v=0.149.0"></script>
+  <script src="js/three-vfx.js?v=20261226_73"></script>
+  <script src="js/three-gacha.js?v=20261227_145"></script>
+  <script src="js/boss-phase2-vfx.js"></script>
+  <script src="js/board.js?v=20261227_132"></script>
+  <script src="js/enemy-intent.js?v=20261206_9"></script>
+  <script src="js/archetypes.js?v=20261206_8"></script>
+  <script src="js/endless-tower.js?v=20261207_27"></script>
+  <script src="js/battle-status.js?v=20261206_24"></script>
+  <script src="js/stage-env-bg.js?v=20261207_37"></script>
+  <script src="js/game.js?v=20261227_147"></script>
+  <script src="js/holo-card-3d.js?v=20261226_81"></script>
+</body>
+</html>

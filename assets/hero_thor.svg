@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+  <defs>
+    <radialGradient id="stormBg" cx="50%" cy="35%" r="60%">
+      <stop offset="0%" stop-color="#7dd3fc"/>
+      <stop offset="40%" stop-color="#0284c7"/>
+      <stop offset="78%" stop-color="#172554"/>
+      <stop offset="100%" stop-color="#060c1f"/>
+    </radialGradient>
+    <linearGradient id="bronze" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#fde68a"/>
+      <stop offset="50%" stop-color="#b45309"/>
+      <stop offset="100%" stop-color="#451a03"/>
+    </linearGradient>
+  </defs>
+  <rect width="256" height="256" fill="#060c1f"/>
+  <path d="M14 246 L14 108 Q14 16 128 8 Q242 16 242 108 L242 246 Z" fill="url(#stormBg)" stroke="#0f172a" stroke-width="6"/>
+  <!-- Stained Glass Lightning Mosaic -->
+  <polygon points="56,34 86,86 68,86 98,136 58,92 74,92" fill="#e0f2fe" opacity="0.85"/>
+  <polygon points="200,34 170,86 188,86 158,136 198,92 182,92" fill="#e0f2fe" opacity="0.85"/>
+  <circle cx="128" cy="88" r="62" fill="none" stroke="#bae6fd" stroke-width="2.5" opacity="0.5"/>
+  <!-- Winged Deity Helm -->
+  <path d="M62 72 L30 34 L52 88 L88 86 Z" fill="#e2e8f0" stroke="#0f172a" stroke-width="3"/>
+  <path d="M194 72 L226 34 L204 88 L168 86 Z" fill="#e2e8f0" stroke="#0f172a" stroke-width="3"/>
+  <!-- Storm Cape & Armor -->
+  <path d="M30 248 Q46 152 128 144 Q210 152 226 248 Z" fill="#0f172a" stroke="#38bdf8" stroke-width="3.5"/>
+  <path d="M68 248 L82 152 Q128 142 174 152 L188 248 Z" fill="#1e3a8a" stroke="url(#bronze)" stroke-width="4.5"/>
+  <circle cx="128" cy="192" r="22" fill="#0ea5e9" stroke="url(#bronze)" stroke-width="4"/>
+  <polygon points="128,176 136,192 128,208 120,192" fill="#e0f2fe"/>
+  <!-- Face & Beard -->
+  <path d="M94 84 C94 56 162 56 162 84 C162 116 148 136 128 140 C108 136 94 116 94 84 Z" fill="#f3d2b3" stroke="#0f172a" stroke-width="3.5"/>
+  <path d="M96 106 Q128 156 160 106 L154 134 Q128 158 102 134 Z" fill="#cbd5e1" stroke="#0f172a" stroke-width="3"/>
+  <!-- Crown Helm -->
+  <path d="M88 80 Q128 40 168 80 L162 86 Q128 66 94 86 Z" fill="url(#bronze)" stroke="#0f172a" stroke-width="3.5"/>
+  <!-- Glowing Electric Eyes -->
+  <ellipse cx="111" cy="94" rx="7" ry="4" fill="#7dd3fc"/>
+  <ellipse cx="145" cy="94" rx="7" ry="4" fill="#7dd3fc"/>
+  <path d="M14 246 L14 108 Q14 16 128 8 Q242 16 242 108 L242 246 Z" fill="none" stroke="#7dd3fc" stroke-width="5"/>
+</svg>

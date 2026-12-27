@@ -1,0 +1,343 @@
+/* =========================================================================
+   HOLO-CARD-3D (deepslit/holo-card-3d v2.6 Optical Model)
+   Interactive 3D Holographic Foil + Flowing Quicksand (流麻) + Specular Glare
+   Applied uniformly across ALL cards in Aether Spire at 60-120fps!
+   ========================================================================= */
+
+/* Shared optical vars on every card */
+.hc3d-host {
+  --hc-rx: 0deg;
+  --hc-ry: 0deg;
+  --hc-mx: 50%;
+  --hc-my: 50%;
+  --hc-px: 50%;
+  --hc-py: 50%;
+  --hc-qx: 0px;
+  --hc-qy: 0px;
+  --hc-op: 0;
+  --hc-scale: 1;
+  position: relative;
+  transform-style: preserve-3d;
+  will-change: transform;
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.24s ease;
+}
+
+.hc3d-host.is-hc3d-active {
+  transition: transform 0.06s linear;
+  transform: perspective(760px) rotateX(var(--hc-rx)) rotateY(var(--hc-ry)) scale3d(var(--hc-scale), var(--hc-scale), 1) !important;
+  z-index: 25 !important;
+}
+
+/* Base ambient foil + glare overlay mounted lazily/pseudo on ALL game cards */
+.tb-slot-btn,
+.tb-box-card,
+.dex-tile,
+.fusion-main-pick-card,
+.bag-card-btn,
+.gbp-card,
+.gacha-result-card,
+.party-bar .hero-card,
+.cz-card-frame {
+  position: relative;
+  overflow: hidden;
+}
+
+/* Layer A: Spectral Holographic Foil (Clean 0 opacity on tiny thumbnails at rest;
+   ignites smoothly on hover/touch — full ambient holo reserved for large collector cards!) */
+.tb-slot-btn::before,
+.tb-box-card::before,
+.dex-tile::before,
+.fusion-main-pick-card::before,
+.bag-card-btn::before,
+.party-bar .hero-card::before {
+  content: '';
+  position: absolute;
+  inset: -4%;
+  pointer-events: none;
+  z-index: 7;
+  mix-blend-mode: soft-light;
+  opacity: 0;
+  background-image:
+    repeating-linear-gradient(
+      118deg,
+      rgba(255, 110, 199, 0.42) 0%,
+      rgba(254, 240, 138, 0.45) 14%,
+      rgba(103, 232, 249, 0.42) 28%,
+      rgba(192, 132, 252, 0.42) 42%
+    ),
+    radial-gradient(circle at var(--hc-mx, 50%) var(--hc-my, 50%), rgba(255, 255, 255, 0.65) 0%, transparent 58%);
+  background-size: 220% 220%, 100% 100%;
+  background-position: var(--hc-px, 50%) var(--hc-py, 50%), center;
+  transition: opacity 0.2s ease;
+}
+
+/* Remove tiny 1px dot speckles from small grid thumbnails so faces stay 100% noise-free! */
+.tb-slot-btn::after,
+.tb-box-card::after,
+.dex-tile::after,
+.fusion-main-pick-card::after,
+.bag-card-btn::after {
+  content: none !important;
+  display: none !important;
+}
+
+/* Full multi-layer holo-card-3d shimmer & flowing-quicksand sequins on LARGE cards */
+.gbp-card::before,
+.gacha-result-card::before,
+.cz-card-frame .hc3d-foil-layer {
+  content: '';
+  position: absolute;
+  inset: -4%;
+  pointer-events: none;
+  z-index: 7;
+  mix-blend-mode: color-dodge;
+  opacity: 0.34;
+  background-image:
+    repeating-linear-gradient(
+      118deg,
+      rgba(255, 110, 199, 0.32) 0%,
+      rgba(254, 240, 138, 0.36) 11%,
+      rgba(103, 232, 249, 0.34) 22%,
+      rgba(192, 132, 252, 0.34) 33%,
+      rgba(255, 110, 199, 0.32) 44%
+    ),
+    radial-gradient(circle at var(--hc-mx, 50%) var(--hc-my, 50%), rgba(255, 255, 255, 0.72) 0%, rgba(254, 240, 138, 0.18) 28%, transparent 62%);
+  background-size: 240% 240%, 100% 100%;
+  background-position: var(--hc-px, 50%) var(--hc-py, 50%), center;
+  transition: opacity 0.22s ease;
+}
+
+.gbp-card::after,
+.gacha-result-card::after,
+.cz-card-frame .hc3d-glare-layer {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 8;
+  mix-blend-mode: screen;
+  opacity: 0.34;
+  background-image:
+    radial-gradient(circle 1.6px at 18% 24%, rgba(255, 251, 235, 0.92), transparent 100%),
+    radial-gradient(circle 1.3px at 74% 19%, rgba(165, 243, 252, 0.88), transparent 100%),
+    radial-gradient(circle 1.8px at 36% 68%, rgba(253, 224, 71, 0.95), transparent 100%),
+    radial-gradient(circle 1.4px at 82% 76%, rgba(240, 171, 252, 0.9), transparent 100%),
+    radial-gradient(circle 1.2px at 56% 42%, rgba(255, 255, 255, 0.95), transparent 100%),
+    radial-gradient(circle 1.5px at 26% 84%, rgba(254, 240, 138, 0.9), transparent 100%),
+    radial-gradient(ellipse 68% 54% at var(--hc-mx, 50%) var(--hc-my, 50%), rgba(255, 255, 255, 0.55) 0%, rgba(254, 240, 138, 0.14) 36%, transparent 72%);
+  transform: translate3d(var(--hc-qx, 0px), var(--hc-qy, 0px), 0);
+  transition: opacity 0.22s ease;
+}
+
+/* Ignite foil smoothly on hover/touch */
+.hc3d-host.is-hc3d-active::before,
+.tb-box-card:hover::before,
+.dex-tile:hover::before,
+.fusion-main-pick-card:hover::before,
+.bag-card-btn:hover::before,
+.tb-slot-btn:hover::before,
+.gbp-card:hover::before,
+.gacha-result-card:hover::before {
+  opacity: 0.62 !important;
+}
+.gbp-card:hover::after,
+.gacha-result-card:hover::after {
+  opacity: 0.72 !important;
+}
+
+/* Smooth mipmap-like antialiasing for downscaled thumbnails */
+.tb-box-card img,
+.dex-tile img,
+.fusion-main-pick-card img,
+.bag-card-btn img,
+.tb-slot-btn img {
+  image-rendering: auto;
+  backface-visibility: hidden;
+}
+
+/* Rarity border glow on thumbnails (zero surface noise at rest!) */
+.tb-box-card.rarity-blackgold::before,
+.dex-tile.rarity-blackgold::before,
+.fusion-main-pick-card.rarity-blackgold::before,
+.bag-card-btn.rarity-blackgold::before {
+  opacity: 0 !important;
+  animation: none !important;
+}
+.tb-box-card.rarity-blackgold:hover::before,
+.dex-tile.rarity-blackgold:hover::before,
+.fusion-main-pick-card.rarity-blackgold:hover::before,
+.bag-card-btn.rarity-blackgold:hover::before {
+  opacity: 0.72 !important;
+}
+.gbp-bg::before,
+.gacha-result-card.rarity-blackgold::before {
+  opacity: 0.42 !important;
+  animation: hc3dAmbientShimmer 4.8s ease-in-out infinite alternate;
+}
+.gbp-bg::after,
+.gacha-result-card.rarity-blackgold::after {
+  opacity: 0.46 !important;
+}
+.rarity-blackgold {
+  box-shadow: 0 0 0 1px rgba(254, 240, 138, 0.68), 0 8px 22px rgba(0, 0, 0, 0.78), 0 0 12px rgba(250, 204, 21, 0.24) !important;
+}
+
+.tb-box-card.rarity-ssr::before,
+.dex-tile.rarity-ssr::before,
+.fusion-main-pick-card.rarity-ssr::before,
+.bag-card-btn.rarity-ssr::before,
+.rarity-sr::before,
+.rarity-r::before {
+  opacity: 0 !important;
+  animation: none !important;
+}
+.gbp-ssr::before,
+.gacha-result-card.rarity-ssr::before {
+  opacity: 0.34 !important;
+  animation: hc3dAmbientShimmer 6s ease-in-out infinite alternate;
+}
+.gbp-std::before {
+  opacity: 0.22 !important;
+}
+
+@keyframes hc3dAmbientShimmer {
+  0%   { background-position: 12% 18%, center; }
+  50%  { background-position: 86% 64%, center; }
+  100% { background-position: 34% 88%, center; }
+}
+
+/* Keep party bar ready star visible above foil */
+.party-bar .hero-card::after {
+  z-index: 9;
+}
+
+/* Subtle holo sheen on battle enemy cards without bringing back rectangular boxes */
+.enemies-area .enemy-card-shell.is-hc3d-active {
+  transform: perspective(760px) rotateX(var(--hc-rx)) rotateY(var(--hc-ry)) scale(1.03) !important;
+}
+
+/* =========================================================================
+   FLAGSHIP COLLECTOR STAGE: #card-zoom-modal (#zoom-card-frame)
+   Full holo-card-3d SAR/UR Quicksand Stage + Live Craft Preset Switcher!
+   ========================================================================= */
+.card-zoom-modal-card {
+  width: var(--mobile-shell-w, min(470px, 96vw)) !important;
+  max-width: var(--mobile-shell-w, min(470px, 96vw)) !important;
+  max-height: 94vh !important;
+  overflow-y: auto !important;
+}
+.cz-body {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 10px !important;
+}
+.cz-art-stage {
+  justify-content: center !important;
+}
+.cz-card-frame {
+  transform-style: preserve-3d;
+  border-radius: 16px !important;
+  box-shadow:
+    0 18px 42px rgba(0, 0, 0, 0.88),
+    0 0 0 1.5px rgba(250, 204, 21, 0.72),
+    0 0 28px rgba(192, 132, 252, 0.25) !important;
+  cursor: grab !important;
+}
+.cz-card-frame:active {
+  cursor: grabbing !important;
+}
+
+/* Craft Preset Multi-Layer Optical Modes on Enlarged Card */
+.cz-card-frame .hc3d-foil-layer,
+.cz-card-frame .hc3d-glare-layer {
+  opacity: 0.62;
+  transition: opacity 0.2s ease, background-image 0.25s ease;
+}
+
+/* Preset 1: SAR 流麻金箔 (Default) */
+.cz-card-frame[data-holo-preset="sar_quicksand"] .hc3d-foil-layer {
+  background-image:
+    repeating-conic-gradient(
+      from 25deg at var(--hc-mx, 50%) var(--hc-my, 50%),
+      rgba(255, 110, 199, 0.34) 0deg,
+      rgba(254, 240, 138, 0.42) 18deg,
+      rgba(56, 189, 248, 0.34) 36deg,
+      rgba(192, 132, 252, 0.36) 54deg,
+      rgba(255, 110, 199, 0.34) 72deg
+    ),
+    repeating-linear-gradient(
+      115deg,
+      rgba(254, 240, 138, 0.24) 0%,
+      rgba(240, 171, 252, 0.22) 15%,
+      rgba(103, 232, 249, 0.24) 30%,
+      rgba(254, 240, 138, 0.24) 45%
+    );
+  animation: hc3dAmbientShimmer 5.2s ease-in-out infinite alternate;
+}
+
+/* Preset 2: 碎冰稜鏡 (Cracked Ice Voronoi Facets) */
+.cz-card-frame[data-holo-preset="cracked_ice"] .hc3d-foil-layer {
+  background-image:
+    linear-gradient(35deg, rgba(186, 230, 253, 0.42) 0%, transparent 28%, rgba(240, 171, 252, 0.38) 52%, transparent 74%, rgba(254, 240, 138, 0.4) 100%),
+    linear-gradient(-42deg, rgba(255, 255, 255, 0.28) 0%, transparent 32%, rgba(56, 189, 248, 0.44) 56%, transparent 80%),
+    repeating-linear-gradient(62deg, rgba(255, 255, 255, 0.24) 0 2px, transparent 2px 26px);
+  opacity: 0.72;
+}
+
+/* Preset 3: 星芒虹彩 (Cosmos Waves) */
+.cz-card-frame[data-holo-preset="cosmos_waves"] .hc3d-foil-layer {
+  background-image:
+    repeating-radial-gradient(
+      circle at var(--hc-mx, 50%) var(--hc-my, 50%),
+      rgba(254, 240, 138, 0.35) 0px,
+      rgba(192, 132, 252, 0.32) 14px,
+      rgba(56, 189, 248, 0.35) 28px,
+      rgba(251, 113, 133, 0.30) 42px
+    );
+  opacity: 0.68;
+}
+
+/* Preset 4: 啞光絲絨 (Matte Velvet Restraint) */
+.cz-card-frame[data-holo-preset="matte_velvet"] .hc3d-foil-layer {
+  opacity: 0.14;
+}
+.cz-card-frame[data-holo-preset="matte_velvet"] .hc3d-glare-layer {
+  opacity: 0.22;
+}
+
+/* Craft Preset Bar */
+.hc3d-preset-bar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  flex-wrap: wrap;
+  margin-top: 2px;
+}
+.hc3d-preset-btn {
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(212, 175, 55, 0.48);
+  background: rgba(12, 18, 42, 0.88);
+  color: #e2e8f0;
+  font-size: 0.66rem;
+  font-weight: 800;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease, color 0.15s ease;
+}
+.hc3d-preset-btn:hover,
+.hc3d-preset-btn.active {
+  border-color: #fde047;
+  background: linear-gradient(180deg, rgba(161, 98, 7, 0.86), rgba(88, 28, 135, 0.82));
+  color: #fffbeb;
+  box-shadow: 0 0 12px rgba(250, 204, 21, 0.42);
+}
+
+/* Touch / reduced-motion safety */
+@media (prefers-reduced-motion: reduce) {
+  .rarity-blackgold::before,
+  .rarity-ssr::before,
+  .cz-card-frame[data-holo-preset="sar_quicksand"] .hc3d-foil-layer {
+    animation: none !important;
+  }
+}

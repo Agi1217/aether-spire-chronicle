@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+  <defs>
+    <radialGradient id="halo" cx="50%" cy="34%" r="58%">
+      <stop offset="0%" stop-color="#fef9c3"/>
+      <stop offset="40%" stop-color="#f59e0b"/>
+      <stop offset="80%" stop-color="#78350f"/>
+      <stop offset="100%" stop-color="#1c1209"/>
+    </radialGradient>
+    <linearGradient id="armor" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#f8fafc"/>
+      <stop offset="50%" stop-color="#cbd5e1"/>
+      <stop offset="100%" stop-color="#475569"/>
+    </linearGradient>
+    <linearGradient id="goldTrim" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#fde68a"/>
+      <stop offset="50%" stop-color="#d97706"/>
+      <stop offset="100%" stop-color="#92400e"/>
+    </linearGradient>
+    <linearGradient id="cape" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#1d4ed8"/>
+      <stop offset="100%" stop-color="#1e1b4b"/>
+    </linearGradient>
+    <linearGradient id="skin" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#fde6d2"/>
+      <stop offset="100%" stop-color="#d6a584"/>
+    </linearGradient>
+  </defs>
+  <!-- Stained Glass Arch Background -->
+  <rect width="256" height="256" fill="#0d0b14"/>
+  <path d="M14 246 L14 108 Q14 16 128 8 Q242 16 242 108 L242 246 Z" fill="url(#halo)" stroke="#120d0a" stroke-width="6"/>
+  <!-- Rose Window Rays (Lead Came) -->
+  <g stroke="#1a120b" stroke-width="3.2" opacity="0.65">
+    <line x1="128" y1="88" x2="128" y2="8"/>
+    <line x1="128" y1="88" x2="36" y2="36"/>
+    <line x1="128" y1="88" x2="220" y2="36"/>
+    <line x1="128" y1="88" x2="14" y2="108"/>
+    <line x1="128" y1="88" x2="242" y2="108"/>
+    <circle cx="128" cy="88" r="68" fill="none" stroke="#fef08a" stroke-width="3"/>
+    <circle cx="128" cy="88" r="50" fill="none" stroke="#1a120b" stroke-width="3.5"/>
+  </g>
+  <!-- Holy Greatsword Behind Shoulder -->
+  <polygon points="196,26 208,34 176,160 162,154" fill="#fef9c3" stroke="#b45309" stroke-width="3"/>
+  <rect x="164" y="138" width="44" height="10" rx="3" transform="rotate(18 186 143)" fill="url(#goldTrim)" stroke="#1c1917" stroke-width="2.5"/>
+  <!-- Royal Cape -->
+  <path d="M36 248 Q46 154 128 148 Q210 154 220 248 Z" fill="url(#cape)" stroke="#111827" stroke-width="4"/>
+  <!-- Paladin Pauldrons & Chestplate -->
+  <path d="M44 218 Q48 156 96 150 L102 214 Z" fill="url(#armor)" stroke="#1e293b" stroke-width="3.5"/>
+  <path d="M212 218 Q208 156 160 150 L154 214 Z" fill="url(#armor)" stroke="#1e293b" stroke-width="3.5"/>
+  <path d="M74 248 L84 154 Q128 144 172 154 L182 248 Z" fill="url(#armor)" stroke="#1e293b" stroke-width="4"/>
+  <path d="M84 156 Q128 176 172 156" fill="none" stroke="url(#goldTrim)" stroke-width="7"/>
+  <!-- Golden Cross Crest -->
+  <path d="M128 176 L128 228 M108 196 L148 196" stroke="url(#goldTrim)" stroke-width="8" stroke-linecap="round"/>
+  <!-- Neck & Face -->
+  <rect x="112" y="126" width="32" height="28" rx="8" fill="#c99573" stroke="#1c1917" stroke-width="3"/>
+  <path d="M92 84 C92 58 164 58 164 84 C164 114 148 134 128 136 C108 134 92 114 92 84 Z" fill="url(#skin)" stroke="#1c1917" stroke-width="3.5"/>
+  <!-- Heroic Hair & Silver Circlet -->
+  <path d="M84 94 C80 54 106 38 128 40 C154 38 176 58 172 96 C164 78 154 68 128 66 C104 68 94 78 84 94 Z" fill="#b45309" stroke="#1c1917" stroke-width="3.5"/>
+  <path d="M94 68 Q128 54 162 68 L158 76 Q128 64 98 76 Z" fill="url(#goldTrim)" stroke="#1c1917" stroke-width="2.5"/>
+  <polygon points="128,53 135,66 128,74 121,66" fill="#38bdf8" stroke="#fef9c3" stroke-width="2"/>
+  <!-- Determined Eyes & Brow -->
+  <path d="M103 88 L119 91 M153 88 L137 91" stroke="#451a03" stroke-width="3.5" stroke-linecap="round"/>
+  <ellipse cx="111" cy="96" rx="6" ry="4.5" fill="#1e3a8a"/><circle cx="112" cy="95" r="2" fill="#93c5fd"/>
+  <ellipse cx="145" cy="96" rx="6" ry="4.5" fill="#1e3a8a"/><circle cx="146" cy="95" r="2" fill="#93c5fd"/>
+  <path d="M120 118 Q128 122 136 118" fill="none" stroke="#7c2d12" stroke-width="2.6" stroke-linecap="round"/>
+  <!-- Gothic Gold Arch Border -->
+  <path d="M14 246 L14 108 Q14 16 128 8 Q242 16 242 108 L242 246 Z" fill="none" stroke="url(#goldTrim)" stroke-width="5"/>
+</svg>

@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <radialGradient id="cathedralGlow" cx="50%" cy="32%" r="60%">
+      <stop offset="0%" stop-color="#312e81" stop-opacity="0.95"/>
+      <stop offset="40%" stop-color="#1e1b4b" stop-opacity="0.95"/>
+      <stop offset="75%" stop-color="#0f0b1e" stop-opacity="0.98"/>
+      <stop offset="100%" stop-color="#06070f"/>
+    </radialGradient>
+    <radialGradient id="roseCore" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#fef08a" stop-opacity="0.9"/>
+      <stop offset="28%" stop-color="#f59e0b" stop-opacity="0.55"/>
+      <stop offset="56%" stop-color="#be123c" stop-opacity="0.45"/>
+      <stop offset="82%" stop-color="#1d4ed8" stop-opacity="0.45"/>
+      <stop offset="100%" stop-color="#0f172a" stop-opacity="0.1"/>
+    </radialGradient>
+    <linearGradient id="pillar" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#090a14"/>
+      <stop offset="50%" stop-color="#1c1f36"/>
+      <stop offset="100%" stop-color="#070810"/>
+    </linearGradient>
+    <linearGradient id="beam" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#fde68a" stop-opacity="0.18"/>
+      <stop offset="100%" stop-color="#fde68a" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <rect width="1600" height="900" fill="url(#cathedralGlow)"/>
+  <!-- Giant Gothic Rose Window Centerpiece -->
+  <g transform="translate(800, 310)">
+    <circle r="275" fill="url(#roseCore)" stroke="#d4af37" stroke-width="5" opacity="0.82"/>
+    <circle r="235" fill="none" stroke="#0b0d18" stroke-width="10"/>
+    <circle r="170" fill="none" stroke="#d4af37" stroke-width="3" opacity="0.65"/>
+    <circle r="95" fill="none" stroke="#0b0d18" stroke-width="7"/>
+    <!-- 12 Stained-Glass Petals -->
+    <g stroke="#0b0d18" stroke-width="6">
+      <line x1="0" y1="-275" x2="0" y2="275"/>
+      <line x1="-275" y1="0" x2="275" y2="0"/>
+      <line x1="-194" y1="-194" x2="194" y2="194"/>
+      <line x1="-194" y1="194" x2="194" y2="-194"/>
+      <line x1="-137" y1="-238" x2="137" y2="238"/>
+      <line x1="-238" y1="-137" x2="238" y2="137"/>
+      <line x1="-137" y1="238" x2="137" y2="-238"/>
+      <line x1="-238" y1="137" x2="238" y2="-137"/>
+    </g>
+    <!-- Jewel Accent Medallions -->
+    <circle cx="0" cy="-205" r="20" fill="#fbbf24" opacity="0.55"/>
+    <circle cx="205" cy="0" r="20" fill="#38bdf8" opacity="0.55"/>
+    <circle cx="0" cy="205" r="20" fill="#c084fc" opacity="0.55"/>
+    <circle cx="-205" cy="0" r="20" fill="#fb7185" opacity="0.55"/>
+    <circle cx="145" cy="-145" r="18" fill="#34d399" opacity="0.5"/>
+    <circle cx="-145" cy="-145" r="18" fill="#f472b6" opacity="0.5"/>
+    <circle cx="145" cy="145" r="18" fill="#fb7185" opacity="0.5"/>
+    <circle cx="-145" cy="145" r="18" fill="#38bdf8" opacity="0.5"/>
+  </g>
+  <!-- Tall Side Lancet Stained-Glass Windows -->
+  <g opacity="0.45">
+    <path d="M160 840 L160 280 Q160 120 250 90 Q340 120 340 280 L340 840 Z" fill="#1e3a8a" stroke="#d4af37" stroke-width="4"/>
+    <path d="M160 440 L340 440 M160 620 L340 620 M250 90 L250 840" stroke="#090a14" stroke-width="7"/>
+    <path d="M1260 840 L1260 280 Q1260 120 1350 90 Q1440 120 1440 280 L1440 840 Z" fill="#7f1d1d" stroke="#d4af37" stroke-width="4"/>
+    <path d="M1260 440 L1440 440 M1260 620 L1440 620 M1350 90 L1350 840" stroke="#090a14" stroke-width="7"/>
+  </g>
+  <!-- Cathedral Light Beams -->
+  <polygon points="560,260 1040,260 1340,900 260,900" fill="url(#beam)"/>
+  <!-- Flanking Stone Gothic Pillars -->
+  <rect x="0" y="0" width="115" height="900" fill="url(#pillar)"/>
+  <rect x="385" y="0" width="64" height="900" fill="url(#pillar)" opacity="0.72"/>
+  <rect x="1151" y="0" width="64" height="900" fill="url(#pillar)" opacity="0.72"/>
+  <rect x="1485" y="0" width="115" height="900" fill="url(#pillar)"/>
+  <!-- Pointed Vault Ribs -->
+  <path d="M115 0 Q450 20 800 180 Q1150 20 1485 0" fill="none" stroke="#1e2238" stroke-width="18"/>
+  <path d="M115 0 Q450 20 800 180 Q1150 20 1485 0" fill="none" stroke="#d4af37" stroke-width="2" opacity="0.35"/>
+</svg>
