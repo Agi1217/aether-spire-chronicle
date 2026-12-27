@@ -859,13 +859,18 @@ window.AetherSpire = window.AetherSpire || {};
       const prog = this.heroProgress[baseHero.id] || { level: 1, exp: 0, skillLv: 1, skillExp: 0, evolved: false };
       const evolved = !!prog.evolved;
       const scaled = NS.getHeroStatsAtLevel(baseHero, prog.level, evolved);
-      const effCdMax = NS.getEffectiveSkillCd(baseHero, prog.skillLv, evolved);
+      const asc = (NS.CardAscension && typeof NS.CardAscension.getBonuses === 'function')
+        ? NS.CardAscension.getBonuses(baseHero.id)
+        : { tier: 0, hpPct: 0, atkPct: 0, cdReduce: 0, heroRuneBonus: 0, heroHealPct: 0, comboBonus: 0 };
+      const effCdMax = Math.max(1, NS.getEffectiveSkillCd(baseHero, prog.skillLv, evolved) - (asc.cdReduce || 0));
       const roleLabel = slotIndex === 0 ? '隊長' : slotIndex === 5 ? '戰友隊長' : '隊員';
-      const cdRed = (this.teamSynergy && this.teamSynergy.flags && this.teamSynergy.flags.startCdReduction) || 0;
+      const cdRed = ((this.teamSynergy && this.teamSynergy.flags && this.teamSynergy.flags.startCdReduction) || 0) + (asc.cdReduce || 0);
       return {
         ...baseHero,
         roleLabel,
         evolved,
+        ascensionTier: asc.tier || 0,
+        ascensionBonus: asc,
         baseHp: baseHero.hp,
         baseAtk: baseHero.atk,
         baseRcv: baseHero.rcv,
@@ -874,12 +879,12 @@ window.AetherSpire = window.AetherSpire || {};
         exp: prog.exp,
         skillLv: prog.skillLv,
         skillExp: prog.skillExp,
-        hp: scaled.hp,
-        atk: scaled.atk,
+        hp: Math.round(scaled.hp * (1 + (asc.hpPct || 0))),
+        atk: Math.round(scaled.atk * (1 + (asc.atkPct || 0))),
         rcv: scaled.rcv,
         cdMax: effCdMax,
-        // Authentic Tower of Saviors pacing: start at ~65% CD (min CD 2, synergetic min CD 1) so Wave 1 requires puzzling & charging skills!
-        cd: Math.max(1, Math.min(effCdMax, Math.max(2, Math.ceil(effCdMax * 0.65))) - Math.min(1, cdRed)),
+        // Authentic Tower of Saviors pacing: start at ~65% CD (min CD 2, synergetic/ascended min CD 1) so Wave 1 requires puzzling & charging skills!
+        cd: Math.max(1, Math.min(effCdMax, Math.max(2, Math.ceil(effCdMax * 0.65))) - Math.min(2, cdRed)),
         fatigueTurns: 0,
         _pendingFatigue: false,
         _usedHeroRuneThisTurn: false

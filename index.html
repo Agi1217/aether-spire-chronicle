@@ -16,7 +16,7 @@
   <noscript><link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Noto+Sans+TC:wght@500;700;900&family=Noto+Serif+TC:wght@500;700;900&display=swap" rel="stylesheet" /></noscript>
   <link rel="stylesheet" href="css/tokens.css?v=20261206_6" />
   <link rel="stylesheet" href="css/style.css?v=20261227_159" />
-  <link rel="stylesheet" href="css/sanctuary-theme.css?v=20261228_202" />
+  <link rel="stylesheet" href="css/sanctuary-theme.css?v=20261228_210" />
   <link rel="stylesheet" href="css/holo-card-3d.css?v=20261226_82" />
 </head>
 <body class="theme-ch1">
@@ -109,86 +109,86 @@
     </div>
   </section>
 
-  <!-- ==================== FLOATING GOTHIC SETTINGS & HUB POPOVER (100% GEMINI-PAINTED ICONS!) ==================== -->
+  <!-- ==================== MINIMAL ONE-SCREEN SETTINGS POPOVER (100% GEMINI AI ICONS, ZERO SCROLL!) ==================== -->
   <div id="battle-settings-backdrop" class="battle-settings-backdrop hidden" aria-hidden="true"></div>
-  <aside id="battle-settings-popover" class="battle-settings-popover is-gemini-settings hidden" role="dialog" aria-label="聖塔設置與功能選單">
-    <div class="bsp-header">
+  <aside id="battle-settings-popover" class="battle-settings-popover is-gemini-settings is-minimal-settings-v2 hidden" role="dialog" aria-label="聖塔設置">
+    <div class="bsp-header bsp-v2-head">
       <div id="btn-return-title" class="tos-brand-group bsp-brand-btn" role="button" tabindex="0" title="點擊返回遊戲開頭標題畫面">
         <div class="tos-logo-crest is-gemini-crest"><img class="bsp-crest-img" src="assets/title_ui/ts_ico_map_compass.webp?v=20261227_88" alt="星穹聖塔" draggable="false" loading="lazy" decoding="async" /></div>
         <div class="tos-brand-text">
-          <h1 class="tos-brand-title">星穹聖塔</h1>
+          <h1 class="tos-brand-title">星穹聖塔・設置</h1>
           <div id="chapter-pill" class="tos-stage-sub">灰燼邊境・1-1 聖塔外門</div>
         </div>
       </div>
-      <button id="btn-settings-close" type="button" class="gothic-btn bsp-close-btn" title="關閉設置選單">✕</button>
+      <button id="btn-settings-close" type="button" class="gothic-btn bsp-close-btn bsp-v2-close" title="關閉設置選單" aria-label="關閉設置選單">
+        <img class="bsp-close-ai-img" src="assets/ui_common/ico_close.webp?v=20261228_210" alt="關閉" draggable="false" />
+      </button>
     </div>
 
-    <div class="bsp-section-label">✦ 戰場情報與側邊欄</div>
-    <div class="bsp-battle-meta">
-      <span id="wave-badge" class="wave-badge">WAVE 1 / 2</span>
-      <span class="hud-time-chip" title="滑鼠轉珠可用秒數"><img class="bsp-ico-img" src="assets/settings_ui/set_ico_hourglass.webp?v=20261227_90" alt="" draggable="false" loading="lazy" decoding="async" /><strong id="move-time-badge">10.0 秒</strong></span>
-    </div>
-    <div class="element-wheel bsp-element-wheel is-gemini-wheel" title="屬性相剋：水剋火、火剋木、木剋水（1.5x）；光暗雙向互剋（1.5x）">
-      <span class="ew-gem"><img src="assets/elemental_gems/water_normal.png?v=20261227_192" alt="水" loading="lazy" decoding="async" /></span><span class="ew-arrow">▸</span>
-      <span class="ew-gem"><img src="assets/elemental_gems/fire_normal.png?v=20261227_192" alt="火" loading="lazy" decoding="async" /></span><span class="ew-arrow">▸</span>
-      <span class="ew-gem"><img src="assets/elemental_gems/wood_normal.png?v=20261227_192" alt="木" loading="lazy" decoding="async" /></span><span class="ew-arrow">▸</span>
-      <span class="ew-gem"><img src="assets/elemental_gems/water_normal.png?v=20261227_192" alt="水" loading="lazy" decoding="async" /></span><span class="ew-sep">|</span>
-      <span class="ew-gem"><img src="assets/elemental_gems/light_normal.png?v=20261227_192" alt="光" loading="lazy" decoding="async" /></span><span class="ew-arrow">◂▸</span>
-      <span class="ew-gem"><img src="assets/elemental_gems/dark_normal.png?v=20261227_192" alt="暗" loading="lazy" decoding="async" /></span>
-    </div>
-    <div class="bsp-tactical-actions">
-      <button id="btn-toggle-side-drawer" type="button" class="gothic-btn gold-btn bsp-drawer-btn is-collapsed" title="展開或收起右側戰術資訊與戰報側邊欄" aria-expanded="false"><img class="bsp-ico-img" src="assets/hub_ui/ico_daily_quest.webp?v=20261226_76" alt="" draggable="false" loading="lazy" decoding="async" />開啟戰術側邊欄（詳情／陣型／戰報）</button>
-      <button id="btn-hint" type="button" class="gothic-btn hud-hint-btn bsp-hint-btn" title="顯示推薦轉珠路線"><img class="bsp-ico-img" src="assets/hub_ui/seal_star.png?v=20261226_76" alt="" draggable="false" loading="lazy" decoding="async" />轉珠路線指引</button>
+    <div class="bsp-v2-group">
+      <div class="bsp-volume-panel bsp-v2-vols" aria-label="背景音樂與音效音量控制">
+        <label class="bsp-vol-row" for="slider-bgm-vol">
+          <button id="btn-bgm-ico-mute" type="button" class="bsp-vol-mute-btn" title="點擊靜音／恢復背景音樂" aria-label="切換背景音樂">
+            <img class="bsp-ico-img is-vol-ico" src="assets/title_ui/ts_ico_bgm.webp?v=20261227_88" alt="音樂" loading="lazy" decoding="async" />
+          </button>
+          <span class="bsp-vol-name">背景音樂</span>
+          <input id="slider-bgm-vol" class="bsp-vol-slider" type="range" min="0" max="100" step="1" value="75" aria-label="背景音樂音量" />
+          <span id="val-bgm-vol" class="bsp-vol-pct">75%</span>
+        </label>
+        <label class="bsp-vol-row" for="slider-sfx-vol">
+          <button id="btn-sfx-ico-mute" type="button" class="bsp-vol-mute-btn" title="點擊靜音／恢復遊戲音效" aria-label="切換遊戲音效">
+            <img class="bsp-ico-img is-vol-ico" src="assets/settings_ui/set_ico_speaker.webp?v=20261227_90" alt="音效" loading="lazy" decoding="async" />
+          </button>
+          <span class="bsp-vol-name">遊戲音效</span>
+          <input id="slider-sfx-vol" class="bsp-vol-slider" type="range" min="0" max="100" step="1" value="85" aria-label="遊戲音效音量" />
+          <span id="val-sfx-vol" class="bsp-vol-pct">85%</span>
+        </label>
+      </div>
+
+      <div class="bsp-v2-toggles">
+        <button id="btn-toggle-story" type="button" class="gothic-btn tos-icon-btn bsp-v2-toggle-btn" title="開關關卡之間過場劇情對話">
+          <img class="bsp-ico-img" src="assets/hub_ui/nav_compendium.webp?v=20261226_76" alt="" draggable="false" loading="lazy" decoding="async" /><span>過場劇情：<b>開</b></span>
+        </button>
+        <button id="btn-vfx-quality" type="button" class="gothic-btn tos-icon-btn bsp-v2-toggle-btn" title="切換戰鬥特效畫質（手機建議標準）">
+          <img class="bsp-ico-img" src="assets/ui_common/ico_vfx.webp?v=20261228_210" alt="" draggable="false" loading="lazy" decoding="async" /><span>特效：<b>標準</b></span>
+        </button>
+      </div>
     </div>
 
-    <div class="bsp-section-label">✦ 聖塔傳送選單</div>
-    <nav class="bsp-nav-grid" aria-label="聖塔主功能">
-      <button id="btn-chapters" type="button" class="gothic-btn tos-nav-pill nav-map bsp-menu-btn">
-        <img class="bsp-ico-img" src="assets/title_ui/ts_ico_map_compass.webp?v=20261227_88" alt="" draggable="false" loading="lazy" decoding="async" />世界地圖
+    <div class="bsp-v2-grid" aria-label="快捷系統操作">
+      <button id="btn-restart" type="button" class="gothic-btn tos-icon-btn bsp-v2-tile" title="重新挑戰本關">
+        <img class="bsp-ico-img" src="assets/settings_ui/set_ico_restart.webp?v=20261227_90" alt="" draggable="false" loading="lazy" decoding="async" />
+        <span>重試本關</span>
       </button>
-      <button id="btn-party-quick" type="button" class="gothic-btn tos-nav-pill nav-party bsp-menu-btn">
-        <img class="bsp-ico-img" src="assets/title_ui/ts_ico_party_shield.webp?v=20261227_88" alt="" draggable="false" loading="lazy" decoding="async" />背包編隊
+      <button id="btn-chapters" type="button" class="gothic-btn tos-nav-pill nav-map bsp-v2-tile" title="返回世界地圖">
+        <img class="bsp-ico-img" src="assets/title_ui/ts_ico_map_compass.webp?v=20261227_88" alt="" draggable="false" loading="lazy" decoding="async" />
+        <span>返回地圖</span>
       </button>
-      <button id="btn-card-dex" type="button" class="gothic-btn tos-nav-pill nav-dex bsp-menu-btn" title="瀏覽背包所有 120 張卡片編號與點擊放大預覽">
-        <img class="bsp-ico-img" src="assets/settings_ui/set_ico_cards.webp?v=20261227_90" alt="" draggable="false" loading="lazy" decoding="async" />卡片一覽
+      <button id="btn-open-save-slots" type="button" class="gothic-btn gold-btn bsp-v2-tile" title="開啟 3 個獨立儲存槽：手動存檔、讀取進度或開新局">
+        <img class="bsp-ico-img" src="assets/settings_ui/set_ico_save.webp?v=20261227_90" alt="" draggable="false" loading="lazy" decoding="async" />
+        <span>存檔（<em id="bsp-active-slot-label">槽位 1</em>）</span>
       </button>
-      <button id="btn-backpack" type="button" class="gothic-btn tos-nav-pill nav-bag bsp-menu-btn">
-        <img class="bsp-ico-img" src="assets/gacha_crystal/crystal_hero_violet.webp?v=20261226_87" alt="" draggable="false" loading="lazy" decoding="async" />融合進化 <span id="backpack-count-badge" class="bp-count-pill">0</span>
+      <button id="btn-exit-game" type="button" class="gothic-btn danger-subtle-btn bsp-v2-tile bsp-exit-btn" title="自動存檔並關閉分頁退出遊戲">
+        <img class="bsp-ico-img" src="assets/settings_ui/set_ico_exit.png?v=20261227_163" alt="" draggable="false" loading="lazy" decoding="async" />
+        <span>結束遊戲</span>
       </button>
-      <button id="btn-open-gacha" type="button" class="gothic-btn tos-nav-pill nav-gacha bsp-menu-btn" title="開啟古神封印抽卡壇">
-        <img class="bsp-ico-img" src="assets/hub_ui/ico_gacha_orb.webp?v=20261226_76" alt="" draggable="false" loading="lazy" decoding="async" />古神召喚 <span id="magic-stone-badge" class="stone-pill"><img class="magic-stone-ico bsp-stone-mini" src="assets/gacha_crystal/magic_stone_crystal.webp?v=20261227_145" alt="魔法石" draggable="false" loading="lazy" decoding="async" />15</span>
-      </button>
-      <button id="btn-bsp-tower" type="button" class="gothic-btn tos-nav-pill nav-tower bsp-menu-btn" title="挑戰 15 層 Roguelike 古代聖遺物爬塔">
-        <img class="bsp-ico-img" src="assets/hub_ui/ico_endless_tower.png?v=20261226_76" alt="" draggable="false" loading="lazy" decoding="async" />無盡星穹塔
-      </button>
-    </nav>
+    </div>
 
-    <div class="bsp-section-label">系統與音訊設置</div>
-    <div id="bgm-now-playing" class="bgm-now-playing bsp-bgm-bar">灰燼邊境・黑鐵攻城戰鼓進行曲</div>
-    <div class="bsp-utils-grid">
-      <button id="btn-bgm" type="button" class="gothic-btn tos-icon-btn bsp-util-btn" title="開關背景音樂"><img class="bsp-ico-img" src="assets/title_ui/ts_ico_bgm.webp?v=20261227_88" alt="" draggable="false" loading="lazy" decoding="async" />音樂：開</button>
-      <button id="btn-mute" type="button" class="gothic-btn tos-icon-btn bsp-util-btn" title="開關遊戲音效"><img class="bsp-ico-img" src="assets/settings_ui/set_ico_speaker.webp?v=20261227_90" alt="" draggable="false" loading="lazy" decoding="async" />音效：開</button>
-      <button id="btn-restart" type="button" class="gothic-btn tos-icon-btn bsp-util-btn" title="重新挑戰本關"><img class="bsp-ico-img" src="assets/settings_ui/set_ico_restart.webp?v=20261227_90" alt="" draggable="false" loading="lazy" decoding="async" />重試本關</button>
+    <!-- Hidden compatibility hooks for legacy listeners (zero visual clutter!) -->
+    <div class="hidden" aria-hidden="true">
+      <span id="wave-badge">WAVE 1 / 2</span>
+      <strong id="move-time-badge">10.0 秒</strong>
+      <div id="bgm-now-playing"></div>
+      <button id="btn-toggle-side-drawer" type="button"></button>
+      <button id="btn-hint" type="button"></button>
+      <button id="btn-party-quick" type="button"></button>
+      <button id="btn-card-dex" type="button"></button>
+      <button id="btn-backpack" type="button"><span id="backpack-count-badge">0</span></button>
+      <button id="btn-open-gacha" type="button"><span id="magic-stone-badge">15</span></button>
+      <button id="btn-bsp-tower" type="button"></button>
+      <button id="btn-bgm" type="button">音樂：開</button>
+      <button id="btn-mute" type="button">音效：開</button>
     </div>
-    <div class="bsp-volume-panel" aria-label="背景音樂與音效音量控制">
-      <label class="bsp-vol-row" for="slider-bgm-vol">
-        <span class="bsp-vol-label"><img class="bsp-ico-img is-vol-ico" src="assets/title_ui/ts_ico_bgm.webp?v=20261227_88" alt="" loading="lazy" decoding="async" />背景音樂</span>
-        <input id="slider-bgm-vol" class="bsp-vol-slider" type="range" min="0" max="100" step="1" value="75" aria-label="背景音樂音量" />
-        <span id="val-bgm-vol" class="bsp-vol-pct">75%</span>
-      </label>
-      <label class="bsp-vol-row" for="slider-sfx-vol">
-        <span class="bsp-vol-label"><img class="bsp-ico-img is-vol-ico" src="assets/settings_ui/set_ico_speaker.webp?v=20261227_90" alt="" loading="lazy" decoding="async" />遊戲音效</span>
-        <input id="slider-sfx-vol" class="bsp-vol-slider" type="range" min="0" max="100" step="1" value="85" aria-label="遊戲音效音量" />
-        <span id="val-sfx-vol" class="bsp-vol-pct">85%</span>
-      </label>
-    </div>
-    <button id="btn-toggle-story" type="button" class="gothic-btn tos-icon-btn bsp-story-toggle-btn" title="開關關卡之間過場劇情對話">
-      <img class="bsp-ico-img" src="assets/hub_ui/nav_compendium.webp?v=20261226_76" alt="" draggable="false" loading="lazy" decoding="async" />關卡過場劇情：<b>開</b>
-    </button>
-    <button id="btn-open-save-slots" type="button" class="gothic-btn gold-btn bsp-save-slot-btn" title="開啟 3 個獨立儲存槽：手動存檔、讀取進度或開新局">
-      <img class="bsp-ico-img" src="assets/settings_ui/set_ico_save.webp?v=20261227_90" alt="" draggable="false" loading="lazy" decoding="async" />存檔管理與切換槽位（目前：<span id="bsp-active-slot-label">儲存槽 1</span>）
-    </button>
-    <button id="btn-exit-game" type="button" class="gothic-btn danger-subtle-btn bsp-reset-btn bsp-exit-btn" title="自動存檔並關閉分頁退出遊戲"><img class="bsp-ico-img" src="assets/settings_ui/set_ico_exit.png?v=20261227_163" alt="" draggable="false" loading="lazy" decoding="async" />結束遊戲</button>
   </aside>
 
   <main id="stage-frame" class="app-shell tos-layout is-side-collapsed">
@@ -447,13 +447,13 @@
 
   <!-- Boss Warning & Phase 2 Awakening Full-Screen Dramatic Banner -->
   <div id="boss-warning-overlay" class="boss-warning-overlay hidden" aria-hidden="true">
-    <div class="bw-stripe bw-top">⚠ WARNING ⚠ WARNING ⚠ WARNING ⚠ WARNING ⚠</div>
+    <div class="bw-stripe bw-top"><img class="ui-btn-ai-ico" src="assets/ui_common/ico_warn.webp?v=20261228_210" alt="" /> WARNING <img class="ui-btn-ai-ico" src="assets/ui_common/ico_warn.webp?v=20261228_210" alt="" /> WARNING <img class="ui-btn-ai-ico" src="assets/ui_common/ico_warn.webp?v=20261228_210" alt="" /></div>
     <div class="bw-core">
       <div id="bw-kicker" class="bw-kicker">BOSS APPROACHING</div>
       <div id="bw-title" class="bw-title">魔王降臨</div>
       <div id="bw-sub" class="bw-sub">準備迎接終極試煉！</div>
     </div>
-    <div class="bw-stripe bw-bot">⚠ WARNING ⚠ WARNING ⚠ WARNING ⚠ WARNING ⚠</div>
+    <div class="bw-stripe bw-bot"><img class="ui-btn-ai-ico" src="assets/ui_common/ico_warn.webp?v=20261228_210" alt="" /> WARNING <img class="ui-btn-ai-ico" src="assets/ui_common/ico_warn.webp?v=20261228_210" alt="" /> WARNING <img class="ui-btn-ai-ico" src="assets/ui_common/ico_warn.webp?v=20261228_210" alt="" /></div>
   </div>
 
   <!-- ==================== MODAL 0: CLASSIC PORTRAIT WORLD MAP & FULL SUB-SCREENS ==================== -->
@@ -461,11 +461,11 @@
     <div id="hub-modal-card" class="gothic-modal chapter-modal-card tos-hub-portrait">
       <!-- Dedicated Full Sub-Screen Top Bar (visible in 隊伍 / 背包 / 召喚 / 圖鑑; Top-Left Back to World Map!) -->
       <div id="hub-subscreen-bar" class="hub-subscreen-bar hidden">
-        <button id="btn-hub-back-to-map" type="button" class="gothic-btn gold-btn hub-back-map-btn" title="返回世界地圖">◀ 返回世界地圖</button>
+        <button id="btn-hub-back-to-map" type="button" class="gothic-btn gold-btn hub-back-map-btn" title="返回世界地圖"><img class="ui-btn-ai-ico" src="assets/ui_common/ico_back.webp?v=20261228_210" alt="" draggable="false" />返回世界地圖</button>
         <strong id="hub-subscreen-title" class="hub-subscreen-title">背包編隊</strong>
         <div class="hub-subscreen-right">
           <span class="hub-stone-pill"><img class="magic-stone-ico" src="assets/gacha_crystal/magic_stone_crystal.webp?v=20261227_145" alt="魔法石" draggable="false" loading="lazy" decoding="async" /> <b id="hub-sub-stones">15</b></span>
-          <button id="btn-sub-settings" type="button" class="gothic-btn thb-gear-btn" title="開啟設定選單">⚙</button>
+          <button id="btn-sub-settings" type="button" class="gothic-btn thb-gear-btn" title="開啟設定選單" aria-label="開啟設定選單"><img class="ui-btn-ai-ico" src="assets/ui_common/ico_gear.webp?v=20261228_210" alt="設定" draggable="false" /></button>
         </div>
       </div>
 
@@ -656,7 +656,7 @@
               <img id="world-map-img" src="assets/world_map_v2/world_map_lower_v2.jpg?v=20261227_157" alt="星穹聖塔世界地圖" class="world-map-img" loading="lazy" decoding="async" />
               <div class="cwm-topbar is-wm-v2-topbar">
                 <button id="btn-realm-lower" type="button" class="realm-tab-btn is-shield-tab active"><span>1~5 封印</span></button>
-                <button id="btn-back-celestial-hub" type="button" class="cwm-back-btn is-dragon-banner"><span>◀ 返回聖塔主大廳</span></button>
+                <button id="btn-back-celestial-hub" type="button" class="cwm-back-btn is-dragon-banner"><span><img class="ui-pill-ai-ico" src="assets/ui_common/ico_back.webp?v=20261228_210" alt="" />返回聖塔主大廳</span></button>
                 <button id="btn-realm-upper" type="button" class="realm-tab-btn is-shield-tab"><span>6~10 封印</span></button>
               </div>
               <svg class="world-map-leylines is-wm-v2-lines" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
@@ -678,7 +678,7 @@
         <!-- Sub-view A2: Selected Region 10-Stage List -->
         <div id="world-map-region-detail" class="world-map-region-detail hidden">
           <div class="region-detail-topbar">
-            <button id="btn-back-world-map" type="button" class="gothic-btn secondary-btn">◀ 返回世界地圖</button>
+            <button id="btn-back-world-map" type="button" class="gothic-btn secondary-btn"><img class="ui-pill-ai-ico" src="assets/ui_common/ico_back.webp?v=20261228_210" alt="" />返回世界地圖</button>
             <div id="chapter-tabs" class="chapter-tabs compact-tabs"></div>
           </div>
           <div id="chapter-boss-banner" class="chapter-boss-banner"></div>
@@ -726,7 +726,7 @@
             </div>
             <div class="cfb-group" id="fusion-s1-rarity-filters" role="group" aria-label="主卡稀有度篩選">
               <button type="button" class="dex-pill active" data-rarity="all">全稀有度</button>
-              <button type="button" class="dex-pill rar-bg" data-rarity="blackgold">👑 黑金</button>
+              <button type="button" class="dex-pill rar-bg" data-rarity="blackgold"><img class="ui-pill-ai-ico" src="assets/ui_common/ico_crown.webp?v=20261228_210" alt="" />黑金</button>
               <button type="button" class="dex-pill rar-ssr" data-rarity="ssr">SSR</button>
               <button type="button" class="dex-pill rar-sr" data-rarity="sr">SR</button>
               <button type="button" class="dex-pill rar-r" data-rarity="r">R</button>
@@ -734,14 +734,14 @@
             <div class="cfb-sort-box">
               <label for="fusion-s1-sort" class="cfb-sort-label">排序</label>
               <select id="fusion-s1-sort" class="cfb-sort-select" aria-label="主卡排序方式">
-                <option value="default">✨ 上陣優先</option>
-                <option value="rarity">👑 稀有度</option>
-                <option value="level">⬆ 等級 (Lv)</option>
-                <option value="skill">⚡ 技能強度</option>
-                <option value="skillLv">🔥 技能等級</option>
-                <option value="atk">⚔ 攻擊力</option>
-                <option value="power">🛡 綜合戰力</option>
-                <option value="cardNo">🔢 卡片編號</option>
+                <option value="default">上陣優先</option>
+                <option value="rarity">稀有度</option>
+                <option value="level">等級 (Lv)</option>
+                <option value="skill">技能強度</option>
+                <option value="skillLv">技能等級</option>
+                <option value="atk">攻擊力</option>
+                <option value="power">綜合戰力</option>
+                <option value="cardNo">卡片編號</option>
               </select>
               <button id="fusion-s1-dir" type="button" class="cfb-dir-btn" title="切換升冪／降冪排列">↓ 高→低</button>
             </div>
@@ -755,7 +755,7 @@
             <div class="fusion-left">
               <div class="fusion-left-topbar">
                 <span class="fusion-sec-title" style="margin:0;">✦ 已選強化主卡</span>
-                <button id="btn-fusion-change-main" type="button" class="gothic-btn mini-sec-btn">◀ 重選主卡</button>
+                <button id="btn-fusion-change-main" type="button" class="gothic-btn mini-sec-btn"><img class="ui-btn-ai-ico" src="assets/ui_common/ico_back.webp?v=20261228_210" alt="" />重選主卡</button>
               </div>
               <div id="fusion-target-preview" class="fusion-target-preview"></div>
               <div class="fusion-tray-box">
@@ -771,14 +771,14 @@
                 <span class="fusion-sec-title" style="margin:0;">✦ 步驟 ②：點選要犧牲融合的卡片（最多 10 張・同屬 1.5× 經驗 / 2× 技經）</span>
                 <div class="fusion-quick-btns">
                   <span id="fusion-s2-count" class="card-filter-count">顯示 0 / 0 種</span>
-                  <button id="btn-fusion-auto" type="button" class="gothic-btn mini-gold-btn">✨ 一鍵選10張</button>
+                  <button id="btn-fusion-auto" type="button" class="gothic-btn mini-gold-btn"><img class="ui-pill-ai-ico" src="assets/ui_common/ico_star.webp?v=20261228_210" alt="" />一鍵選10張</button>
                   <button id="btn-fusion-clear" type="button" class="gothic-btn mini-sec-btn">清空</button>
                 </div>
               </div>
               <div class="card-filter-bar is-compact" id="fusion-s2-toolbar" aria-label="融合素材篩選與排序">
                 <div class="cfb-group" id="fusion-s2-el-filters" role="group" aria-label="素材屬性篩選">
                   <button type="button" class="dex-pill active" data-el="all">全屬</button>
-                  <button type="button" class="dex-pill el-same" data-el="same">★同屬</button>
+                  <button type="button" class="dex-pill el-same" data-el="same"><img class="ui-pill-ai-ico" src="assets/ui_common/ico_star.webp?v=20261228_210" alt="" />同屬</button>
                   <button type="button" class="dex-pill el-w" data-el="water">水</button>
                   <button type="button" class="dex-pill el-f" data-el="fire">火</button>
                   <button type="button" class="dex-pill el-g" data-el="wood">木</button>
@@ -794,13 +794,13 @@
                 </div>
                 <div class="cfb-sort-box">
                   <select id="fusion-s2-sort" class="cfb-sort-select" aria-label="素材排序方式">
-                    <option value="default">★ 同屬經驗優先</option>
-                    <option value="exp">📈 角色經驗</option>
-                    <option value="skillExp">🔥 技能經驗</option>
-                    <option value="rarity">👑 稀有度</option>
-                    <option value="skill">⚡ 技能強度</option>
-                    <option value="count">📦 持有數量</option>
-                    <option value="cardNo">🔢 卡片編號</option>
+                    <option value="default">同屬經驗優先</option>
+                    <option value="exp">角色經驗</option>
+                    <option value="skillExp">技能經驗</option>
+                    <option value="rarity">稀有度</option>
+                    <option value="skill">技能強度</option>
+                    <option value="count">持有數量</option>
+                    <option value="cardNo">卡片編號</option>
                   </select>
                   <button id="fusion-s2-dir" type="button" class="cfb-dir-btn" title="切換升冪／降冪排列">↓ 高→低</button>
                 </div>
@@ -855,7 +855,7 @@
             </div>
             <div class="cfb-group" id="tb-rarity-filters" role="group" aria-label="編隊稀有度篩選">
               <button type="button" class="dex-pill active" data-rarity="all">全稀有度</button>
-              <button type="button" class="dex-pill rar-bg" data-rarity="blackgold">👑 黑金</button>
+              <button type="button" class="dex-pill rar-bg" data-rarity="blackgold"><img class="ui-pill-ai-ico" src="assets/ui_common/ico_crown.webp?v=20261228_210" alt="" />黑金</button>
               <button type="button" class="dex-pill rar-ssr" data-rarity="ssr">SSR</button>
               <button type="button" class="dex-pill rar-sr" data-rarity="sr">SR</button>
               <button type="button" class="dex-pill rar-r" data-rarity="r">R</button>
@@ -863,14 +863,14 @@
             <div class="cfb-sort-box">
               <label for="tb-sort-select" class="cfb-sort-label">排序</label>
               <select id="tb-sort-select" class="cfb-sort-select" aria-label="編隊卡片排序方式">
-                <option value="default">✨ 上陣優先</option>
-                <option value="rarity">👑 稀有度</option>
-                <option value="level">⬆ 等級 (Lv)</option>
-                <option value="skill">⚡ 技能強度</option>
-                <option value="skillLv">🔥 技能等級</option>
-                <option value="atk">⚔ 攻擊力</option>
-                <option value="power">🛡 綜合戰力</option>
-                <option value="cardNo">🔢 卡片編號</option>
+                <option value="default">上陣優先</option>
+                <option value="rarity">稀有度</option>
+                <option value="level">等級 (Lv)</option>
+                <option value="skill">技能強度</option>
+                <option value="skillLv">技能等級</option>
+                <option value="atk">攻擊力</option>
+                <option value="power">綜合戰力</option>
+                <option value="cardNo">卡片編號</option>
               </select>
               <button id="tb-sort-dir" type="button" class="cfb-dir-btn" title="切換升冪／降冪排列">↓ 高→低</button>
             </div>
@@ -1025,8 +1025,8 @@
   <div id="hub-utility-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="聖塔功能面板">
     <div class="gothic-modal hub-utility-card">
       <div class="hum-header">
-        <strong id="hum-title">📜 每日任務</strong>
-        <button id="btn-hum-close" type="button" class="gothic-btn secondary-btn hum-close-btn">✕ 關閉</button>
+        <strong id="hum-title"><img class="ui-btn-ai-ico" src="assets/ui_common/ico_calendar.webp?v=20261228_210" alt="" />每日任務</strong>
+        <button id="btn-hum-close" type="button" class="gothic-btn secondary-btn hum-close-btn"><img class="ui-btn-ai-ico" src="assets/ui_common/ico_close.webp?v=20261228_210" alt="" />關閉</button>
       </div>
       <div id="hum-body" class="hum-body"></div>
     </div>
@@ -1081,7 +1081,7 @@
 
         <!-- Subtle Back Chip (bottom-left) + Glowing Diamond Pointer Next Pin (bottom-right) -->
         <div class="vn-bottom-bar">
-          <button id="btn-story-prev" type="button" class="vn-prev-chip" disabled>◀ 上一句</button>
+          <button id="btn-story-prev" type="button" class="vn-prev-chip" disabled><img class="ui-pill-ai-ico" src="assets/ui_common/ico_back.webp?v=20261228_210" alt="" />上一句</button>
           <button id="btn-story-next" type="button" class="vn-next-pin-btn" aria-label="繼續對話">
             <img id="story-typing-caret" class="vn-next-pin-img" src="assets/story_ui/vn_btn_next_pin.png?v=20261227_166" alt="繼續" draggable="false" loading="lazy" decoding="async" />
           </button>
@@ -1577,7 +1577,7 @@
   <script defer src="js/black-gold-rework.js?v=20261227_178"></script>
   <script defer src="js/stage-story.js?v=20261227_194"></script>
   <script defer src="js/card-lore.js"></script>
-  <script defer src="js/ui-icons.js?v=20261227_145"></script>
+  <script defer src="js/ui-icons.js?v=20261228_210"></script>
   <script defer src="js/world-map-art.js?v=20261227_157"></script>
   <script defer src="js/audio-manifest.js?v=20261227_138"></script>
   <script defer src="js/audio.js?v=20261227_132"></script>
@@ -1591,8 +1591,12 @@
   <script defer src="js/enemy-intent.js?v=20261227_178"></script>
   <script defer src="js/archetypes.js?v=20261206_8"></script>
   <script defer src="js/endless-tower.js?v=20261207_27"></script>
-  <script defer src="js/battle-status.js?v=20261227_192"></script>
-  <script defer src="js/team-presets-crafts.js?v=20261227_186"></script>
+  <script defer src="js/battle-status.js?v=20261228_210"></script>
+  <script defer src="js/team-presets-crafts.js?v=20261228_210"></script>
+  <script defer src="js/battle-juice-vfx.js?v=20261228_210"></script>
+  <script defer src="js/card-ascension.js?v=20261228_210"></script>
+  <script defer src="js/daily-trials.js?v=20261228_210"></script>
+  <script defer src="js/achievements.js?v=20261228_210"></script>
   <script defer src="js/skill-search-training.js?v=20261227_185"></script>
   <script defer src="js/battle-inspector-ux.js?v=20261227_183"></script>
   <script defer src="js/vn-cutout-metrics.js?v=20261227_189"></script>
@@ -1607,7 +1611,8 @@
     </div>
   </div>
 
-  <script defer src="js/game.js?v=20261228_202"></script>
+  <script defer src="js/game.js?v=20261228_210"></script>
+  <script defer src="js/meta-hub-integration.js?v=20261228_210"></script>
   <script defer src="js/holo-card-3d.js?v=20261227_191"></script>
 </body>
 </html>

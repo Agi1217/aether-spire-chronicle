@@ -16,21 +16,16 @@ window.AetherSpire = window.AetherSpire || {};
   NS.TEAM_PRESET_COUNT = PRESET_COUNT;
 
   function craftSvg(kind) {
-    switch (kind) {
-      case 'sword':
-        return '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="#fde047" d="M19.8 3.2l-5.6 1.2L5.5 13.1l-2.3-.5-1.1 1.1 3.3 3.3-2.5 2.5 1.4 1.4 2.5-2.5 3.3 3.3 1.1-1.1-.5-2.3 8.7-8.7 1.2-5.6-.8-.8zm-8.5 11.4l-1.9-1.9 6.2-6.2 1.9 1.9-6.2 6.2z"/></svg>';
-      case 'clock':
-        return '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="#67e8f9" d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2zm0 18a8 8 0 1 1 8-8 8 8 0 0 1-8 8zm1-13h-2v6l5 3 1-1.7-4-2.3z"/></svg>';
-      case 'shield':
-        return '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="#6ee7b7" d="M12 2L4 5v6.1c0 5 3.4 9.7 8 10.9 4.6-1.2 8-5.9 8-10.9V5l-8-3zm0 17.9c-3.4-1-6-4.7-6-8.8V6.4l6-2.2 6 2.2v4.7c0 4.1-2.6 7.8-6 8.8z"/><path fill="#a7f3d0" d="M11 8h2v3h3v2h-3v3h-2v-3H8v-2h3z"/></svg>';
-      case 'fang':
-        return '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="#fb923c" d="M12 2c2.5 3.6 6 6.2 6 11a6 6 0 1 1-12 0c0-2.6 1.2-5 2.7-6.8-.2 2 .8 3.6 2 4.1C11.4 7.7 12.2 5 12 2zm0 16a3 3 0 0 0 3-3c0-1.5-.8-2.9-1.9-4.1-.4 1.3-1.2 2.2-2.2 2.6-.5-1.1-.7-2.2-.6-3.2A5.3 5.3 0 0 0 9 15a3 3 0 0 0 3 3z"/></svg>';
-      case 'chalice':
-        return '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="#e879f9" d="M6 3h12v3a5.9 5.9 0 0 1-5 5.9V16h4v2H7v-2h4v-4.1A5.9 5.9 0 0 1 6 6V3zm2 2v1a4 4 0 0 0 8 0V5H8z"/><circle cx="12" cy="8" r="1.4" fill="#fef08a"/></svg>';
-      case 'grimoire':
-      default:
-        return '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="#a78bfa" d="M5 3a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14v-2H5V5h1v12h13a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2H5zm7 3.2l1.2 2.5 2.8.4-2 2 .5 2.7-2.5-1.3-2.5 1.3.5-2.7-2-2 2.8-.4L12 6.2z"/></svg>';
-    }
+    const map = {
+      sword: 'craft_excalibur.webp',
+      clock: 'craft_chronos.webp',
+      shield: 'craft_aegis.webp',
+      fang: 'craft_dragonfang.webp',
+      chalice: 'craft_echo.webp',
+      grimoire: 'craft_abyss.webp'
+    };
+    const file = map[kind] || 'craft_excalibur.webp';
+    return `<img class="craft-ai-ico-img" src="assets/craft_icons/${file}?v=20261228_210" alt="${kind}" draggable="false" loading="lazy" decoding="async" />`;
   }
 
   // 6 Distinct Armed Dragon Crafts (可裝備武裝龍刻)
@@ -349,7 +344,7 @@ window.AetherSpire = window.AetherSpire || {};
           game.activeTeamPresetIdx = idx;
           NS.saveTeamPresets(game.teamPresets);
           if (game._writeSaveSlot) game._writeSaveSlot();
-          if (game.log) game.log(`💾 已將目前隊伍儲存至預設 ${idx + 1}【${target.name}】！`, 'gold');
+          if (game.log) game.log(`已將目前隊伍儲存至預設 ${idx + 1}【${target.name}】！`, 'gold');
           game._renderHubPartyView();
           return;
         }
@@ -379,7 +374,7 @@ window.AetherSpire = window.AetherSpire || {};
         NS.saveTeamPresets(game.teamPresets);
         if (game._writeSaveSlot) game._writeSaveSlot();
         if (NS.sound && typeof NS.sound.fusionSuccess === 'function') NS.sound.fusionSuccess();
-        if (game.log) game.log(`💾 已覆寫儲存至預設 ${idx + 1}【${p.name}】（含武裝龍刻配置）！`, 'gold');
+        if (game.log) game.log(`已覆寫儲存至預設 ${idx + 1}【${p.name}】（含武裝龍刻配置）！`, 'gold');
         game._renderHubPartyView();
       });
     }

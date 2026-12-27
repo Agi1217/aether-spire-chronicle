@@ -6,27 +6,30 @@
 window.AetherSpire = window.AetherSpire || {};
 
 (function (NS) {
+  const STATUS_ICO_VER = '20261228_210';
+  const sImg = (file, alt) =>
+    `<img class="status-ai-ico-img" src="assets/status_icons/${file}?v=${STATUS_ICO_VER}" alt="${alt}" draggable="false" loading="lazy" decoding="async" />`;
   const ICONS = {
-    atk_up: `<svg viewBox="0 0 24 24" fill="none"><path d="M5 19L16 8M13 5l6 6M15 4l5 1-1 5M7 15l2 2" stroke="#fef08a" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/><path d="M19 19L9 9" stroke="#fb923c" stroke-width="1.8" stroke-linecap="round"/></svg>`,
-    el_up: `<svg viewBox="0 0 24 24" fill="none"><path d="M12 2.5l2.4 6.1 6.1 2.4-6.1 2.4L12 19.5l-2.4-6.1L3.5 11l6.1-2.4L12 2.5z" fill="#fde047" stroke="#ffffff" stroke-width="1.2"/></svg>`,
-    dmg_red: `<svg viewBox="0 0 24 24" fill="none"><path d="M12 3L5 6v6c0 4.6 3 8.1 7 9.5 4-1.4 7-4.9 7-9.5V6l-7-3z" fill="rgba(56,189,248,0.28)" stroke="#7dd3fc" stroke-width="2"/><path d="M12 7v8M8.5 11h7" stroke="#e0f2fe" stroke-width="2" stroke-linecap="round"/></svg>`,
-    pierce_shield: `<svg viewBox="0 0 24 24" fill="none"><path d="M12 3L6 6v5.5c0 3.7 2.4 6.8 6 8.2 3.6-1.4 6-4.5 6-8.2V6l-6-3z" stroke="#f59e0b" stroke-width="1.8" stroke-dasharray="3 2"/><path d="M4 20L20 4M15 4h5v5" stroke="#fef08a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
-    time_ext: `<svg viewBox="0 0 24 24" fill="none"><path d="M7 3h10M7 21h10M8 3v4l4 4-4 4v6M16 3v4l-4 4 4 4v6" stroke="#93c5fd" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="12" cy="17" r="1.5" fill="#fef08a"/></svg>`,
-    combo_add: `<svg viewBox="0 0 24 24" fill="none"><path d="M4 13l5-9 2.5 5H17l-6 11 1.5-6H4z" fill="rgba(250,204,21,0.35)" stroke="#fde047" stroke-width="1.9" stroke-linejoin="round"/><path d="M18 5v4M16 7h4" stroke="#ffffff" stroke-width="1.9" stroke-linecap="round"/></svg>`,
-    regen: `<svg viewBox="0 0 24 24" fill="none"><path d="M12 20s-7-4.5-7-10a4 4 0 017-2.6A4 4 0 0119 10c0 5.5-7 10-7 10z" fill="rgba(52,211,153,0.35)" stroke="#6ee7b7" stroke-width="1.9"/><path d="M12 8.5v5M9.5 11h5" stroke="#ecfdf5" stroke-width="2" stroke-linecap="round"/></svg>`,
-    vamp: `<svg viewBox="0 0 24 24" fill="none"><path d="M12 3.5C9 8 6.5 10.8 6.5 14a5.5 5.5 0 0011 0c0-3.2-2.5-6-5.5-10.5z" fill="rgba(244,63,94,0.45)" stroke="#fda4af" stroke-width="1.9"/><path d="M9.5 14.5a2.5 2.5 0 002.5 2.5" stroke="#ffffff" stroke-width="1.7" stroke-linecap="round"/></svg>`,
-    double_strike: `<svg viewBox="0 0 24 24" fill="none"><path d="M4 17L15 6M9 20L20 9" stroke="#facc15" stroke-width="2.4" stroke-linecap="round"/><path d="M11 6h4v4M16 9h4v4" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
-    drop_up: `<svg viewBox="0 0 24 24" fill="none"><circle cx="8" cy="8" r="3" fill="#fb923c"/><circle cx="16" cy="7" r="2.5" fill="#fde047"/><circle cx="12" cy="14" r="3.4" fill="#f97316" stroke="#fff7ed" stroke-width="1.2"/><path d="M12 18v3m-2.5-1.5L12 21.5l2.5-2" stroke="#fde047" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
-    carry_all: `<svg viewBox="0 0 24 24" fill="none"><circle cx="9.5" cy="12" r="5.2" stroke="#c084fc" stroke-width="2"/><circle cx="14.5" cy="12" r="5.2" stroke="#fde047" stroke-width="2"/></svg>`,
+    atk_up:        sImg('buff_atk_up.webp', '界王增傷'),
+    el_up:         sImg('buff_el_up.webp', '屬性界王'),
+    dmg_red:       sImg('buff_dmg_red.webp', '聖盾減傷'),
+    pierce_shield: sImg('buff_pierce_shield.webp', '破防破盾'),
+    time_ext:      sImg('buff_time_ext.webp', '延時操控'),
+    combo_add:     sImg('buff_combo_add.webp', '額外加康'),
+    regen:         sImg('buff_regen.webp', '持續再生'),
+    vamp:          sImg('buff_vamp.webp', '嗜血汲取'),
+    double_strike: sImg('buff_double_strike.webp', '雙倍追打'),
+    drop_up:       sImg('buff_drop_up.webp', '屬性天降'),
+    carry_all:     sImg('buff_carry_all.webp', '符石兼具'),
 
-    // Enemy Damage-Amp & Control Debuff Icons
-    vuln: `<svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="7.5" stroke="#fb7185" stroke-width="2"/><circle cx="12" cy="12" r="3.2" fill="#f43f5e"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4" stroke="#ffe4e6" stroke-width="1.9" stroke-linecap="round"/></svg>`,
-    def_break: `<svg viewBox="0 0 24 24" fill="none"><path d="M12 3L5.5 6v5.5c0 4 2.7 7.2 6.5 8.8 3.8-1.6 6.5-4.8 6.5-8.8V6L12 3z" fill="rgba(251,146,60,0.25)" stroke="#fdba74" stroke-width="1.9"/><path d="M13 6.5L10 12h3.5L11 17.5" stroke="#ffffff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
-    shock: `<svg viewBox="0 0 24 24" fill="none"><path d="M13.5 2.5L5.5 13h5.5l-1 8.5 8.5-11h-5.5l.5-8z" fill="rgba(56,189,248,0.4)" stroke="#7dd3fc" stroke-width="1.9" stroke-linejoin="round"/></svg>`,
-    burn: `<svg viewBox="0 0 24 24" fill="none"><path d="M12.5 3c.5 3.2-2.2 4.8-2.2 7.2 0 1.4 1 2.3 2.2 2.3 1.4 0 2.5-1.3 2.3-3.2 2.4 1.8 3.7 4.2 3.7 6.7a6.5 6.5 0 11-13 0c0-3.8 2.6-7.6 7-13z" fill="rgba(249,115,22,0.48)" stroke="#fdba74" stroke-width="1.8" stroke-linejoin="round"/></svg>`,
-    poison: `<svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="10.5" r="5.8" fill="rgba(168,85,247,0.42)" stroke="#e9d5ff" stroke-width="1.8"/><circle cx="10" cy="10" r="1.2" fill="#ffffff"/><circle cx="14" cy="10" r="1.2" fill="#ffffff"/><path d="M9.5 16.5v3M12 16.5v3.5M14.5 16.5v3" stroke="#d8b4fe" stroke-width="1.8" stroke-linecap="round"/></svg>`,
-    weaken: `<svg viewBox="0 0 24 24" fill="none"><path d="M12 4v13M7 12.5L12 18l5-5.5" stroke="#93c5fd" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M6 20h12" stroke="#60a5fa" stroke-width="1.8" stroke-linecap="round"/></svg>`,
-    freeze_delay: `<svg viewBox="0 0 24 24" fill="none"><path d="M12 3v18M4.2 7.5l15.6 9M19.8 7.5l-15.6 9" stroke="#bae6fd" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="12" r="2.6" fill="#38bdf8"/></svg>`
+    // Enemy Damage-Amp & Control Debuff AI Icons
+    vuln:          sImg('debuff_vuln.webp', '易傷印記'),
+    def_break:     sImg('debuff_def_break.webp', '破甲歸零'),
+    shock:         sImg('debuff_shock.webp', '感電增傷'),
+    burn:          sImg('debuff_burn.webp', '烈焰灼燒'),
+    poison:        sImg('debuff_poison.webp', '深淵劇毒'),
+    weaken:        sImg('debuff_weaken.webp', '虛弱降攻'),
+    freeze_delay:  sImg('debuff_freeze_delay.webp', '冰封延遲')
   };
 
   NS.PARTY_STATUS_DEFS = {

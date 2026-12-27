@@ -21,7 +21,7 @@ window.AetherSpire = window.AetherSpire || {};
       <div class="tqm-card" role="dialog" aria-modal="true">
         <div class="tqm-head">
           <strong id="tqm-title">詳情</strong>
-          <button type="button" id="tqm-close" class="tqm-close-btn" aria-label="關閉">✕</button>
+          <button type="button" id="tqm-close" class="tqm-close-btn" aria-label="關閉"><img class="ui-btn-ai-ico" src="assets/ui_common/ico_close.webp?v=20261228_210" alt="關閉" draggable="false" /></button>
         </div>
         <div id="tqm-body" class="tqm-body"></div>
       </div>

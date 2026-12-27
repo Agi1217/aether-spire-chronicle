@@ -65,7 +65,7 @@ window.AetherSpire = window.AetherSpire || {};
     container.innerHTML = `
       <div class="sk-search-row">
         <input type="search" class="sk-search-input" value="${String(initialValue || '').replace(/"/g, '&quot;')}" placeholder="${placeholder}" autocomplete="off" autocorrect="off" spellcheck="false" />
-        <button type="button" class="sk-search-clear ${initialValue ? '' : 'hidden'}" aria-label="清除搜尋">✕</button>
+        <button type="button" class="sk-search-clear ${initialValue ? '' : 'hidden'}" aria-label="清除搜尋"><img class="ui-pill-ai-ico" src="assets/ui_common/ico_close.webp?v=20261228_210" alt="清除" draggable="false" /></button>
       </div>
       <div class="sk-chip-strip">
         ${QUICK_KEYWORDS.map((kw) => `<button type="button" class="sk-chip-btn ${String(initialValue || '').trim() === kw ? 'is-active' : ''}" data-kw="${kw}">${kw}</button>`).join('')}

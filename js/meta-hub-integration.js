@@ -1,0 +1,552 @@
+/* =====================================================================
+   Aether Spire - Overhaul Master Bridge (v=20261228_210)
+   Cleanly wires:
+   1. Minimal Settings v2 controls (icon-click mute + VFX Quality toggle)
+   2. BattleJuiceVfx (Drag ribbon trail, shield-break shatter, 4-tier
+      Combo Heat aura, attack volley beams, ripple orb transforms)
+   3. Replayability Meta Ribbon inside Hub/World Map:
+      - 每日試煉 & 每週雙詞綴聖塔裂隙
+      - 卡片昇華突破 I~IV 階 (CD-1 / 追打強化 / 常駐+1C)
+      - 武裝龍刻鍛造 Lv.1~3 + 滿能主動爆發技預覽
+      - 19 項成就里程碑 + 榮譽稱號裝備
+   Zero invasive bloating of game.js!
+   ===================================================================== */
+window.AetherSpire = window.AetherSpire || {};
+
+(function (NS) {
+  const V = '20261228_210';
+
+  function getGame() {
+    return NS.game || null;
+  }
+
+  // -------------------------------------------------------------------
+  // 1. Minimal Settings v2 Controls (icon mute + VFX quality toggle)
+  // -------------------------------------------------------------------
+  function bindSettingsV2() {
+    const bgmMuteBtn = document.getElementById('btn-bgm-ico-mute');
+    const sfxMuteBtn = document.getElementById('btn-sfx-ico-mute');
+    const vfxBtn = document.getElementById('btn-vfx-quality');
+
+    if (bgmMuteBtn) {
+      bgmMuteBtn.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        const legacy = document.getElementById('btn-bgm');
+        if (legacy) legacy.click();
+        else if (NS.bgm) NS.bgm.toggle();
+        const g = getGame();
+        if (g && g._syncAudioSlidersUi) g._syncAudioSlidersUi();
+      });
+    }
+    if (sfxMuteBtn) {
+      sfxMuteBtn.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        const legacy = document.getElementById('btn-mute');
+        if (legacy) legacy.click();
+        else if (NS.sound) NS.sound.toggleMute();
+        const g = getGame();
+        if (g && g._syncAudioSlidersUi) g._syncAudioSlidersUi();
+      });
+    }
+
+    const syncVfxBtn = () => {
+      if (!vfxBtn || !NS.battleJuice) return;
+      const q = NS.battleJuice.getQuality();
+      vfxBtn.classList.toggle('is-off', q !== 'ultra');
+      const b = vfxBtn.querySelector('b');
+      if (b) b.textContent = q === 'ultra' ? '華麗' : '標準';
+    };
+    if (vfxBtn) {
+      vfxBtn.addEventListener('click', () => {
+        if (!NS.battleJuice) return;
+        const next = NS.battleJuice.getQuality() === 'ultra' ? 'standard' : 'ultra';
+        NS.battleJuice.setQuality(next);
+        if (NS.sound && NS.sound.starClick) NS.sound.starClick();
+        syncVfxBtn();
+      });
+    }
+    syncVfxBtn();
+  }
+
+  // -------------------------------------------------------------------
+  // 2. Battle Juice VFX Hooks (Drag Trail, Shield Break, Combo Heat,
+  //    Attack Volley Beams, Ripple Transforms, Low-HP Danger Glow)
+  // -------------------------------------------------------------------
+  function bindBattleJuice() {
+    if (!NS.BattleJuiceVfx) return;
+    const juice = new NS.BattleJuiceVfx();
+    NS.battleJuice = juice;
+
+    // A. Drag Ribbon Trail on #orb-board
+    let dragging = false;
+    let dragEl = 'gold';
+    const board = document.getElementById('orb-board');
+    if (board) {
+      const detectOrbEl = (target) => {
+        if (!target || !target.closest) return 'gold';
+        const orb = target.closest('.runestone');
+        if (!orb) return 'gold';
+        const cls = orb.className || '';
+        const m = cls.match(/\bel-(water|fire|wood|light|dark|heart)\b/) || cls.match(/\b(water|fire|wood|light|dark|heart)\b/);
+        return m ? m[1] : 'gold';
+      };
+      board.addEventListener('pointerdown', (e) => {
+        dragging = true;
+        dragEl = detectOrbEl(e.target);
+        juice.pushDragPoint(e.clientX, e.clientY, dragEl);
+      }, { passive: true });
+      board.addEventListener('pointermove', (e) => {
+        if (!dragging) return;
+        juice.pushDragPoint(e.clientX, e.clientY, dragEl);
+      }, { passive: true });
+      const endDrag = () => {
+        dragging = false;
+        juice.clearTrail();
+      };
+      window.addEventListener('pointerup', endDrag, { passive: true });
+      window.addEventListener('pointercancel', endDrag, { passive: true });
+    }
+
+    // B. Observe Combo readout -> Combo Heat Aura + Achievement tracking
+    const comboEl = document.getElementById('combo-display') || document.getElementById('combo-num');
+    if (comboEl && typeof MutationObserver !== 'undefined') {
+      const obs = new MutationObserver(() => {
+        const txt = comboEl.textContent || '';
+        const n = parseInt(txt.replace(/[^\d]/g, ''), 10) || 0;
+        if (n >= 2) {
+          juice.setComboHeat(n);
+          if (NS.Achievements) NS.Achievements.bumpStat('bestCombo', n, 'max');
+        } else {
+          juice.clearComboHeat();
+        }
+      });
+      obs.observe(comboEl, { childList: true, characterData: true, subtree: true });
+    }
+
+    // C. Observe Enemy Row -> Shield Break Crystal Shatter + Low-HP Boss Ember
+    const enemyRow = document.getElementById('enemy-row');
+    let prevShieldCount = 0;
+    if (enemyRow && typeof MutationObserver !== 'undefined') {
+      const obsEnemy = new MutationObserver(() => {
+        const shields = enemyRow.querySelectorAll('.tos-skill-ico-wrap').length;
+        if (prevShieldCount > 0 && shields < prevShieldCount) {
+          const fig = enemyRow.querySelector('.enemy-figure, .enemy-card');
+          juice.playShieldBreak(fig || enemyRow, 'gold');
+          if (NS.Achievements) NS.Achievements.bumpStat('shieldBreaks', 1, 'add');
+        }
+        prevShieldCount = shields;
+
+        enemyRow.querySelectorAll('.enemy-hp-fill').forEach((bar) => {
+          const w = parseFloat(bar.style.width || '100');
+          bar.classList.toggle('is-low-danger', !isNaN(w) && w > 0 && w <= 30);
+        });
+      });
+      obsEnemy.observe(enemyRow, { childList: true, subtree: true, attributes: true, attributeFilter: ['style'] });
+    }
+
+    // D. Hook board.transformOrbs to emit Ripple Sparkles!
+    const tryHookGameMethods = () => {
+      const g = getGame();
+      if (!g) {
+        setTimeout(tryHookGameMethods, 400);
+        return;
+      }
+
+      if (g.board && typeof g.board.transformOrbs === 'function' && !g.board._juiceHooked) {
+        const origTransform = g.board.transformOrbs.bind(g.board);
+        g.board.transformOrbs = async function (...args) {
+          const res = await origTransform(...args);
+          try {
+            const cells = [];
+            document.querySelectorAll('#orb-board .runestone').forEach((el, idx) => {
+              if (idx % 2 === 0) {
+                const r = el.getBoundingClientRect();
+                if (r.width > 0) cells.push({ x: r.left + r.width / 2, y: r.top + r.height / 2 });
+              }
+            });
+            juice.playRippleFlash(cells.slice(0, 15), 'light');
+          } catch {}
+          return res;
+        };
+        g.board._juiceHooked = true;
+      }
+
+      // Hook party hero attack animation -> Fire Attack Volley Beams!
+      if (typeof g._launchHeroAttackVfx === 'function' && !g._volleyHooked) {
+        const origAtk = g._launchHeroAttackVfx.bind(g);
+        g._launchHeroAttackVfx = function (fromEl, enemyId, hero, style, isWeak, isAoE) {
+          try {
+            const targetEl = document.querySelector(`[data-enemy-id="${enemyId}"]`) || document.querySelector('#enemy-row .enemy-figure, #enemy-row .enemy-card');
+            if (fromEl && targetEl) {
+              juice.fireAttackVolley(fromEl, targetEl, (hero && hero.element) || 'light', !!isWeak);
+            }
+          } catch {}
+          return origAtk(fromEl, enemyId, hero, style, isWeak, isAoE);
+        };
+        g._volleyHooked = true;
+      }
+
+      // Hook dragon resonance launch -> apply Armed Leader Craft Active Burst Effect!
+      if (typeof g.startResonanceMinigame === 'function' && !g._craftActiveHooked) {
+        const origRes = g.startResonanceMinigame.bind(g);
+        g.startResonanceMinigame = function (...args) {
+          try {
+            const leaderCraftId = Array.isArray(g.teamCrafts) ? g.teamCrafts[0] : null;
+            const activeEff = leaderCraftId && NS.CRAFT_ACTIVE_EFFECTS && NS.CRAFT_ACTIVE_EFFECTS[leaderCraftId];
+            if (activeEff && NS.CardAscension) {
+              const lv = NS.CardAscension.getCraftLevel(leaderCraftId);
+              if (g.log) g.log(`龍刻爆發【${activeEff.name} Lv.${lv}】：${activeEff.desc}`, 'gold');
+              if (activeEff.fx === 'delay_heal' || activeEff.fx === 'shield_cleanse' || activeEff.fx === 'combo_echo') {
+                const healPct = activeEff.fx === 'shield_cleanse' ? 0.65 : 0.35;
+                if (typeof g.maxHp === 'number' && typeof g.hp === 'number') {
+                  g.hp = Math.min(g.maxHp, Math.round(g.hp + g.maxHp * healPct));
+                  if (typeof g._updateHpBar === 'function') g._updateHpBar();
+                }
+              }
+              if (activeEff.fx === 'cd_cleanse' && Array.isArray(g.party)) {
+                g.party.forEach((h) => { if (h && h.cd > 0) h.cd = Math.max(0, h.cd - 2); });
+                if (typeof g._renderParty === 'function') g._renderParty();
+              }
+            }
+          } catch {}
+          return origRes(...args);
+        };
+        g._craftActiveHooked = true;
+      }
+
+      // Track equipped title from Achievements
+      if (NS.Achievements) {
+        const pill = document.getElementById('hub-title-pill');
+        const t = NS.Achievements.getState().equippedTitle;
+        if (pill && t) pill.textContent = t;
+      }
+
+      // Hook real _showResultModal(isVictory) -> trial/rift rewards & achievement milestones!
+      if (typeof g._showResultModal === 'function' && !g._metaWinHooked) {
+        const origResModal = g._showResultModal.bind(g);
+        g._showResultModal = function (isVictory) {
+          try {
+            if (isVictory) {
+              if (NS._pendingTrialKind && NS.DailyTrials) {
+                const rw = NS.DailyTrials.recordTrialWin(NS._pendingTrialKind);
+                if (rw.magicStones > 0) {
+                  g.magicStones = (g.magicStones || 0) + rw.magicStones;
+                  if (g._saveMagicStones) g._saveMagicStones();
+                  if (g._updateBackpackBadges) g._updateBackpackBadges();
+                }
+                if (g.log) {
+                  g.log(`試煉通關獎勵：魔法石 +${rw.magicStones}・昇華魂石 +${rw.stones}・龍刻熔石 +${rw.craftMats}`, 'gold');
+                }
+                NS._pendingTrialKind = null;
+              }
+              if (NS.Achievements) {
+                const clearedCnt = g.clearedStages ? g.clearedStages.size : 0;
+                NS.Achievements.bumpStat('maxStage', clearedCnt, 'max');
+                if (g.towerBestFloor) NS.Achievements.bumpStat('towerBest', g.towerBestFloor, 'max');
+              }
+              syncMetaBadgeCounts();
+            } else {
+              NS._pendingTrialKind = null;
+            }
+          } catch {}
+          return origResModal(isVictory);
+        };
+        g._metaWinHooked = true;
+      }
+    };
+    tryHookGameMethods();
+  }
+
+  // -------------------------------------------------------------------
+  // 3. Hub Meta Ribbon (Daily Trials / Ascension / Craft Forge / Achievements)
+  // -------------------------------------------------------------------
+  function syncMetaBadgeCounts() {
+    const g = getGame();
+    const achDot = document.getElementById('hmr-ach-dot');
+    if (achDot && NS.Achievements) {
+      const cnt = NS.Achievements.getClaimableCount(g);
+      achDot.textContent = String(cnt);
+      achDot.classList.toggle('hidden', cnt <= 0);
+    }
+    const trialDot = document.getElementById('hmr-trial-dot');
+    if (trialDot && NS.DailyTrials) {
+      const t = NS.DailyTrials.getTodayTrial();
+      const r = NS.DailyTrials.getWeeklyRift();
+      const rem = (!t.clearedToday ? 1 : 0) + (!r.clearedThisWeek ? 1 : 0);
+      trialDot.textContent = String(rem);
+      trialDot.classList.toggle('hidden', rem <= 0);
+    }
+  }
+
+  function renderUtilityFrame(titleText, bodyHtml) {
+    const modal = document.getElementById('hub-utility-modal');
+    const title = document.getElementById('hum-title');
+    const body = document.getElementById('hum-body');
+    if (!modal || !title || !body) return;
+    title.innerHTML = titleText;
+    body.innerHTML = bodyHtml;
+    modal.classList.remove('hidden');
+    if (NS.sound && NS.sound.starClick) NS.sound.starClick();
+  }
+
+  function openDailyTrialsModal() {
+    if (!NS.DailyTrials || !NS.CardAscension) return;
+    const g = getGame();
+    const t = NS.DailyTrials.getTodayTrial();
+    const r = NS.DailyTrials.getWeeklyRift();
+    const stones = NS.CardAscension.getStones();
+    const mats = NS.CardAscension.getCraftMats();
+
+    const html = `
+      <div class="meta-res-bar">
+        <span><img src="assets/ui_common/sort_ascend.webp?v=${V}" alt="" />昇華魂石 <b>${stones}</b></span>
+        <span><img src="assets/craft_icons/craft_dragonfang.webp?v=${V}" alt="" />龍刻熔石 <b>${mats}</b></span>
+      </div>
+      <div class="meta-card ${t.clearedToday ? 'is-done' : 'is-claimable'}">
+        <div class="meta-card-head">
+          <strong><img src="assets/ui_common/ico_calendar.webp?v=${V}" alt="" />${t.title}</strong>
+          <span class="meta-badge">${t.clearedToday ? '今日已通關' : '首通雙倍'}</span>
+        </div>
+        <small>獎勵：${t.rewardDesc}</small>
+        <div class="meta-card-foot">
+          <small>推薦挑戰關卡：第 ${t.stageId} 關（屬性強化試煉）</small>
+          <button type="button" class="gothic-btn gold-btn meta-act-btn" id="btn-launch-daily-trial">${t.clearedToday ? '再次挑戰' : '立即出戰'}</button>
+        </div>
+      </div>
+      <div class="meta-card ${r.clearedThisWeek ? 'is-done' : 'is-claimable'}">
+        <div class="meta-card-head">
+          <strong><img src="assets/ui_common/ico_warn.webp?v=${V}" alt="" />${r.title}</strong>
+          <span class="meta-badge">${r.clearedThisWeek ? '本週已制霸' : '每週裂隙'}</span>
+        </div>
+        <small>本週詞綴：${r.affixes.map((a) => `【${a.name}】${a.desc}`).join(' ／ ')}</small>
+        <div class="meta-card-foot">
+          <small>獎勵：魔法石 +${r.rewards.magicStones}・魂石 +${r.rewards.stones}・熔石 +${r.rewards.craftMats}</small>
+          <button type="button" class="gothic-btn gold-btn meta-act-btn" id="btn-launch-weekly-rift">${r.clearedThisWeek ? '重溫挑戰' : '挑戰裂隙'}</button>
+        </div>
+      </div>
+    `;
+    renderUtilityFrame(`<img class="ui-btn-ai-ico" src="assets/ui_common/ico_calendar.webp?v=${V}" alt="" />每日試煉與每週裂隙`, html);
+
+    const launch = (kind, stageId) => {
+      NS._pendingTrialKind = kind;
+      const modal = document.getElementById('hub-utility-modal');
+      if (modal) modal.classList.add('hidden');
+      const hub = document.getElementById('chapter-modal');
+      if (hub) hub.classList.add('hidden');
+      if (g && typeof g.startStage === 'function') {
+        const total = Math.max(1, Math.min(100, Number(stageId || 10)));
+        const chIdx = Math.floor((total - 1) / 10);
+        const stIdx = (total - 1) % 10;
+        g.startStage(chIdx, stIdx, false);
+      }
+    };
+    const b1 = document.getElementById('btn-launch-daily-trial');
+    const b2 = document.getElementById('btn-launch-weekly-rift');
+    if (b1) b1.addEventListener('click', () => launch('daily', t.stageId));
+    if (b2) b2.addEventListener('click', () => launch('rift', r.stageId));
+  }
+
+  function getBackpackOwnedCount(g, cid) {
+    if (!g) return 1;
+    const bp = Array.isArray(g.backpack) ? g.backpack.find((c) => c && c.cardId === cid) : null;
+    const bpCnt = bp ? Number(bp.count || 0) : 0;
+    const unlocked = g.unlockedCards && g.unlockedCards.has(cid) ? 1 : 0;
+    return Math.max(unlocked, unlocked + Math.max(0, bpCnt - 1), bpCnt);
+  }
+
+  function openAscensionModal() {
+    if (!NS.CardAscension) return;
+    const g = getGame();
+    const stones = NS.CardAscension.getStones();
+    const teamIds = (g && Array.isArray(g.teamIds)) ? g.teamIds : [];
+    const cardsHtml = teamIds.map((cid, idx) => {
+      const card = NS.CARD_CATALOG && NS.CARD_CATALOG[cid];
+      if (!card) return '';
+      const curTier = NS.CardAscension.getTier(cid);
+      const next = NS.CardAscension.getNextTierInfo(cid);
+      const owned = getBackpackOwnedCount(g, cid);
+      const dups = Math.max(0, owned - 1);
+      return `
+        <div class="meta-card ${curTier >= 4 ? 'is-done' : ''}">
+          <div class="meta-card-head">
+            <strong><img src="assets/ui_common/sort_ascend.webp?v=${V}" alt="" />#${idx + 1} ${card.shortName || card.name}</strong>
+            <span class="meta-badge">${curTier >= 4 ? '昇華 IV（滿階）' : `昇華 ${curTier} / 4`}</span>
+          </div>
+          <small>${next ? `下一階【${next.label}】：${next.desc}（需魂石 ${next.stoneCost}${next.dupCost ? `・重複卡 ${next.dupCost} 或多付 ${next.dupCost * 4} 魂石` : ''}）` : '已解鎖全部 4 階昇華突破榮光！'}</small>
+          <div class="meta-card-foot">
+            <small>持有數量：${owned} 張（可用重複：${dups}）</small>
+            ${next ? `<button type="button" class="gothic-btn gold-btn meta-act-btn" data-asc-card="${cid}">突破 ${next.label}</button>` : `<span class="meta-badge">MAX</span>`}
+          </div>
+        </div>
+      `;
+    }).join('');
+
+    const html = `
+      <div class="meta-res-bar">
+        <span><img src="assets/ui_common/sort_ascend.webp?v=${V}" alt="" />可用昇華魂石 <b>${stones}</b></span>
+      </div>
+      ${cardsHtml || '<small>請先編組隊伍成員</small>'}
+    `;
+    renderUtilityFrame(`<img class="ui-btn-ai-ico" src="assets/ui_common/sort_ascend.webp?v=${V}" alt="" />隊伍昇華突破（I～IV 階）`, html);
+
+    document.querySelectorAll('[data-asc-card]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const cid = btn.dataset.ascCard;
+        const countProxy = { [cid]: getBackpackOwnedCount(g, cid) };
+        const res = NS.CardAscension.tryAscend(cid, countProxy);
+        if (!res.ok) {
+          alert(res.reason || '無法昇華突破');
+          return;
+        }
+        if (res.dupUsed > 0 && g && Array.isArray(g.backpack)) {
+          const bp = g.backpack.find((c) => c && c.cardId === cid);
+          if (bp) {
+            bp.count = Math.max(0, Number(bp.count || 0) - res.dupUsed);
+            if (bp.count <= 0) g.backpack = g.backpack.filter((c) => c !== bp);
+            if (g._saveBackpack) g._saveBackpack();
+          }
+        }
+        if (NS.sound && NS.sound.fusionSuccess) NS.sound.fusionSuccess();
+        if (g && g._applyTeamChange) g._applyTeamChange();
+        if (g && g._writeSaveSlot) g._writeSaveSlot();
+        syncMetaBadgeCounts();
+        openAscensionModal();
+      });
+    });
+  }
+
+  function openCraftForgeModal() {
+    if (!NS.CardAscension || !Array.isArray(NS.ARMED_DRAGON_CRAFTS)) return;
+    const mats = NS.CardAscension.getCraftMats();
+    const listHtml = NS.ARMED_DRAGON_CRAFTS.map((c) => {
+      const lv = NS.CardAscension.getCraftLevel(c.id);
+      const act = NS.CRAFT_ACTIVE_EFFECTS && NS.CRAFT_ACTIVE_EFFECTS[c.id];
+      const cost = lv === 1 ? 3 : lv === 2 ? 6 : 0;
+      return `
+        <div class="meta-card ${lv >= 3 ? 'is-done' : ''}">
+          <div class="meta-card-head">
+            <strong>${c.glyph || ''}${c.name}<span class="craft-lv-pill">Lv.${lv}</span></strong>
+            <span class="meta-badge">${c.short}</span>
+          </div>
+          <small>裝備效果：${c.statsText}（目前倍率 ×${NS.CardAscension.getCraftMultiplier(c.id)}）</small>
+          ${act ? `<small style="color:#bae6fd">滿能主動【${act.name}】：${act.desc}</small>` : ''}
+          <div class="meta-card-foot">
+            <small>${lv < 3 ? `升級需龍刻熔石 ${cost} 顆` : '已鍛造至最高神匠 Lv.3'}</small>
+            ${lv < 3 ? `<button type="button" class="gothic-btn gold-btn meta-act-btn" data-upgrade-craft="${c.id}">熔煉 Lv.${lv + 1}</button>` : `<span class="meta-badge">MAX</span>`}
+          </div>
+        </div>
+      `;
+    }).join('');
+
+    const html = `
+      <div class="meta-res-bar">
+        <span><img src="assets/craft_icons/craft_dragonfang.webp?v=${V}" alt="" />可用龍刻熔石 <b>${mats}</b></span>
+      </div>
+      ${listHtml}
+    `;
+    renderUtilityFrame(`<img class="ui-btn-ai-ico" src="assets/craft_icons/craft_excalibur.webp?v=${V}" alt="" />武裝龍刻鍛造・主動技`, html);
+
+    document.querySelectorAll('[data-upgrade-craft]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const res = NS.CardAscension.upgradeCraft(btn.dataset.upgradeCraft);
+        if (!res.ok) {
+          alert(res.reason || '升級失敗');
+          return;
+        }
+        if (NS.sound && NS.sound.fusionSuccess) NS.sound.fusionSuccess();
+        const g = getGame();
+        if (g && g._applyTeamChange) g._applyTeamChange();
+        syncMetaBadgeCounts();
+        openCraftForgeModal();
+      });
+    });
+  }
+
+  function openAchievementsModal() {
+    if (!NS.Achievements) return;
+    const g = getGame();
+    const list = NS.Achievements.getAllWithProgress(g);
+    const equipped = NS.Achievements.getState().equippedTitle;
+    const rowsHtml = list.map((a) => `
+      <div class="meta-card ${a.claimable ? 'is-claimable' : a.claimed ? 'is-done' : ''}">
+        <div class="meta-card-head">
+          <strong><img src="assets/ui_common/ico_trophy.webp?v=${V}" alt="" />${a.title}</strong>
+          <span class="meta-badge">${a.group}・${Math.min(a.cur, a.target)}/${a.target}</span>
+        </div>
+        <small>${a.desc}（獎：魔法石+${a.magic} / 魂石+${a.stones} / 熔石+${a.craftMats}）</small>
+        <div class="meta-card-foot">
+          ${a.done
+            ? `<button type="button" class="gothic-btn secondary-btn meta-act-btn" data-equip-title="${a.title}">${equipped === a.title ? '使用中稱號' : '裝備稱號'}</button>`
+            : '<small>尚未達成</small>'}
+          ${a.claimable
+            ? `<button type="button" class="gothic-btn gold-btn meta-act-btn" data-claim-ach="${a.id}">領取獎勵</button>`
+            : a.claimed ? '<span class="meta-badge">已領取</span>' : ''}
+        </div>
+      </div>
+    `).join('');
+
+    renderUtilityFrame(`<img class="ui-btn-ai-ico" src="assets/ui_common/ico_trophy.webp?v=${V}" alt="" />榮譽成就與稱號`, rowsHtml);
+
+    document.querySelectorAll('[data-claim-ach]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const res = NS.Achievements.claim(btn.dataset.claimAch, g);
+        if (res.ok && NS.sound && NS.sound.cardDrop) NS.sound.cardDrop();
+        syncMetaBadgeCounts();
+        openAchievementsModal();
+      });
+    });
+    document.querySelectorAll('[data-equip-title]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        NS.Achievements.equipTitle(btn.dataset.equipTitle);
+        if (NS.sound && NS.sound.starClick) NS.sound.starClick();
+        openAchievementsModal();
+      });
+    });
+  }
+
+  function injectMetaRibbon() {
+    const mapView = document.getElementById('hub-view-map');
+    if (!mapView || document.getElementById('hub-meta-ribbon')) return;
+    const bar = document.createElement('div');
+    bar.id = 'hub-meta-ribbon';
+    bar.className = 'hub-meta-ribbon';
+    bar.setAttribute('aria-label', '試煉、昇華、龍刻與成就快捷列');
+    bar.innerHTML = `
+      <button type="button" class="hmr-chip" id="btn-meta-trials"><img src="assets/ui_common/ico_calendar.webp?v=${V}" alt="" />每日裂隙<em id="hmr-trial-dot" class="hmr-dot hidden">1</em></button>
+      <button type="button" class="hmr-chip" id="btn-meta-ascend"><img src="assets/ui_common/sort_ascend.webp?v=${V}" alt="" />昇華突破</button>
+      <button type="button" class="hmr-chip" id="btn-meta-forge"><img src="assets/craft_icons/craft_excalibur.webp?v=${V}" alt="" />龍刻鍛造</button>
+      <button type="button" class="hmr-chip" id="btn-meta-ach"><img src="assets/ui_common/ico_trophy.webp?v=${V}" alt="" />榮譽成就<em id="hmr-ach-dot" class="hmr-dot hidden">0</em></button>
+    `;
+    mapView.insertBefore(bar, mapView.firstChild);
+
+    bar.querySelector('#btn-meta-trials').addEventListener('click', openDailyTrialsModal);
+    bar.querySelector('#btn-meta-ascend').addEventListener('click', openAscensionModal);
+    bar.querySelector('#btn-meta-forge').addEventListener('click', openCraftForgeModal);
+    bar.querySelector('#btn-meta-ach').addEventListener('click', openAchievementsModal);
+    syncMetaBadgeCounts();
+  }
+
+  // Expose API cleanly
+  NS.MetaHub = {
+    openDailyTrials: openDailyTrialsModal,
+    openAscension: openAscensionModal,
+    openCraftForge: openCraftForgeModal,
+    openAchievements: openAchievementsModal,
+    syncBadges: syncMetaBadgeCounts
+  };
+
+  function boot() {
+    bindSettingsV2();
+    bindBattleJuice();
+    injectMetaRibbon();
+    setTimeout(syncMetaBadgeCounts, 1200);
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', boot);
+  } else {
+    boot();
+  }
+})(window.AetherSpire);
