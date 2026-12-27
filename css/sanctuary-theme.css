@@ -10115,10 +10115,9 @@ button, .csh-wing-btn, .csh-hex-btn, .tos-dock-btn {
 }
 
 /* =====================================================================
-   MOBILE READABILITY & TYPOGRAPHY ENHANCEMENT LAYER (v=20261227_171)
+   MOBILE READABILITY & TYPOGRAPHY ENHANCEMENT LAYER (v=20261227_172)
    Centralized @media (max-width: 520px) override covering all 15 UI tabs:
-   - Eliminates sub-10px micro text (L1 badges >= 10.5px, L2 captions 12-13.5px,
-     L3 descriptions/story/skills 14-16px).
+   - Strictly targets: badges/small text 11-13px, body/descriptions 14.5-16px.
    - Upgrades Party / Bag / Fusion / Dex card grids from 4 cols -> 3 cols
      on iPhone portrait so card names & stats breathe cleanly without overlap.
    - Adds safe padding/width adjustments so nothing clips or overflows 375-430px.
@@ -10186,7 +10185,7 @@ button, .csh-wing-btn, .csh-hex-btn, .tos-dock-btn {
     height: 13px !important;
   }
   .thb-pill .tp-vals small {
-    font-size: 0.625rem !important; /* 10px (up from 6.7px!) */
+    font-size: 0.66rem !important; /* ~10.6px compact timer */
     line-height: 1.05 !important;
   }
   .tos-hub-topbar.is-celestial-bar .thb-gear-btn {
@@ -10202,15 +10201,15 @@ button, .csh-wing-btn, .csh-hex-btn, .tos-dock-btn {
   }
   /* Widen 8 side wing cards slightly so enlarged labels fit cleanly */
   .csh-wing-btn.is-full-art-card {
-    width: clamp(68px, 19.2vw, 78px) !important;
+    width: clamp(70px, 19.6vw, 80px) !important;
     height: clamp(66px, 9.2dvh, 78px) !important;
   }
   .csh-wing-btn.is-full-art-card .cwb-txt strong {
-    font-size: clamp(0.7rem, 3vw, 0.76rem) !important; /* ~11.7-12.2px */
+    font-size: clamp(0.72rem, 3vw, 0.78rem) !important; /* ~11.7-12.5px */
     line-height: 1.1 !important;
   }
   .csh-wing-btn.is-full-art-card .cwb-txt small {
-    font-size: clamp(0.62rem, 2.6vw, 0.68rem) !important; /* ~10.1-10.9px */
+    font-size: clamp(0.66rem, 2.75vw, 0.7rem) !important; /* ~10.7-11.2px */
     line-height: 1.08 !important;
     max-width: 98% !important;
     white-space: nowrap !important;
@@ -10276,14 +10275,14 @@ button, .csh-wing-btn, .csh-hex-btn, .tos-dock-btn {
     right: -12% !important;
   }
   .map-region-pin.is-wm-v2-pin .mp-plaque.is-ai-plaque {
-    min-width: clamp(114px, 31vw, 138px) !important;
+    min-width: clamp(118px, 32vw, 142px) !important;
     padding: 6px 10px 7px !important;
   }
   .map-region-pin.is-wm-v2-pin.is-central-spire .mp-plaque.is-ai-plaque {
-    min-width: clamp(132px, 35vw, 158px) !important;
+    min-width: clamp(136px, 36vw, 162px) !important;
   }
   .map-region-pin.is-wm-v2-pin .mp-seal {
-    font-size: 0.66rem !important; /* 10.6px */
+    font-size: 0.69rem !important; /* 11px */
     line-height: 1.18 !important;
   }
   .map-region-pin.is-wm-v2-pin .mp-title {
@@ -10291,7 +10290,7 @@ button, .csh-wing-btn, .csh-hex-btn, .tos-dock-btn {
     line-height: 1.2 !important;
   }
   .map-region-pin.is-wm-v2-pin .mp-prog {
-    font-size: 0.66rem !important; /* 10.6px */
+    font-size: 0.69rem !important; /* 11px */
     line-height: 1.18 !important;
   }
   .world-map-legend {
@@ -10591,12 +10590,12 @@ button, .csh-wing-btn, .csh-hex-btn, .tos-dock-btn {
   /* Party candidate cards (now spacious ~116-122px wide!) */
   .tos-hub-portrait.is-subscreen-full .tbc-in-badge,
   .tos-hub-portrait.is-subscreen-full .tbc-add-badge {
-    font-size: 0.66rem !important; /* 10.6px */
+    font-size: 0.69rem !important; /* 11px */
     padding: 2px 5px !important;
     line-height: 1.15 !important;
   }
   .tos-hub-portrait.is-subscreen-full .tbc-lv-pill {
-    font-size: 0.66rem !important; /* 10.6px */
+    font-size: 0.69rem !important; /* 11px */
     padding: 2px 5px !important;
     max-width: calc(100% - 28px) !important;
   }
@@ -10621,21 +10620,21 @@ button, .csh-wing-btn, .csh-hex-btn, .tos-dock-btn {
   }
   /* Bag & Fusion cards (no overlap between rarity/Lv/evo) */
   .tos-hub-portrait.is-subscreen-full .fmp-role {
-    font-size: 0.66rem !important; /* 10.6px */
+    font-size: 0.69rem !important; /* 11px */
     padding: 2px 5px !important;
     max-width: calc(100% - 26px) !important;
   }
   .tos-hub-portrait.is-subscreen-full .fmp-rar-chip {
-    font-size: 0.66rem !important; /* 10.6px */
+    font-size: 0.69rem !important; /* 11px */
     padding: 2px 4px !important;
   }
   .tos-hub-portrait.is-subscreen-full .fmp-lv-chip {
-    font-size: 0.68rem !important; /* 10.9px */
+    font-size: 0.69rem !important; /* 11px */
     padding: 2px 5px !important;
   }
   .tos-hub-portrait.is-subscreen-full .fmp-evo {
     bottom: 24px !important;
-    font-size: 0.66rem !important; /* 10.6px */
+    font-size: 0.69rem !important; /* 11px */
     padding: 1px 4px !important;
   }
   .tos-hub-portrait.is-subscreen-full .fmp-cta,
@@ -10681,7 +10680,7 @@ button, .csh-wing-btn, .csh-hex-btn, .tos-dock-btn {
   }
   /* Dex tags */
   .tos-hub-portrait.is-subscreen-full .dex-no-tag {
-    font-size: 0.66rem !important; /* 10.6px */
+    font-size: 0.69rem !important; /* 11px */
     padding: 1px 4px !important;
   }
   .dex-status-badge {
@@ -10847,7 +10846,7 @@ button, .csh-wing-btn, .csh-hex-btn, .tos-dock-btn {
   }
   .rpc-desc,
   .trm-sub {
-    font-size: 0.9rem !important; /* 14.4px */
+    font-size: 0.91rem !important; /* 14.6px */
     line-height: 1.5 !important;
   }
   .skill-modal-hero,
