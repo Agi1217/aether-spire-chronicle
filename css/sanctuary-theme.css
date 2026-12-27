@@ -10113,3 +10113,802 @@ button, .csh-wing-btn, .csh-hex-btn, .tos-dock-btn {
   white-space: nowrap !important;
   text-shadow: 0 1px 3px #000 !important;
 }
+
+/* =====================================================================
+   MOBILE READABILITY & TYPOGRAPHY ENHANCEMENT LAYER (v=20261227_171)
+   Centralized @media (max-width: 520px) override covering all 15 UI tabs:
+   - Eliminates sub-10px micro text (L1 badges >= 10.5px, L2 captions 12-13.5px,
+     L3 descriptions/story/skills 14-16px).
+   - Upgrades Party / Bag / Fusion / Dex card grids from 4 cols -> 3 cols
+     on iPhone portrait so card names & stats breathe cleanly without overlap.
+   - Adds safe padding/width adjustments so nothing clips or overflows 375-430px.
+   ===================================================================== */
+@media (max-width: 520px) {
+  /* -------------------------------------------------------------------
+     01. 開始畫面 (Title Screen)
+     ------------------------------------------------------------------- */
+  .title-screen-overlay .ts-edition-pill {
+    font-size: 0.72rem !important; /* 11.5px */
+    padding: 3px 10px !important;
+  }
+  .title-screen-overlay .ts-audio-btn,
+  .title-screen-overlay .ts-sub-btn {
+    font-size: 0.8rem !important; /* 12.8px */
+  }
+  .title-screen-overlay .ts-overline,
+  .title-screen-overlay .ts-sub-en {
+    font-size: 0.76rem !important; /* 12.2px */
+    letter-spacing: 0.08em !important;
+  }
+  .title-screen-overlay .ts-divider span,
+  .title-screen-overlay .ts-rune-orb {
+    font-size: 0.78rem !important; /* 12.5px */
+  }
+  .title-screen-overlay .ts-start-copy small,
+  .title-screen-overlay .ts-start-btn.is-gemini-plate .ts-start-copy small {
+    font-size: 0.75rem !important; /* 12px */
+    line-height: 1.2 !important;
+  }
+  .title-screen-overlay .ts-press-hint {
+    font-size: 0.78rem !important; /* 12.5px */
+  }
+
+  /* -------------------------------------------------------------------
+     02. 聖塔主大廳與頂部資源列 (Hub & Topbar)
+     ------------------------------------------------------------------- */
+  .tos-hub-topbar.is-celestial-bar {
+    gap: 3px !important;
+    padding-left: max(4px, env(safe-area-inset-left, 0px)) !important;
+    padding-right: max(4px, env(safe-area-inset-right, 0px)) !important;
+  }
+  .tos-hub-topbar.is-celestial-bar #hub-main-title {
+    font-size: clamp(0.64rem, 2.75vw, 0.7rem) !important; /* ~10.7-11.2px */
+    max-width: clamp(58px, 17vw, 78px) !important;
+  }
+  .tos-hub-topbar.is-celestial-bar .thb-lv-num {
+    font-size: clamp(0.65rem, 2.8vw, 0.72rem) !important; /* ~10.9-11.5px */
+  }
+  .thb-title-pill,
+  .thb-realm-banner {
+    font-size: 0.72rem !important; /* 11.5px */
+  }
+  .thb-resource-pills {
+    gap: 2px !important;
+  }
+  .thb-pill {
+    padding: 2px 4px 2px 2px !important;
+    gap: 2px !important;
+    font-size: clamp(0.64rem, 2.75vw, 0.7rem) !important; /* ~10.7-11.2px */
+    line-height: 1.1 !important;
+  }
+  .thb-pill .tp-img-ico {
+    width: 13px !important;
+    height: 13px !important;
+  }
+  .thb-pill .tp-vals small {
+    font-size: 0.625rem !important; /* 10px (up from 6.7px!) */
+    line-height: 1.05 !important;
+  }
+  .tos-hub-topbar.is-celestial-bar .thb-gear-btn {
+    width: clamp(26px, 7vw, 30px) !important;
+    height: clamp(26px, 7vw, 30px) !important;
+    font-size: 0.78rem !important;
+  }
+  .hub-subscreen-topbar .hub-subscreen-title {
+    font-size: 0.88rem !important; /* 14.1px */
+  }
+  .tos-hub-portrait.is-subscreen-full .hub-back-map-btn {
+    font-size: 0.78rem !important; /* 12.5px */
+  }
+  /* Widen 8 side wing cards slightly so enlarged labels fit cleanly */
+  .csh-wing-btn.is-full-art-card {
+    width: clamp(68px, 19.2vw, 78px) !important;
+    height: clamp(66px, 9.2dvh, 78px) !important;
+  }
+  .csh-wing-btn.is-full-art-card .cwb-txt strong {
+    font-size: clamp(0.7rem, 3vw, 0.76rem) !important; /* ~11.7-12.2px */
+    line-height: 1.1 !important;
+  }
+  .csh-wing-btn.is-full-art-card .cwb-txt small {
+    font-size: clamp(0.62rem, 2.6vw, 0.68rem) !important; /* ~10.1-10.9px */
+    line-height: 1.08 !important;
+    max-width: 98% !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+  }
+  .csh-wing-btn.is-full-art-card .cwb-up-tag {
+    font-size: 0.68rem !important; /* 10.9px */
+    padding: 1px 5px !important;
+  }
+  .csh-hex-btn b,
+  .csh-worldmap-orb b {
+    font-size: clamp(0.66rem, 2.85vw, 0.74rem) !important; /* ~11.1-11.8px */
+    padding: 1px 5px !important;
+    white-space: nowrap !important;
+  }
+  .csh-sortie-btn small {
+    font-size: clamp(0.72rem, 3vw, 0.78rem) !important; /* ~11.7-12.5px */
+  }
+  .san-orb {
+    font-size: clamp(0.75rem, 3.2vw, 0.84rem) !important; /* ~12.5px */
+  }
+
+  /* -------------------------------------------------------------------
+     03. 底部導覽列 (Bottom Dock V3)
+     ------------------------------------------------------------------- */
+  .tos-bottom-dock.is-celestial-nav.is-arch-dock .dock-lbl,
+  .tos-bottom-dock.is-celestial-nav.is-arch-dock.is-dock-v3 .dock-lbl {
+    font-size: 0.78rem !important; /* 12.5px */
+    line-height: 1.1 !important;
+  }
+  .tos-bottom-dock.is-celestial-nav.is-arch-dock.is-dock-v3 .is-center-summon-orb .dock-lbl {
+    font-size: 0.82rem !important; /* 13.1px */
+  }
+  .tos-bottom-dock.is-celestial-nav.is-arch-dock .tos-dock-btn.is-nav-slot .bp-count-pill,
+  .tos-bottom-dock.is-celestial-nav.is-arch-dock.is-dock-v3 .tos-dock-btn.is-nav-slot .bp-count-pill {
+    font-size: 0.68rem !important; /* 10.9px */
+    padding: 1px 5px !important;
+    min-width: 18px !important;
+    line-height: 1.2 !important;
+  }
+  .tos-bottom-dock.is-portrait-dock #btn-chapter-close-label {
+    font-size: 0.76rem !important; /* 12.2px */
+  }
+
+  /* -------------------------------------------------------------------
+     04. 世界地圖與章節關卡列表 (World Map & Stages)
+     ------------------------------------------------------------------- */
+  .realm-tab-btn.is-shield-tab span {
+    font-size: clamp(0.72rem, 3vw, 0.78rem) !important; /* ~11.7-12.5px */
+  }
+  .cwm-back-btn.is-dragon-banner span {
+    font-size: clamp(0.78rem, 3.3vw, 0.88rem) !important; /* ~12.9-14.1px */
+  }
+  .map-region-pin.is-wm-v2-pin .mp-el-badge {
+    width: clamp(22px, 5.8vw, 25px) !important;
+    height: clamp(22px, 5.8vw, 25px) !important;
+    font-size: 0.68rem !important; /* 10.9px */
+  }
+  .map-region-pin.is-wm-v2-pin .mp-here-tag {
+    font-size: 0.68rem !important; /* 10.9px */
+    padding: 1px 6px !important;
+    right: -12% !important;
+  }
+  .map-region-pin.is-wm-v2-pin .mp-plaque.is-ai-plaque {
+    min-width: clamp(114px, 31vw, 138px) !important;
+    padding: 6px 10px 7px !important;
+  }
+  .map-region-pin.is-wm-v2-pin.is-central-spire .mp-plaque.is-ai-plaque {
+    min-width: clamp(132px, 35vw, 158px) !important;
+  }
+  .map-region-pin.is-wm-v2-pin .mp-seal {
+    font-size: 0.66rem !important; /* 10.6px */
+    line-height: 1.18 !important;
+  }
+  .map-region-pin.is-wm-v2-pin .mp-title {
+    font-size: 0.82rem !important; /* 13.1px */
+    line-height: 1.2 !important;
+  }
+  .map-region-pin.is-wm-v2-pin .mp-prog {
+    font-size: 0.66rem !important; /* 10.6px */
+    line-height: 1.18 !important;
+  }
+  .world-map-legend {
+    font-size: 0.8rem !important; /* 12.8px */
+  }
+  .chapter-tabs.compact-tabs .ch-tab-btn,
+  .ch-tab-roman {
+    font-size: 0.78rem !important; /* 12.5px */
+  }
+  .ch-tab-prog {
+    font-size: 0.72rem !important; /* 11.5px */
+  }
+  .ch-boss-banner-sub,
+  .ch-boss-tag-row {
+    font-size: 0.82rem !important; /* 13.1px */
+    line-height: 1.35 !important;
+  }
+  .st-top,
+  .st-badge {
+    font-size: 0.76rem !important; /* 12.2px */
+  }
+  .st-name {
+    font-size: 0.9rem !important; /* 14.4px */
+  }
+  .sc-body p,
+  .sc-cast-cta,
+  #skill-modal .sc-cast-cta {
+    font-size: 0.84rem !important; /* 13.4px */
+    line-height: 1.4 !important;
+  }
+  .tos-hub-portrait.is-subscreen-full .bc-meta,
+  .bc-sub,
+  .bc-yield,
+  .bc-qty,
+  .bc-el,
+  .bc-picked-tag,
+  .bc-locked-banner,
+  .wmq-el,
+  .wmq-meta small {
+    font-size: 0.72rem !important; /* 11.5px */
+    line-height: 1.25 !important;
+  }
+  .tos-hub-portrait.is-subscreen-full .bc-name,
+  .wmq-top {
+    font-size: 0.8rem !important; /* 12.8px */
+  }
+  .ed-icon-chip .st-tag,
+  .pb-icon-chip .st-tag {
+    font-size: 0.66rem !important; /* 10.6px */
+  }
+
+  /* -------------------------------------------------------------------
+     05. 戰鬥畫面、血條、敵方狀態與戰術側邊欄 (Battle & Drawer)
+     ------------------------------------------------------------------- */
+  .tos-battle-stage .hero-lv-badge,
+  .hero-lv-badge {
+    font-size: 0.68rem !important; /* 10.9px */
+    padding: 1px 4px !important;
+  }
+  .tos-battle-stage .hero-cd-badge,
+  .tos-battle-stage .hero-card .hero-cd-badge,
+  .hero-cd-badge,
+  .tos-battle-stage .hero-cd {
+    font-size: 0.72rem !important; /* 11.5px */
+    padding: 1px 4px !important;
+  }
+  .tos-battle-stage .hero-name,
+  .hero-name {
+    font-size: 0.72rem !important; /* 11.5px */
+  }
+  .tos-seal-orb-core b,
+  .tos-seal-orb-btn.is-tos-dragon-orb .tos-seal-orb-core b,
+  .tos-seal-orb-btn.is-battlefield-right .tos-seal-orb-core b,
+  .vertical-vitals-dock .tos-seal-orb-core b {
+    font-size: 0.68rem !important; /* 10.9px */
+  }
+  .tos-battle-hud .element-wheel,
+  .tos-battle-stage .tos-battle-hud .element-wheel,
+  .tos-battle-hud .ew-dot,
+  .element-wheel {
+    font-size: 0.69rem !important; /* 11px */
+  }
+  .tos-battle-hud .wave-badge,
+  .tos-battle-stage .tos-battle-hud .wave-badge,
+  .tos-battle-stage .tos-battle-hud .hud-time-chip,
+  .tos-battle-stage .tos-battle-hud .hud-hint-btn,
+  .hud-time-chip,
+  .hud-hint-btn,
+  .hud-drawer-toggle-btn {
+    font-size: 0.76rem !important; /* 12.2px */
+  }
+  .enemy-double-pill,
+  .enemy-fury-pill,
+  .enemy-aggro-pill,
+  .enemy-enrage-pill,
+  .enemy-cd-pill,
+  .enemy-shield-pill,
+  .target-pill,
+  .enemy-overlay-bar .eo-berserk-badge,
+  .enemy-cd-float .eo-berserk-badge,
+  .enemy-overlay-bar .eo-el,
+  .h-shield-badge,
+  .hp-shield-badge,
+  .v-shield-badge,
+  .el-chip,
+  .hero-el-dot,
+  .card-no-chip,
+  .eib-break-tag,
+  .boss-phase-pill {
+    font-size: 0.69rem !important; /* 11px */
+    line-height: 1.18 !important;
+  }
+  .enemy-hp-num,
+  .enemy-intent-badge,
+  .enemy-overlay-bar .eo-cd,
+  .enemy-cd-float {
+    font-size: 0.75rem !important; /* 12px */
+  }
+  .enemy-name-row,
+  .enemy-overlay-bar .eo-name {
+    font-size: 0.8rem !important; /* 12.8px */
+  }
+  .battle-tactical-ribbon,
+  #battle-tactical-ribbon .env-rule-pill,
+  #battle-tactical-ribbon .arch-live-pill,
+  .tos-battle-stage .formation-legend-bar,
+  .buff-pill,
+  .free-arrange-bar {
+    font-size: 0.75rem !important; /* 12px */
+    line-height: 1.25 !important;
+  }
+  .orb-freeze-overlay span,
+  .runestone.is-frozen .orb-freeze-overlay span,
+  .runestone.is-weathered .orb-weather-overlay b {
+    font-size: 0.76rem !important; /* 12.2px */
+  }
+  .live-global-combo .lgc-kicker,
+  .live-global-combo .lgc-label,
+  .combo-burst span,
+  .fx-float.tos-dmg-pop .tos-weak-tag {
+    font-size: 0.74rem !important; /* 11.8px */
+  }
+  .tos-battle-stage .hp-text,
+  .hp-text.h-hp-num,
+  .horizontal-vitals-bar.is-tos-hpbar .h-hp-num,
+  .horizontal-vitals-bar.is-gemini-hpbar .h-hp-num {
+    font-size: 0.82rem !important; /* 13.1px */
+  }
+  .v-hp-tag,
+  .v-hp-num small {
+    font-size: 0.68rem !important; /* 10.9px */
+  }
+  .v-hp-num b {
+    font-size: 0.76rem !important; /* 12.2px */
+  }
+  #dungeon-march-banner,
+  .dungeon-march-banner {
+    font-size: 0.84rem !important; /* 13.4px */
+  }
+  /* Tactical Side Drawer & Inspector */
+  .insp-sub,
+  .insp-exp-row,
+  .insp-sk-item,
+  .insp-quote,
+  .insp-shield-box,
+  .insp-skill-box,
+  .insp-disrupt-box,
+  .insp-frenzy-box p,
+  .combat-log,
+  .mini-stats span {
+    font-size: 0.8rem !important; /* 12.8px */
+    line-height: 1.45 !important;
+  }
+  .insp-frenzy-box strong,
+  .inspector-card,
+  .sdt-title,
+  .side-panel-toggle {
+    font-size: 0.84rem !important; /* 13.4px */
+  }
+  .side-formation-grid .fm-pill,
+  .insp-frenzy-pill {
+    font-size: 0.72rem !important; /* 11.5px */
+  }
+  .tiny-tip,
+  .puzzle-shield-tag,
+  .toggle-row {
+    font-size: 0.78rem !important; /* 12.5px */
+    line-height: 1.35 !important;
+  }
+  .route-bonus-banner .rb-sub {
+    font-size: 0.8rem !important; /* 12.8px */
+  }
+
+  /* -------------------------------------------------------------------
+     06. 戰鬥結算 / 勝利畫面 (Victory / Result Modal)
+     ------------------------------------------------------------------- */
+  #result-modal .result-modal-card.is-gemini-victory .result-title,
+  .result-modal-card .result-title {
+    font-size: 1.38rem !important; /* 22.1px */
+  }
+  #result-modal .result-modal-card.is-gemini-victory .result-subtitle,
+  .result-modal-card .result-subtitle {
+    font-size: 0.82rem !important; /* 13.1px */
+  }
+  #result-modal .rd-rarity-pill,
+  .enemy-drop-card-badge {
+    font-size: 0.69rem !important; /* 11px */
+    padding: 1px 5px !important;
+  }
+  .result-modal-card .rd-chip small,
+  #result-modal .result-modal-card.is-gemini-victory .growth-lv,
+  .result-modal-card .growth-lv {
+    font-size: 0.72rem !important; /* 11.5px */
+  }
+  #result-modal .result-modal-card.is-gemini-victory .result-stats .rs-lbl,
+  .result-modal-card .result-stats .rs-lbl,
+  #result-modal .rrr-label,
+  .rrr-label,
+  .result-stats span {
+    font-size: 0.76rem !important; /* 12.2px */
+  }
+  #result-modal .result-modal-card.is-gemini-victory .result-stats .rs-card b,
+  .result-modal-card .result-stats .rs-card b,
+  .tos-loot-strip .tls-item,
+  .tos-loot-strip .tls-item em {
+    font-size: 0.86rem !important; /* 13.8px */
+  }
+  #result-modal .result-modal-card.is-gemini-victory .growth-name,
+  .result-modal-card .growth-name,
+  .result-modal-card .rd-chip b,
+  #result-modal .result-modal-card.is-gemini-victory .rd-chip b,
+  .result-modal-card .rd-title,
+  #result-modal .result-modal-card.is-gemini-victory .rd-title {
+    font-size: 0.8rem !important; /* 12.8px */
+  }
+  #result-modal .vic-sub-btn,
+  .result-modal-card .result-actions-row .gothic-btn {
+    font-size: 0.82rem !important; /* 13.1px */
+  }
+
+  /* -------------------------------------------------------------------
+     07. 劇情對話過場 (Visual Novel Story Theater)
+     ------------------------------------------------------------------- */
+  .vn-chapter-pill,
+  .vn-counter-pill {
+    font-size: 0.76rem !important; /* 12.2px */
+    padding: 3px 10px !important;
+  }
+  .vn-prev-chip,
+  .story-mood-chip,
+  .story-tap-hint,
+  .story-side-badge {
+    font-size: 0.8rem !important; /* 12.8px */
+  }
+  .vn-speaker-name {
+    font-size: 1rem !important; /* 16px */
+  }
+  .story-dialogue-well .story-text,
+  .story-text {
+    font-size: 1rem !important; /* 16px */
+    line-height: 1.65 !important;
+  }
+  .story-race {
+    font-size: 0.82rem !important; /* 13.1px */
+  }
+
+  /* -------------------------------------------------------------------
+     08 / 09 / 10. 隊伍編隊・背包融合・圖鑑：升級為寬敞 3 欄卡片網格
+     ------------------------------------------------------------------- */
+  .tos-hub-portrait.is-subscreen-full .dex-card-grid,
+  .tos-hub-portrait.is-subscreen-full .tb-box-grid,
+  .tos-hub-portrait.is-subscreen-full .tb-card-box-grid,
+  .tos-hub-portrait.is-subscreen-full .bag-grid,
+  .tos-hub-portrait.is-subscreen-full .fusion-main-card-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    gap: 7px !important;
+  }
+  /* Party top deployed slots */
+  .tos-hub-portrait.is-subscreen-full .tb-slot-btn .tbs-name,
+  .tos-hub-portrait.is-subscreen-full .tb-slot-name,
+  .tbs-name {
+    font-size: 0.7rem !important; /* 11.2px */
+    line-height: 1.18 !important;
+  }
+  .tbs-sel-pill,
+  .tbs-role,
+  .tbs-lv,
+  .tbs-el,
+  .tbc-el-badge,
+  .tbc-no-badge {
+    font-size: 0.68rem !important; /* 10.9px */
+  }
+  .tb-leader-summary {
+    font-size: 0.78rem !important; /* 12.5px */
+    line-height: 1.38 !important;
+  }
+  /* Party candidate cards (now spacious ~116-122px wide!) */
+  .tos-hub-portrait.is-subscreen-full .tbc-in-badge,
+  .tos-hub-portrait.is-subscreen-full .tbc-add-badge {
+    font-size: 0.66rem !important; /* 10.6px */
+    padding: 2px 5px !important;
+    line-height: 1.15 !important;
+  }
+  .tos-hub-portrait.is-subscreen-full .tbc-lv-pill {
+    font-size: 0.66rem !important; /* 10.6px */
+    padding: 2px 5px !important;
+    max-width: calc(100% - 28px) !important;
+  }
+  .tos-hub-portrait.is-subscreen-full .tbc-lock-btn,
+  .tos-hub-portrait.is-subscreen-full .card-lock-btn {
+    width: 22px !important;
+    height: 22px !important;
+    font-size: 0.7rem !important; /* 11.2px */
+  }
+  .tos-hub-portrait.is-subscreen-full .tbc-name,
+  .tos-hub-portrait.is-subscreen-full .dex-name,
+  .tos-hub-portrait.is-subscreen-full .fmp-name {
+    font-size: 0.78rem !important; /* 12.5px */
+    line-height: 1.22 !important;
+  }
+  .tos-hub-portrait.is-subscreen-full .tbc-sub,
+  .tos-hub-portrait.is-subscreen-full .tbc-stats,
+  .tbc-skill-chip,
+  .tbc-sub {
+    font-size: 0.72rem !important; /* 11.5px */
+    line-height: 1.25 !important;
+  }
+  /* Bag & Fusion cards (no overlap between rarity/Lv/evo) */
+  .tos-hub-portrait.is-subscreen-full .fmp-role {
+    font-size: 0.66rem !important; /* 10.6px */
+    padding: 2px 5px !important;
+    max-width: calc(100% - 26px) !important;
+  }
+  .tos-hub-portrait.is-subscreen-full .fmp-rar-chip {
+    font-size: 0.66rem !important; /* 10.6px */
+    padding: 2px 4px !important;
+  }
+  .tos-hub-portrait.is-subscreen-full .fmp-lv-chip {
+    font-size: 0.68rem !important; /* 10.9px */
+    padding: 2px 5px !important;
+  }
+  .tos-hub-portrait.is-subscreen-full .fmp-evo {
+    bottom: 24px !important;
+    font-size: 0.66rem !important; /* 10.6px */
+    padding: 1px 4px !important;
+  }
+  .tos-hub-portrait.is-subscreen-full .fmp-cta,
+  .fmp-sub,
+  .evo-mini-tag,
+  .evo-hint,
+  .evo-done-note,
+  .evo-badge-inline,
+  .hero-evo-pip,
+  .fm-chip,
+  .fm-chip small,
+  .fm-chip em,
+  .tos-hub-portrait.is-subscreen-full .fusion-step-pill {
+    font-size: 0.72rem !important; /* 11.5px */
+    line-height: 1.25 !important;
+  }
+  .tos-hub-portrait.is-subscreen-full .fusion-sec-title,
+  .fusion-selected-summary,
+  .fusion-tray-head,
+  .fusion-tray-head b,
+  .fusion-tray-slot,
+  .fc-phase-kicker,
+  .fc-main-nameplate small {
+    font-size: 0.8rem !important; /* 12.8px */
+  }
+  /* Filter & Sort Bar — prevents iOS Safari auto-zoom on <select> tap */
+  .tos-hub-portrait.is-subscreen-full .dex-pill,
+  .card-filter-bar.is-compact .dex-pill {
+    font-size: 0.78rem !important; /* 12.5px */
+    padding: 4px 10px !important;
+  }
+  .dex-summary-pill,
+  .card-filter-count,
+  .cfb-sort-label,
+  .cfb-dir-btn,
+  .card-filter-bar.is-compact .cfb-dir-btn {
+    font-size: 0.78rem !important; /* 12.5px */
+  }
+  .cfb-sort-select,
+  .card-filter-bar.is-compact .cfb-sort-select {
+    font-size: 16px !important; /* iOS Safari zero auto-zoom */
+    min-height: 34px !important;
+  }
+  /* Dex tags */
+  .tos-hub-portrait.is-subscreen-full .dex-no-tag {
+    font-size: 0.66rem !important; /* 10.6px */
+    padding: 1px 4px !important;
+  }
+  .dex-status-badge {
+    font-size: 0.69rem !important; /* 11px */
+  }
+  .dex-meta,
+  .dex-el-tag {
+    font-size: 0.72rem !important; /* 11.5px */
+  }
+  .dex-lock-mark {
+    font-size: 0.8rem !important; /* 12.8px */
+  }
+
+  /* -------------------------------------------------------------------
+     11. 抽卡祭壇與 3D 開卡結果 (Gacha & 3D Reveal)
+     ------------------------------------------------------------------- */
+  .gs-up-timer,
+  .gs-up-tier,
+  .gs-guarantee-tag {
+    font-size: 0.69rem !important; /* 11px */
+    line-height: 1.2 !important;
+  }
+  .gs-side-btn span,
+  .gs-up-head,
+  .gs-up-card strong,
+  .gs-up-pill,
+  .gs-logo-sub,
+  .gs-pity-label,
+  .gacha-rates {
+    font-size: 0.75rem !important; /* 12px */
+  }
+  .gs-pity-tip,
+  .gs-pity-num,
+  .gacha-reveal-stage.is-compact-sanctuary .gacha-idle-msg p,
+  .gacha-sword-stage.is-floating-sanctuary .sword-pull-hint,
+  .gacha-sword-stage.is-three-altar .sword-pull-hint,
+  .gacha-idle-msg small,
+  .gacha-cine-kicker {
+    font-size: 0.8rem !important; /* 12.8px */
+    line-height: 1.38 !important;
+  }
+  .gs-pull-btn strong em,
+  .gs-cost,
+  .tos-hub-portrait.is-subscreen-full .gacha-pull-btn,
+  .tos-hub-portrait.is-subscreen-full .gacha-multi-btn {
+    font-size: 0.84rem !important; /* 13.4px */
+  }
+  .grc-new-badge,
+  .grc-dup-badge,
+  .grc-el,
+  .grc-rarity,
+  .grc-skill,
+  .gfc-no-pill,
+  .gfc-stars-pill,
+  .gfc-badge-new,
+  .gfc-badge-dup,
+  .gfc-skill,
+  .gfc-rarity,
+  .gfc-back-hint {
+    font-size: 0.74rem !important; /* 11.8px */
+    line-height: 1.28 !important;
+  }
+
+  /* -------------------------------------------------------------------
+     12. 卡牌放大檢視 (Card Zoom / Lore)
+     ------------------------------------------------------------------- */
+  #card-zoom-modal .cz-title,
+  #zoom-card-name {
+    font-size: 1.06rem !important; /* 17px */
+  }
+  .cz-tap-hint,
+  .cz-origin-pill,
+  .cz-skill-tag,
+  .cz-tag,
+  .cz-stats-grid span,
+  .card-zoom-mini-btn {
+    font-size: 0.78rem !important; /* 12.5px */
+  }
+  .cz-rarity-plate,
+  .cz-no-badge,
+  #card-zoom-modal .cz-lock-btn,
+  #card-zoom-modal .cz-close-btn {
+    font-size: 0.82rem !important; /* 13.1px */
+  }
+  .cz-section-box h4,
+  .cz-skill-head,
+  .cz-lore-head h4,
+  .cz-quote {
+    font-size: 0.9rem !important; /* 14.4px */
+  }
+  .cz-section-box p,
+  .cz-bio-text,
+  .cz-story-text {
+    font-size: 0.92rem !important; /* 14.7px */
+    line-height: 1.62 !important;
+  }
+
+  /* -------------------------------------------------------------------
+     13. 設定選單與離開遊戲畫面 (Settings & Exit Curtain)
+     ------------------------------------------------------------------- */
+  .bsp-section-label,
+  .bsp-bgm-bar,
+  .bsp-util-btn,
+  .bsp-element-wheel,
+  .battle-settings-glow-btn {
+    font-size: 0.82rem !important; /* 13.1px */
+  }
+  .bsp-vol-label,
+  .bsp-vol-pct,
+  .bsp-story-toggle-btn,
+  .bsp-drawer-btn,
+  .bsp-hint-btn,
+  .bsp-reset-btn {
+    font-size: 0.84rem !important; /* 13.4px */
+  }
+  .bsp-menu-btn,
+  .bsp-save-slot-btn {
+    font-size: 0.88rem !important; /* 14.1px */
+  }
+  .egc-card p {
+    font-size: 0.94rem !important; /* 15px */
+    line-height: 1.62 !important;
+  }
+
+  /* -------------------------------------------------------------------
+     14. 存檔管理畫面 (Save Slots Modal)
+     ------------------------------------------------------------------- */
+  #save-slot-modal .ssc-stat-chip,
+  #save-slot-modal .ssc-stat-chip b,
+  #save-slot-modal .ss-eyebrow,
+  #save-slot-modal .ssc-time {
+    font-size: 0.74rem !important; /* 11.8px */
+  }
+  #save-slot-modal .ssc-empty-pill,
+  #save-slot-modal .ssc-active-pill,
+  #save-slot-modal .ssc-del-btn,
+  #save-slot-modal .ssc-empty-body small,
+  #save-slot-modal .ss-footer-tip,
+  #save-slot-modal .ssc-slot-badge {
+    font-size: 0.78rem !important; /* 12.5px */
+    line-height: 1.35 !important;
+  }
+  #save-slot-modal #ss-modal-sub,
+  #save-slot-modal .ss-close-btn,
+  #save-slot-modal .ssc-act-btn {
+    font-size: 0.82rem !important; /* 13.1px */
+  }
+  #save-slot-modal .ssc-empty-body strong {
+    font-size: 0.9rem !important; /* 14.4px */
+  }
+
+  /* -------------------------------------------------------------------
+     15. 技能詳情 / 共鳴 / 無盡聖塔 / 信箱公告活動彈窗 (Utility & Modals)
+     ------------------------------------------------------------------- */
+  .resonance-center small {
+    font-size: 0.75rem !important; /* 12px */
+  }
+  #tower-relic-modal .tower-draft-actions .gothic-btn,
+  .tower-relic-chip,
+  .trm-kicker,
+  .rpc-tier-pill {
+    font-size: 0.78rem !important; /* 12.5px */
+  }
+  .rpc-desc,
+  .trm-sub {
+    font-size: 0.9rem !important; /* 14.4px */
+    line-height: 1.5 !important;
+  }
+  .skill-modal-hero,
+  .skill-modal-lv-info {
+    font-size: 0.88rem !important; /* 14.1px */
+  }
+  .skill-modal-desc {
+    font-size: 0.96rem !important; /* 15.4px */
+    line-height: 1.62 !important;
+  }
+  .hum-close-btn,
+  .hqr-info small,
+  .hlr-main small,
+  .hqr-btn {
+    font-size: 0.8rem !important; /* 12.8px */
+  }
+  .hum-notice-card {
+    font-size: 0.88rem !important; /* 14.1px */
+    line-height: 1.55 !important;
+  }
+
+  /* -------------------------------------------------------------------
+     16. 遺漏極小標籤全面清零補強 (Sub-10px Sweep)
+     ------------------------------------------------------------------- */
+  .tos-hub-portrait.is-subscreen-full .tbs-name {
+    font-size: 0.7rem !important; /* 11.2px */
+  }
+  .tos-hub-portrait.is-subscreen-full .dex-meta,
+  .tos-hub-portrait.is-subscreen-full .fmp-meta,
+  .tos-hub-portrait .special-ev-btn,
+  .tos-hub-portrait .special-ev-btn strong,
+  .special-ev-btn small {
+    font-size: 0.74rem !important; /* 11.8px */
+    line-height: 1.25 !important;
+  }
+  #cursor-timer-text {
+    font-size: 0.72rem !important; /* 11.5px */
+  }
+  .fts-el,
+  .fh-el,
+  .fcm-el,
+  .fcm-idx,
+  .el-seal-orb,
+  .sev-badge,
+  .rbc-slain-stamp,
+  .dc-gem-shape-tag,
+  .card-metric-pill,
+  .fcr-stat-chip span,
+  .tbls-syn-pills em,
+  .san-num,
+  .fmp-el,
+  .party-bar .hero-card::after {
+    font-size: 0.68rem !important; /* 10.9px */
+  }
+  .fh-meta small,
+  .rd-chip small,
+  .gbp-card span,
+  .crest-eyebrow,
+  .hub-eyebrow,
+  .tos-stage-sub,
+  .sdt-collapse-btn {
+    font-size: 0.74rem !important; /* 11.8px */
+  }
+}
