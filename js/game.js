@@ -6203,7 +6203,10 @@ window.AetherSpire = window.AetherSpire || {};
       const waves = this.currentStage.waves;
       const waveData = waves[index];
       const relicAgg = this._getTowerRelicAgg();
-      this.enemies = waveData.enemies.map((e) => {
+      const rawWaveEnemies = (typeof NS.transformWaveForRebalance === 'function' && !this.towerRun)
+        ? NS.transformWaveForRebalance(waveData.enemies, this.chapterIndex, this.stageIndex, index, waves.length, !!this.specialStageId)
+        : waveData.enemies;
+      this.enemies = rawWaveEnemies.map((e) => {
         const inst = { ...e, maxHp: e.hp, alive: true };
         if (NS.applyHighDiffScaling && !this.towerRun) {
           NS.applyHighDiffScaling(inst, this.chapterIndex, this.stageIndex, !!this.specialStageId);
@@ -6437,14 +6440,20 @@ window.AetherSpire = window.AetherSpire || {};
         const isTarget = enemy.id === this.selectedEnemyId;
 
         const fig = document.createElement('div');
-        fig.className = `enemy-figure el-${enemy.element} ${(enemy.isBoss || enemy.isHellBoss) ? 'is-boss' : ''} ${enemy.inPhase2 ? 'in-phase2' : ''} ${enemy.enraged ? 'is-enraged' : ''} ${enemy.cd <= 1 ? 'is-imminent' : ''} ${isTarget ? 'is-targeted' : ''} ${isFlyingHint ? 'is-flying-unit' : 'is-ground-unit'} ${rowRole}`;
+        fig.className = `enemy-figure el-${enemy.element} ${(enemy.isBoss || enemy.isHellBoss) ? 'is-boss' : ''} ${enemy.isMiniBoss ? 'is-mini-boss' : ''} ${enemy.isSoloGiant ? 'is-solo-giant' : ''} ${enemy.inPhase2 ? 'in-phase2' : ''} ${enemy.enraged ? 'is-enraged' : ''} ${enemy.cd <= 1 ? 'is-imminent' : ''} ${isTarget ? 'is-targeted' : ''} ${isFlyingHint ? 'is-flying-unit' : 'is-ground-unit'} ${rowRole}`;
         fig.dataset.enemyId = enemy.id;
         fig.dataset.slot = String(mySlotIdx);
         fig.style.setProperty('--idle-delay', `${idleDelay}s`);
         fig.style.setProperty('--idle-dur', `${idleDur}s`);
 
         const targetMark = isTarget ? '<span class="eo-target-dot" title="已鎖定目標">◎</span>' : '';
-        const frenzyBadge = enemy.inPhase2 ? '<span class="eo-berserk-badge" title="魔王發狂二階段：血量與攻防全面暴走！">🔥狂暴</span>' : '';
+        const frenzyBadge = enemy.inPhase2
+          ? '<span class="eo-berserk-badge" title="魔王發狂二階段：血量與攻防全面暴走！">狂暴</span>'
+          : enemy.isMiniBoss
+            ? '<span class="eo-miniboss-badge" title="章節守門小魔王：鎮守第 10 關前的高階強敵！">小魔王</span>'
+            : enemy.isSoloGiant
+              ? '<span class="eo-giant-badge" title="大型單體巨獸：持有專屬破盾機制！">巨獸</span>'
+              : '';
         const shieldHint = enemy.shield
           ? `<div class="ed-icon-chip is-skill-chip is-tos-img-chip" title="${enemy.shield.label}：${enemy.shield.desc || ''}">${typeof NS.renderTosShieldIcon === 'function' ? NS.renderTosShieldIcon(enemy.shield) : '🛡'}</div>`
           : '';
@@ -7522,7 +7531,8 @@ window.AetherSpire = window.AetherSpire || {};
       for (const enemy of this.enemies) {
         if (!enemy.alive) continue;
         // Enemies protected by an active shield block direct skill nukes (authentic Tower of Saviors rule!)
-        if (enemy.shield && !this.buffs.ignoreAllShields) {
+        const ignoredByType = this.buffs.ignoreAllShields || (enemy.shield && Array.isArray(this.buffs.ignoreShieldTypes) && this.buffs.ignoreShieldTypes.includes(enemy.shield.type));
+        if (enemy.shield && !ignoredByType) {
           NS.sound.shieldBlock();
           this._spawnDamageOnEnemy(enemy.id, '護盾抵擋直傷!', element, false, true);
           continue;
@@ -8081,6 +8091,12 @@ window.AetherSpire = window.AetherSpire || {};
           );
           this._spawnFloatingText(this.dom.boardEl, '💀 冥界 70倍・雙T破全盾!', 'levelup');
           this.log(`💀 【黑金必殺】${activeSkill.name}！無視全護盾造成 ${dmg.toLocaleString()} 暗直傷、敵全體 CD +2 並排雙 T 共鳴陣！`, 'gold');
+          break;
+        }
+        default: {
+          if (typeof NS.executeBg25Skill === 'function' && String(skillId || '').startsWith('bg25_')) {
+            await NS.executeBg25Skill(this, hero, skillId, activeSkill, skillPow, CHAR_MAP);
+          }
           break;
         }
       }
@@ -8908,8 +8924,9 @@ window.AetherSpire = window.AetherSpire || {};
           for (const target of targets) {
             if (!target.alive) continue;
 
-            // Check enemy shields (Combo / Enhanced / Puzzle / Elemental / Forbid-Element / Cumulative Orbs!)
-            if (target.shield && !this.buffs.ignoreAllShields) {
+            // Check enemy shields (Combo / Enhanced / Puzzle / Elemental / Forbid-Element / Cumulative Orbs / Clear-All / Monochrome!)
+            const shieldBypassed = this.buffs.ignoreAllShields || (target.shield && Array.isArray(this.buffs.ignoreShieldTypes) && this.buffs.ignoreShieldTypes.includes(target.shield.type));
+            if (target.shield && !shieldBypassed) {
               if (target.shield.type === 'combo' && totalCombo < target.shield.minCombo) {
                 NS.sound.shieldBlock();
                 this._spawnDamageOnEnemy(target.id, `需 ${target.shield.minCombo}+ Combo!`, atkEntry.hero.element, false, true);
@@ -9117,6 +9134,8 @@ window.AetherSpire = window.AetherSpire || {};
       this.buffs.teamAtkBoost = 1.0;
       this.buffs.ignoreDef = false;
       this.buffs.ignoreAllShields = false;
+      this.buffs.ignoreShieldTypes = [];
+      this.buffs.bonusCombo = 0;
       this.buffs.resonanceAtkBoost = 1.0;
       this.buffs.timePenalty = 0;
       this.buffs.timeBonus = 0;

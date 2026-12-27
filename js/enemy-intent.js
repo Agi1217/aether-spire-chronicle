@@ -114,6 +114,148 @@ window.AetherSpire = window.AetherSpire || {};
   };
 
   // Escalate Chapters 5-10 (chapterIndex 4..9) with thrilling, fair & beatable Lv.99 mastery curves!
+  // =====================================================================
+  // 100-STAGE REBALANCE: Solo Giants (Stage 7) + Gatekeeper Mini-Bosses (Stage 9)
+  // + Progressive Shield Curve (Stage 4/6/8/10) across ALL 10 Chapters!
+  // =====================================================================
+  const CHAPTER_SOLO_GIANTS = {
+    0: { cardId: 'card_mob_cerberus',      shield: { type: 'puzzle', puzzleKey: 'square2x2', label: '2×2 拼圖盾', desc: '須以同色符石填滿 2×2 拼圖框格方可破防！' }, disrupt: 'burn' },
+    1: { cardId: 'card_mob_venom_hydra',   shield: { type: 'enhanced', label: '毒瘴強化盾', desc: '須消除含「強化符石 (+)」的珠組方可破防！' }, disrupt: 'miasma' },
+    2: { cardId: 'card_mob_magma_rex',     shield: { type: 'puzzle', puzzleKey: 'l_rune', label: 'L型拼圖盾', desc: '須以同色符石填滿 L 型拼圖框格方可破防！' }, disrupt: 'burn' },
+    3: { cardId: 'card_mob_solar_dragon',  shield: { type: 'combo', minCombo: 6, label: '6+ Combo 盾', desc: '單回合須達 6 Combo 以上才能造成有效傷害！' }, disrupt: 'time_penalty' },
+    4: { cardId: 'card_mob_ice_whale',     shield: { type: 'clear_all_el', element: 'water', label: '水屬性全消盾', desc: '須於首消時將盤面所有水屬性珠完全消除（0 顆殘留）！' }, disrupt: 'freeze' },
+    5: { cardId: 'card_mob_vulcan_mech',   shield: { type: 'combo', minCombo: 6, label: '6+ Combo 盾', desc: '單回合須達 6 Combo 以上方可突破機甲防線！' }, disrupt: 'weather' },
+    6: { cardId: 'card_mob_cthulhu_spawn', shield: { type: 'monochrome', minCombo: 4, label: '黑白棋盾', desc: '盤面全珠轉為黑白灰階，僅能靠形狀辨識（並達 4+ Combo）！' }, disrupt: 'obscure' },
+    7: { cardId: 'card_mob_ignis_knight',  shield: { type: 'puzzle', puzzleKey: 't_seal', label: 'T型拼圖盾', desc: '須以同色符石填滿 T 型拼圖框格方可破防！' }, disrupt: 'burn' },
+    8: { cardId: 'card_mob_glacier_hydra', shield: { type: 'enhanced', label: '冰霜強化盾', desc: '須消除含強化符石 (+) 的珠組方可破防！' }, disrupt: 'freeze' },
+    9: { cardId: 'card_mob_eclipse_dragon',shield: { type: 'combo', minCombo: 7, label: '7+ Combo 盾', desc: '單回合須達 7 Combo 以上方可突破虛空龍鱗！' }, disrupt: 'shock' }
+  };
+
+  const CHAPTER_MINI_BOSSES = {
+    0: { cardId: 'card_mob_dracolich',     shield: { type: 'combo', minCombo: 5, label: '5+ Combo 盾', desc: '守門小魔王：須達 5 Combo 以上突破骸骨龍威！' }, disrupt: 'lock' },
+    1: { cardId: 'card_dragon_quetzal',    shield: { type: 'elements', elements: ['water','fire','wood'], label: '三屬盾（水火木）', desc: '守門小魔王：須同回合消除水・火・木三屬符石！' }, disrupt: 'weather' },
+    2: { cardId: 'card_mob_phoenix',       shield: { type: 'clear_all_el', element: 'fire', label: '火屬性全消盾', desc: '守門小魔王：須於首消時消除盤面所有火屬性符石！' }, disrupt: 'burn' },
+    3: { cardId: 'card_mech_aegis',        shield: { type: 'enhanced', label: '聖鋼強化盾', desc: '守門小魔王：須消除含強化符石 (+) 的珠組！' }, disrupt: 'shock' },
+    4: { cardId: 'card_beast_fenrir',      shield: { type: 'clear_all_el', element: 'water', label: '水屬性全消盾', desc: '守門小魔王：須於首消時消除盤面所有水屬性符石！' }, disrupt: 'freeze' },
+    5: { cardId: 'card_human_merlin',      shield: { type: 'elements', elements: ['water','fire','wood','light','dark'], label: '五屬同消盾', desc: '守門小魔王：須於同回合消除五種屬性符石！' }, disrupt: 'obscure' },
+    6: { cardId: 'card_mob_reaper_charon', shield: { type: 'monochrome', minCombo: 5, label: '黑白棋盾', desc: '守門小魔王：盤面轉為黑白灰階，並須達 5+ Combo！' }, disrupt: 'lock' },
+    7: { cardId: 'card_bg_ignis_dragon',   shield: { type: 'combo', minCombo: 7, label: '7+ Combo 盾', desc: '守門小魔王：單回合須達 7 Combo 以上突破龍皇結界！' }, disrupt: 'burn' },
+    8: { cardId: 'card_fairy_titania',     shield: { type: 'elements', elements: ['water','fire','wood','light','dark'], label: '五屬結晶盾', desc: '守門小魔王：須於同回合消除五種屬性符石！' }, disrupt: 'weather' },
+    9: { cardId: 'card_bg_odin',           shield: { type: 'combo', minCombo: 8, label: '8+ Combo 盾', desc: '終極守門小魔王：單回合須達 8 Combo 以上方可突破神槍！' }, disrupt: 'weather' }
+  };
+
+  function resolvePuzzleDef(sh) {
+    if (!sh || sh.type !== 'puzzle') return sh;
+    if (sh.puzzle) return { ...sh };
+    const pKey = sh.puzzleKey || 'square2x2';
+    const pDef = (NS.PUZZLE_PATTERNS && NS.PUZZLE_PATTERNS[pKey]) || (NS.PUZZLE_PATTERNS && NS.PUZZLE_PATTERNS.square2x2);
+    return pDef ? { ...sh, puzzle: pDef } : { ...sh };
+  }
+
+  function makeDisruptSkill(kind, enemyName) {
+    const meta = (NS.TOS_DISRUPT_META && NS.TOS_DISRUPT_META[kind]) || { name: '干擾術', tip: '施放符石干擾！' };
+    return {
+      name: `${meta.name}`,
+      desc: `${enemyName} 施展 ${meta.name}：${meta.tip}`,
+      effects: [{ kind, count: 3 }]
+    };
+  }
+
+  NS.transformWaveForRebalance = function (rawEnemies, chapterIndex, stageIndex, waveIndex, totalWaves, isSpecial) {
+    if (isSpecial || !Array.isArray(rawEnemies) || rawEnemies.length === 0) return rawEnemies;
+    const isFinalWave = (waveIndex === totalWaves - 1);
+    if (!isFinalWave) return rawEnemies;
+
+    const cat = NS.CARD_CATALOG || {};
+    const baseLead = rawEnemies[0] || {};
+    const baseHp = rawEnemies.reduce((acc, e) => acc + (e.hp || 15000), 0);
+    const baseAtk = Math.max(...rawEnemies.map((e) => e.atk || 2200));
+    const baseDef = Math.max(...rawEnemies.map((e) => e.def || 300));
+
+    // STAGE 7 (idx 6): SOLO GIANT MONSTER (1.32x scale!)
+    if (stageIndex === 6 && CHAPTER_SOLO_GIANTS[chapterIndex]) {
+      const spec = CHAPTER_SOLO_GIANTS[chapterIndex];
+      const card = cat[spec.cardId];
+      if (card) {
+        const gName = card.name || baseLead.name;
+        return [{
+          ...baseLead,
+          id: `giant_ch${chapterIndex + 1}_${spec.cardId}`,
+          name: gName,
+          race: card.race || baseLead.race || '巨獸',
+          element: card.element || baseLead.element || 'fire',
+          portrait: card.portrait || baseLead.portrait,
+          hp: Math.round(baseHp * 1.38),
+          atk: Math.round(baseAtk * 1.24),
+          def: Math.round(baseDef * 1.25),
+          cd: 2,
+          cdMax: 2,
+          isSoloGiant: true,
+          shield: resolvePuzzleDef(spec.shield),
+          attackSkill: makeDisruptSkill(spec.disrupt, gName),
+          desc: `大型巨獸強敵！獨自鎮守第 7 關，持有「${spec.shield.label}」。`
+        }];
+      }
+    }
+
+    // STAGE 9 (idx 8): HIGH-TIER GATEKEEPER MINI-BOSS (1.38x scale!)
+    if (stageIndex === 8 && CHAPTER_MINI_BOSSES[chapterIndex]) {
+      const spec = CHAPTER_MINI_BOSSES[chapterIndex];
+      const card = cat[spec.cardId];
+      if (card) {
+        const mName = card.name || baseLead.name;
+        return [{
+          ...baseLead,
+          id: `miniboss_ch${chapterIndex + 1}_${spec.cardId}`,
+          name: mName,
+          race: card.race || baseLead.race || '守護魔王',
+          element: card.element || baseLead.element || 'dark',
+          portrait: card.portrait || baseLead.portrait,
+          hp: Math.round(baseHp * 1.65),
+          atk: Math.round(baseAtk * 1.32),
+          def: Math.round(baseDef * 1.4),
+          cd: 2,
+          cdMax: chapterIndex >= 5 ? 1 : 2,
+          isMiniBoss: true,
+          isBoss: true,
+          shield: resolvePuzzleDef(spec.shield),
+          attackSkill: makeDisruptSkill(spec.disrupt, mName),
+          desc: `章節守門小魔王！鎮守大魔王殿門前，持有「${spec.shield.label}」。`
+        }];
+      }
+    }
+
+    // Clone & upgrade shields for Stages 4, 6, 8, and Stage 10 Boss Phase 2
+    const out = rawEnemies.map((e) => ({ ...e }));
+    const lead = out[0];
+    if (stageIndex === 3 && !lead.shield) {
+      // Stage 4: Enhanced or Combo teaching shield
+      if (chapterIndex % 2 === 0) {
+        const c = chapterIndex >= 4 ? 5 : 4;
+        lead.shield = { type: 'combo', minCombo: c, label: `${c}+ Combo 盾`, desc: `須達 ${c} Combo 以上突破防線！` };
+      } else {
+        lead.shield = { type: 'enhanced', label: '強化符石盾', desc: '須消除含「強化符石 (+)」的珠組方可破防！' };
+      }
+    } else if (stageIndex === 7 && !lead.shield) {
+      // Stage 8: 3-attr (Ch1-Ch4) or 5-attr crystal halo shield (Ch5-Ch10)
+      if (chapterIndex < 4) {
+        lead.shield = { type: 'elements', elements: ['water', 'fire', 'wood'], label: '三屬結晶盾', desc: '須同時消除水・火・木三種屬性符石！' };
+      } else {
+        lead.shield = { type: 'elements', elements: ['water', 'fire', 'wood', 'light', 'dark'], label: '五屬結晶光環盾', desc: '須於同回合消除五種屬性符石方可擊碎光環！' };
+      }
+    } else if (stageIndex === 9 && lead.isBoss && lead.phase2) {
+      // Stage 10 Boss Phase 2 upgrades matching approved plan
+      if (chapterIndex === 6) {
+        lead.phase2 = { ...lead.phase2, shield: { type: 'monochrome', minCombo: 6, label: '黑白棋盾（6+C）', desc: '二階段啟動黑白棋盾並須達 6+ Combo！' } };
+      } else if (chapterIndex === 7) {
+        lead.phase2 = { ...lead.phase2, shield: { type: 'clear_all_el', element: 'fire', label: '火屬性全消盾', desc: '二階段啟動火屬性全消魔法陣盾！' } };
+      } else if (chapterIndex === 9) {
+        lead.phase2 = { ...lead.phase2, shield: { type: 'monochrome', minCombo: 7, label: '終焉黑白棋盾（7+C）', desc: '創世終戰：盤面全黑白且須達 7+ Combo！' } };
+      }
+    }
+    return out;
+  };
+
   NS.applyHighDiffScaling = function (enemy, chapterIndex, stageIndex, isSpecial) {
     if (!enemy || isSpecial || chapterIndex < 4) return enemy;
 

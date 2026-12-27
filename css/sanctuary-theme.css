@@ -11226,3 +11226,45 @@ button, .csh-wing-btn, .csh-hex-btn, .tos-dock-btn {
   0%   { filter: drop-shadow(0 0 4px rgba(125, 211, 252, 0.6)) brightness(0.98); }
   100% { filter: drop-shadow(0 0 9px rgba(186, 230, 253, 0.95)) brightness(1.12); }
 }
+
+/* =====================================================================
+   SOLO GIANT (STAGE 7) & GATEKEEPER MINI-BOSS (STAGE 9) SCALING
+   (v=20261227_178)
+   ===================================================================== */
+.enemy-figure.is-solo-giant .enemy-full-sprite.is-cutout-sprite {
+  transform: scale(1.24) translateY(-4%);
+  transform-origin: center bottom;
+}
+.enemy-figure.is-mini-boss .enemy-full-sprite.is-cutout-sprite {
+  transform: scale(1.32) translateY(-4%);
+  transform-origin: center bottom;
+}
+.enemy-figure.is-mini-boss .enemy-slim-hp-track {
+  width: min(94%, 268px) !important;
+  height: 8px !important;
+  border-color: rgba(250, 204, 21, 0.85) !important;
+}
+.eo-miniboss-badge {
+  display: inline-block;
+  margin-right: 4px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #fde047, #d97706);
+  border: 1px solid #fffbeb;
+  color: #1f1302;
+  font-size: 0.68rem;
+  font-weight: 900;
+  line-height: 1.2;
+}
+.eo-giant-badge {
+  display: inline-block;
+  margin-right: 4px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #fb923c, #b91c1c);
+  border: 1px solid #fed7aa;
+  color: #fffbeb;
+  font-size: 0.68rem;
+  font-weight: 900;
+  line-height: 1.2;
+}
