@@ -205,6 +205,12 @@ window.AetherSpire = window.AetherSpire || {};
       return keys[Math.floor(Math.random() * keys.length)];
     }
 
+    setMonochromeMode(enabled) {
+      if (this.boardEl) {
+        this.boardEl.classList.toggle('is-monochrome-board', !!enabled);
+      }
+    }
+
     setPuzzleShield(puzzleDef) {
       this.activePuzzle = puzzleDef || null;
       if (this.puzzleOverlayEl) {
@@ -1056,8 +1062,18 @@ window.AetherSpire = window.AetherSpire || {};
         clearedLocks: 0,
         clearedMiasma: 0,
         defusedFrostWeathered: 0,
+        clearedAllBoardElements: new Set(),
         routeMetrics: { ...(this.lastRouteMetrics || { durationSec: 0, swaps: 0, backtracks: 0, zeroBacktrack: false }) }
       };
+
+      // Snapshot initial board counts per element before first match pass (for ToS 屬性全消盾!)
+      const initialElCounts = { water: 0, fire: 0, wood: 0, light: 0, dark: 0, heart: 0 };
+      for (let r = 0; r < this.rows; r++) {
+        for (let c = 0; c < this.cols; c++) {
+          const o = this.grid[r][c];
+          if (o && o.type in initialElCounts) initialElCounts[o.type]++;
+        }
+      }
 
       while (true) {
         const clusters = this.findMatchClusters(this.grid);
@@ -1177,6 +1193,22 @@ window.AetherSpire = window.AetherSpire || {};
             this.boardEl.appendChild(el);
             this.orbElements.set(newOrb.id, el);
             this._positionOrbEl(el, sp.r, sp.c, false);
+          }
+        }
+
+        // Check ToS Single-Element Clear-All Shield right after first-pass clear (before skyfall refills!)
+        if (cascadePass === 0) {
+          const afterCounts = { water: 0, fire: 0, wood: 0, light: 0, dark: 0, heart: 0 };
+          for (let r = 0; r < this.rows; r++) {
+            for (let c = 0; c < this.cols; c++) {
+              const o = this.grid[r][c];
+              if (o && o.type in afterCounts) afterCounts[o.type]++;
+            }
+          }
+          for (const elKey of Object.keys(afterCounts)) {
+            if (afterCounts[elKey] === 0 && (initialElCounts[elKey] > 0 || summary.matchedElements.has(elKey))) {
+              summary.clearedAllBoardElements.add(elKey);
+            }
           }
         }
 

@@ -194,10 +194,34 @@ window.AetherSpire = window.AetherSpire || {};
     if (t === 'monochrome') {
       return `<span class="${cls}"><img src="${TOS_ICON_BASE}/ico_monochrome.webp?v=${TOS_ICON_VER}" alt="黑白符石" draggable="false" /></span>`;
     }
-    if (t === 'clear_all_light') {
-      return `<span class="${cls}"><img src="${TOS_ICON_BASE}/ico_clear_all_light.webp?v=${TOS_ICON_VER}" alt="全消光符石" draggable="false" /></span>`;
+    if (t === 'clear_all_light' || t === 'clear_all_el') {
+      const reqEl = String(shield.element || 'light').toLowerCase();
+      return `<span class="${cls} is-clear-all-badge el-${reqEl}"><img src="${TOS_ICON_BASE}/ico_clear_all_light.webp?v=${TOS_ICON_VER}" alt="全消屬性盾" draggable="false" /></span>`;
+    }
+    if (t === 'weather_shield') {
+      return `<span class="${cls}"><img src="${TOS_ICON_BASE}/ico_weather_orb.webp?v=${TOS_ICON_VER}" alt="風化盾" draggable="false" /></span>`;
     }
     return `<span class="${cls}"><img src="${TOS_ICON_BASE}/shield_enhanced.webp?v=${TOS_ICON_VER}" alt="特殊護盾" draggable="false" /></span>`;
+  };
+
+  // Full-body Monster Shield VFX Overlays (Gemini AI WebP, assets/shield_vfx/ — 456 KB total)
+  const TOS_VFX_VER = '20261227_176';
+  const TOS_VFX_BASE = 'assets/shield_vfx';
+  NS.renderTosShieldAura = function (shield, enemyEl = 'wood') {
+    if (!shield) return '';
+    const t = String(shield.type || '').toLowerCase();
+    if (t === 'elements') {
+      return `<div class="enemy-shield-vfx-layer is-five-attr" aria-hidden="true"><img src="${TOS_VFX_BASE}/vfx_five_attr_ring.webp?v=${TOS_VFX_VER}" alt="" draggable="false" /></div>`;
+    }
+    if (t === 'monochrome') {
+      return `<div class="enemy-shield-vfx-layer is-monochrome" aria-hidden="true"><img src="${TOS_VFX_BASE}/vfx_monochrome_veil.webp?v=${TOS_VFX_VER}" alt="" draggable="false" /></div>`;
+    }
+    if (t === 'clear_all_el' || t === 'clear_all_light') {
+      const rawEl = String(shield.element || enemyEl || 'wood').toLowerCase();
+      const safeEl = ['fire', 'water', 'wood', 'light', 'dark'].includes(rawEl) ? rawEl : 'light';
+      return `<div class="enemy-shield-vfx-layer is-elem-circle is-el-${safeEl}" aria-hidden="true"><img src="${TOS_VFX_BASE}/vfx_shield_${safeEl}.webp?v=${TOS_VFX_VER}" alt="" draggable="false" /></div>`;
+    }
+    return '';
   };
 
   NS.renderTosDisruptIcon = function (kind, extraCls = '') {

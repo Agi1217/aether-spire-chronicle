@@ -11068,3 +11068,127 @@ button, .csh-wing-btn, .csh-hex-btn, .tos-dock-btn {
     font-size: 0.42rem !important;
   }
 }
+
+/* =====================================================================
+   5 SPECIAL TOS SHIELD & BOARD VFX OVERLAYS (v=20261227_176)
+   1. 拼圖盾金藍寶石雕花框 (vfx_puzzle_frame.webp)
+   2. 風化盾旋轉龍捲風雲團 (vfx_weather_tornado.webp)
+   3. 五屬性盾結晶光環 (vfx_five_attr_ring.webp)
+   4. 黑白棋盾盤面去色 + 銀黑蝕月環 (vfx_monochrome_veil.webp)
+   5. 五色屬性全消魔法陣護盾 (vfx_shield_{fire,water,wood,light,dark}.webp)
+   ===================================================================== */
+
+/* 1. 拼圖盾：Gemini AI 金屬雕花藍寶石連鎖方框 */
+.puzzle-shield-cell {
+  background: rgba(254, 240, 138, 0.08) !important;
+  box-shadow: inset 0 0 12px rgba(56, 189, 248, 0.35) !important;
+}
+.puzzle-shield-cell::before {
+  content: '';
+  position: absolute;
+  inset: -4%;
+  background: url('../assets/shield_vfx/vfx_puzzle_frame.webp?v=20261227_176') center / 100% 100% no-repeat;
+  pointer-events: none;
+  z-index: 2;
+  filter: drop-shadow(0 0 5px rgba(56, 189, 248, 0.72));
+  animation: tosPuzzleFrameGlow 1.6s ease-in-out infinite alternate;
+}
+@keyframes tosPuzzleFrameGlow {
+  from { opacity: 0.88; filter: drop-shadow(0 0 4px rgba(56, 189, 248, 0.55)); }
+  to   { opacity: 1;    filter: drop-shadow(0 0 9px rgba(254, 240, 138, 0.92)); }
+}
+
+/* 2. 風化盾：Gemini AI 旋轉灰白龍捲風雲團覆蓋珠子 */
+.runestone.is-weathered .orb-weather-overlay {
+  inset: -12% !important;
+  background: none !important;
+  animation: none !important;
+}
+.runestone.is-weathered .orb-weather-overlay::before {
+  content: '' !important;
+  display: block !important;
+  position: absolute !important;
+  inset: 0 !important;
+  background: url('../assets/shield_vfx/vfx_weather_tornado.webp?v=20261227_176') center / contain no-repeat !important;
+  animation: tosWeatherCycloneSpin 2.4s linear infinite !important;
+  filter: drop-shadow(0 0 5px rgba(226, 232, 240, 0.65));
+  pointer-events: none !important;
+}
+.runestone.is-weathered.is-weather-urgent .orb-weather-overlay::before {
+  animation-duration: 1.05s !important;
+  filter: drop-shadow(0 0 8px rgba(248, 113, 113, 0.88)) brightness(1.15);
+}
+.runestone.is-weathered .orb-weather-overlay b {
+  position: relative !important;
+  z-index: 3 !important;
+}
+@keyframes tosWeatherCycloneSpin {
+  0%   { transform: rotate(0deg) scale(1); }
+  50%  { transform: rotate(180deg) scale(1.07); }
+  100% { transform: rotate(360deg) scale(1); }
+}
+
+/* 4. 黑白棋盾：全盤面高對比黑白灰階，僅能靠圖案辨識屬性 */
+.orb-board.is-monochrome-board .runestone .orb-gem-img {
+  filter: grayscale(100%) contrast(1.36) brightness(0.95) !important;
+  transition: filter 0.35s ease !important;
+}
+.orb-board.is-monochrome-board .runestone.is-enhanced .orb-gem-img {
+  filter: grayscale(100%) contrast(1.42) brightness(1.08) !important;
+}
+
+/* 3 / 4 / 5. 怪物身體正前方浮動護盾特效層 */
+.enemy-shield-vfx-layer {
+  position: absolute;
+  left: 50%;
+  top: 52%;
+  transform: translate(-50%, -50%);
+  width: min(92%, 172px);
+  aspect-ratio: 1 / 1;
+  pointer-events: none;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.enemy-figure.is-boss .enemy-shield-vfx-layer {
+  width: min(96%, 224px);
+}
+.enemy-shield-vfx-layer img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+.enemy-shield-vfx-layer.is-five-attr img {
+  animation: tosFiveAttrSpin 11s linear infinite;
+  filter: drop-shadow(0 0 12px rgba(254, 240, 138, 0.72));
+}
+.enemy-shield-vfx-layer.is-monochrome img {
+  animation: tosFiveAttrSpin 14s linear infinite reverse;
+  opacity: 0.92;
+  filter: drop-shadow(0 0 10px rgba(226, 232, 240, 0.75));
+}
+.enemy-shield-vfx-layer.is-elem-circle img {
+  animation: tosElemCircleSpin 9s linear infinite;
+  opacity: 0.94;
+}
+.enemy-shield-vfx-layer.is-el-fire img  { filter: drop-shadow(0 0 14px rgba(249, 115, 22, 0.85)); }
+.enemy-shield-vfx-layer.is-el-water img { filter: drop-shadow(0 0 14px rgba(56, 189, 248, 0.85)); }
+.enemy-shield-vfx-layer.is-el-wood img  { filter: drop-shadow(0 0 14px rgba(74, 222, 128, 0.88)); }
+.enemy-shield-vfx-layer.is-el-light img { filter: drop-shadow(0 0 14px rgba(250, 204, 21, 0.88)); }
+.enemy-shield-vfx-layer.is-el-dark img  { filter: drop-shadow(0 0 14px rgba(192, 132, 252, 0.88)); }
+@keyframes tosFiveAttrSpin {
+  0%   { transform: rotate(0deg) scale(0.98); }
+  50%  { transform: rotate(180deg) scale(1.04); }
+  100% { transform: rotate(360deg) scale(0.98); }
+}
+@keyframes tosElemCircleSpin {
+  0%   { transform: rotate(0deg) scale(0.96); }
+  50%  { transform: rotate(180deg) scale(1.03); }
+  100% { transform: rotate(360deg) scale(0.96); }
+}
+.tos-skill-ico-wrap.is-clear-all-badge.el-fire img  { filter: hue-rotate(-32deg) saturate(1.4); }
+.tos-skill-ico-wrap.is-clear-all-badge.el-water img { filter: hue-rotate(155deg) saturate(1.45); }
+.tos-skill-ico-wrap.is-clear-all-badge.el-wood img  { filter: hue-rotate(78deg) saturate(1.45); }
+.tos-skill-ico-wrap.is-clear-all-badge.el-dark img  { filter: hue-rotate(235deg) saturate(1.4); }

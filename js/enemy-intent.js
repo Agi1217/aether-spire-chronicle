@@ -165,6 +165,13 @@ window.AetherSpire = window.AetherSpire || {};
           };
         }
       }
+    } else if (chapterIndex >= 6 && stageIndex === 6 && !enemy.isBoss && !enemy.isHellBoss && !enemy.shield) {
+      enemy.shield = {
+        type: 'monochrome',
+        minCombo: 4,
+        label: '黑白棋盾',
+        desc: '盤面所有符石強制轉為黑白灰階，只能依靠圖案形狀辨識屬性（並須達 4+ Combo）！'
+      };
     } else if (chapterIndex >= 6 && stageIndex >= 5 && !enemy.shield) {
       // Give late-stage Upper Realm elites meaningful shields
       const eliteMinC = chapterIndex >= 8 ? 6 : 5;
@@ -174,6 +181,26 @@ window.AetherSpire = window.AetherSpire || {};
         label: `${eliteMinC}+ Combo 盾`,
         desc: `上界菁英結界：需達 ${eliteMinC} Combo 以上才能造成有效傷害！`
       };
+    }
+
+    // Add authentic ToS Single-Element Clear-All Shields to mid-chapter elites (Ch2~Ch6 stage 6)!
+    if (!enemy.shield && !enemy.isBoss && !enemy.isHellBoss && stageIndex === 5) {
+      const clearMap = {
+        1: { el: 'wood',  name: '木' },
+        2: { el: 'fire',  name: '火' },
+        3: { el: 'light', name: '光' },
+        4: { el: 'water', name: '水' },
+        5: { el: 'dark',  name: '暗' }
+      };
+      if (clearMap[chapterIndex]) {
+        const cm = clearMap[chapterIndex];
+        enemy.shield = {
+          type: 'clear_all_el',
+          element: cm.el,
+          label: `${cm.name}屬性全消盾`,
+          desc: `須於首消時將盤面上所有「${cm.name}屬性符石」完全消除（0 顆殘留），方可擊破屬性魔法陣盾！`
+        };
+      }
     }
 
     return enemy;

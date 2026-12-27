@@ -6472,6 +6472,9 @@ window.AetherSpire = window.AetherSpire || {};
           : '';
 
         const hpPct = enemy.maxHp > 0 ? Math.max(0, Math.min(100, (enemy.hp / enemy.maxHp) * 100)) : 0;
+        const shieldAuraHtml = (enemy.shield && typeof NS.renderTosShieldAura === 'function')
+          ? NS.renderTosShieldAura(enemy.shield, enemy.element)
+          : '';
 
         fig.innerHTML = `
           <div class="enemy-sprite-stage">
@@ -6488,6 +6491,7 @@ window.AetherSpire = window.AetherSpire || {};
               ${enemy.inPhase2 ? '<div class="boss-frenzy-ring" aria-hidden="true"></div>' : ''}
               <div class="enemy-ground-shadow" aria-hidden="true"></div>
               <img src="${(typeof NS.getEnemyCutoutUrl === 'function' ? NS.getEnemyCutoutUrl(enemy.portrait) : enemy.portrait)}" onerror="this.onerror=null;this.src='${enemy.portrait}'" alt="${enemy.name}" class="enemy-full-sprite is-cutout-sprite ${String(enemy.portrait || '').includes('_cg.jpg') ? 'is-cg-art' : ''}" loading="lazy" decoding="async" />
+              ${shieldAuraHtml}
               <div class="enemy-card-fx-overlay" aria-hidden="true"></div>
               <div class="enemy-spark-field" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
               <div class="enemy-cd-float ${enemy.cd <= 1 ? 'danger' : ''} ${enemy.inPhase2 ? 'is-frenzy-cd' : ''}" title="${enemy.name}・行動倒數 CD ${enemy.cd}">
@@ -6510,6 +6514,11 @@ window.AetherSpire = window.AetherSpire || {};
         });
         fig.addEventListener('mouseenter', () => this._showInspectorForEnemy(enemy));
         this.dom.enemiesArea.appendChild(fig);
+      }
+      // Sync Monochrome Chess Shield board effect whenever any living enemy carries monochrome shield!
+      if (this.board && typeof this.board.setMonochromeMode === 'function') {
+        const hasMono = this.enemies.some((e) => e && e.alive && e.shield && e.shield.type === 'monochrome');
+        this.board.setMonochromeMode(hasMono);
       }
     }
 
@@ -8952,6 +8961,21 @@ window.AetherSpire = window.AetherSpire || {};
                   this._spawnDamageOnEnemy(target.id, `未集齊${reqs.length}屬盾!`, atkEntry.hero.element, false, true);
                   continue;
                 }
+              }
+              if (target.shield.type === 'clear_all_el' || target.shield.type === 'clear_all_light') {
+                const reqEl = target.shield.element || target.element || 'light';
+                const cleared = summary.clearedAllBoardElements && summary.clearedAllBoardElements.has(reqEl);
+                if (!cleared) {
+                  const elN = (NS.ELEMENTS[reqEl] && NS.ELEMENTS[reqEl].name) || reqEl;
+                  NS.sound.shieldBlock();
+                  this._spawnDamageOnEnemy(target.id, `須全消${elN}珠盾!`, atkEntry.hero.element, false, true);
+                  continue;
+                }
+              }
+              if (target.shield.type === 'monochrome' && target.shield.minCombo && totalCombo < target.shield.minCombo) {
+                NS.sound.shieldBlock();
+                this._spawnDamageOnEnemy(target.id, `黑白盾需 ${target.shield.minCombo}+ Combo!`, atkEntry.hero.element, false, true);
+                continue;
               }
             }
 
