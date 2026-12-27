@@ -3861,7 +3861,7 @@ window.AetherSpire = window.AetherSpire || {};
         const ch = chapters[i];
         const t = i / 9; // 0..1
         const xPct = 6.5 + t * 87;
-        const yPct = 78 - Math.sin(t * Math.PI) * 56; // Parabolic celestial arc hugging spire pinnacle!
+        const yPct = 82 - Math.sin(t * Math.PI) * 62; // Parabolic celestial arc hugging spire pinnacle!
         const stages = ch.stages || [];
         let chCleared = 0;
         for (let si = 0; si < stages.length; si++) {
@@ -3880,7 +3880,7 @@ window.AetherSpire = window.AetherSpire || {};
         const orbInner = !isUnlocked
           ? `<img class="san-lock-img" src="assets/hub_ui/seal_lock.png?v=20261226_76" alt="未解鎖" draggable="false" />`
           : isCurrent
-            ? `<img class="san-star-img" src="assets/hub_ui/seal_star.png?v=20261226_76" alt="當前封印" draggable="false" />`
+            ? `<img class="san-star-img" src="assets/hub_ui_v2/seal_star_v2.png?v=20261227_152" alt="當前封印" draggable="false" />`
             : `<span class="san-orb-digit">${arcIcons[i]}</span>`;
         btn.innerHTML = `
           <span class="san-num">${i + 1}</span>

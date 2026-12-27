@@ -2,7 +2,11 @@
 <html lang="zh-Hant">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="星穹聖塔" />
+  <meta name="theme-color" content="#050914" />
   <title>星穹聖塔：符石紀元 | Aether Spire</title>
   <link rel="icon" type="image/png" href="assets/aether_spire_icon.png?v=20261206_5" />
   <link rel="shortcut icon" href="assets/aether_spire.ico?v=20261206_5" />
@@ -11,7 +15,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Noto+Sans+TC:wght@500;700;900&family=Noto+Serif+TC:wght@500;700;900&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="css/tokens.css?v=20261206_6" />
   <link rel="stylesheet" href="css/style.css?v=20261207_37" />
-  <link rel="stylesheet" href="css/sanctuary-theme.css?v=20261227_151" />
+  <link rel="stylesheet" href="css/sanctuary-theme.css?v=20261227_155" />
   <link rel="stylesheet" href="css/holo-card-3d.css?v=20261226_82" />
 </head>
 <body class="theme-ch1">
@@ -483,11 +487,11 @@
 
         <div class="thb-top-actions">
           <button id="btn-hub-mail" type="button" class="gothic-btn thb-gear-btn thb-mail-btn" title="每日任務與獎勵信箱">
-            <img class="thb-action-img" src="assets/hub_ui/res_mail.png?v=20261226_76" alt="信箱" draggable="false" />
+            <img class="thb-action-img" src="assets/hub_ui_v2/res_mail_v2.png?v=20261227_152" alt="信箱" draggable="false" />
             <span id="hub-mail-dot" class="hub-red-dot"></span>
           </button>
           <button id="btn-hub-settings" type="button" class="gothic-btn thb-gear-btn" title="開啟聖塔設定介面">
-            <img class="thb-action-img" src="assets/hub_ui/res_gear.png?v=20261226_76" alt="設定" draggable="false" />
+            <img class="thb-action-img" src="assets/hub_ui_v2/res_gear_v2.png?v=20261227_152" alt="設定" draggable="false" />
           </button>
         </div>
         <span id="hub-realm-banner" class="hidden">星穹下界・1-5封印</span>
@@ -560,46 +564,46 @@
               <div id="seal-arc-track" class="seal-arc-track" aria-label="聖塔第一至第十封印"></div>
             </div>
 
-            <!-- Left & Right 8 Quick Feature Buttons (Image 2 Wings — 100% Hand-Painted Nano Banana Icons) -->
+            <!-- Left & Right 8 Quick Feature Buttons (Full-Bleed Gemini Filigree Cards matching reference!) -->
             <div class="csh-side-wings">
               <div class="csh-wing csh-wing-left">
-                <button id="btn-hub-daily-quests" type="button" class="csh-wing-btn">
-                  <span class="cwb-ico"><img src="assets/hub_ui/ico_daily_quest.png?v=20261226_76" alt="每日任務" draggable="false" /></span>
+                <button id="btn-hub-daily-quests" type="button" class="csh-wing-btn is-full-art-card">
+                  <span class="cwb-ico"><img src="assets/hub_ui_v2/hub_card_daily_quest.jpg?v=20261227_152" alt="每日任務" draggable="false" /></span>
                   <span class="cwb-txt"><strong>每日任務</strong><small>完成得好禮</small></span>
                   <span id="quest-red-dot" class="hub-red-dot"></span>
                 </button>
-                <button id="btn-special-tower" type="button" class="csh-wing-btn">
-                  <span class="cwb-ico"><img src="assets/hub_ui/ico_endless_tower.png?v=20261226_76" alt="無盡塔" draggable="false" /></span>
+                <button id="btn-special-tower" type="button" class="csh-wing-btn is-full-art-card">
+                  <span class="cwb-ico"><img src="assets/hub_ui_v2/hub_card_endless_tower.jpg?v=20261227_152" alt="無盡塔" draggable="false" /></span>
                   <span class="cwb-txt"><strong>無盡塔</strong><small id="tower-best-floor-pill">挑戰極限</small></span>
                 </button>
-                <button id="btn-special-hell" type="button" class="csh-wing-btn">
-                  <span class="cwb-ico"><img src="assets/hub_ui/ico_daily_challenge.png?v=20261226_76" alt="每日挑戰" draggable="false" /></span>
+                <button id="btn-special-hell" type="button" class="csh-wing-btn is-full-art-card">
+                  <span class="cwb-ico"><img src="assets/hub_ui_v2/hub_card_daily_challenge.jpg?v=20261227_152" alt="每日挑戰" draggable="false" /></span>
                   <span class="cwb-txt"><strong>每日挑戰</strong><small>地獄級限定</small></span>
                   <span class="hub-red-dot"></span>
                 </button>
-                <button id="btn-hub-leaderboard" type="button" class="csh-wing-btn">
-                  <span class="cwb-ico"><img src="assets/hub_ui/ico_leaderboard.png?v=20261226_76" alt="排行榜" draggable="false" /></span>
+                <button id="btn-hub-leaderboard" type="button" class="csh-wing-btn is-full-art-card">
+                  <span class="cwb-ico"><img src="assets/hub_ui_v2/hub_card_leaderboard.jpg?v=20261227_152" alt="排行榜" draggable="false" /></span>
                   <span class="cwb-txt"><strong>排行榜</strong><small>全服競逐</small></span>
                 </button>
               </div>
 
               <div class="csh-wing csh-wing-right">
-                <button id="btn-special-soul" type="button" class="csh-wing-btn">
-                  <span class="cwb-ico"><img src="assets/hub_ui/ico_events.png?v=20261226_76" alt="活動" draggable="false" /></span>
+                <button id="btn-special-soul" type="button" class="csh-wing-btn is-full-art-card">
+                  <span class="cwb-ico"><img src="assets/hub_ui_v2/hub_card_events.jpg?v=20261227_152" alt="活動" draggable="false" /></span>
                   <span class="cwb-txt"><strong>活動</strong><small>限時靈魂石</small></span>
                   <span class="hub-red-dot"></span>
                 </button>
-                <button id="btn-side-gacha" type="button" class="csh-wing-btn is-up-glow">
+                <button id="btn-side-gacha" type="button" class="csh-wing-btn is-full-art-card is-up-glow">
                   <span class="cwb-up-tag">UP</span>
-                  <span class="cwb-ico"><img src="assets/hub_ui/ico_gacha_orb.png?v=20261226_76" alt="抽卡壇" draggable="false" /></span>
+                  <span class="cwb-ico"><img src="assets/hub_ui_v2/hub_card_gacha.jpg?v=20261227_152" alt="抽卡壇" draggable="false" /></span>
                   <span class="cwb-txt"><strong>抽卡壇</strong><small>必得傳說</small></span>
                 </button>
-                <button id="btn-hub-notice" type="button" class="csh-wing-btn">
-                  <span class="cwb-ico"><img src="assets/hub_ui/ico_notice.png?v=20261226_76" alt="公告" draggable="false" /></span>
+                <button id="btn-hub-notice" type="button" class="csh-wing-btn is-full-art-card">
+                  <span class="cwb-ico"><img src="assets/hub_ui_v2/hub_card_notice.jpg?v=20261227_152" alt="公告" draggable="false" /></span>
                   <span class="cwb-txt"><strong>公告</strong><small>最新資訊</small></span>
                 </button>
-                <button id="btn-side-bag" type="button" class="csh-wing-btn">
-                  <span class="cwb-ico"><img src="assets/hub_ui/ico_giftpack.png?v=20261226_76" alt="強化禮包" draggable="false" /></span>
+                <button id="btn-side-bag" type="button" class="csh-wing-btn is-full-art-card">
+                  <span class="cwb-ico"><img src="assets/hub_ui_v2/hub_card_bundle.jpg?v=20261227_152" alt="強化禮包" draggable="false" /></span>
                   <span class="cwb-txt"><strong>強化禮包</strong><small>融合升級</small></span>
                 </button>
               </div>
@@ -956,27 +960,26 @@
         <div id="dex-card-grid" class="dex-card-grid"></div>
       </div>
 
-      <!-- IMAGE 2 CELESTIAL 5-SLOT BOTTOM NAVIGATION BAR (100% Nano Banana Painted Icons) -->
-      <nav class="tos-bottom-dock is-portrait-dock is-celestial-nav" aria-label="聖塔主選單導覽列">
+      <!-- IMAGE 2 CELESTIAL 5-SLOT BOTTOM NAVIGATION BAR (Sculpted Gemini Arch Dock + Painted Icons!) -->
+      <nav class="tos-bottom-dock is-portrait-dock is-celestial-nav is-arch-dock" aria-label="聖塔主選單導覽列">
         <button id="hub-tab-map" type="button" class="tos-dock-btn is-nav-slot active">
-          <span class="nav-ico"><img class="nav-img-ico" src="assets/hub_ui/nav_adventure.png?v=20261226_76" alt="冒險" draggable="false" /></span>
+          <span class="nav-ico"><img class="nav-img-ico" src="assets/hub_ui_v2/nav_adventure_v2.png?v=20261227_152" alt="冒險" draggable="false" /></span>
           <span class="dock-lbl">冒險</span>
         </button>
         <button id="hub-tab-party" type="button" class="tos-dock-btn is-nav-slot">
-          <span class="nav-ico"><img class="nav-img-ico" src="assets/hub_ui/nav_team.png?v=20261226_76" alt="隊伍" draggable="false" /></span>
+          <span class="nav-ico"><img class="nav-img-ico" src="assets/hub_ui_v2/nav_team_v2.png?v=20261227_152" alt="隊伍" draggable="false" /></span>
           <span class="dock-lbl">隊伍</span>
         </button>
         <button id="hub-tab-gacha" type="button" class="tos-dock-btn is-center-summon-orb">
-          <span class="cso-crown-arch" aria-hidden="true"></span>
-          <span class="cso-ico"><img class="cso-orb-img" src="assets/hub_ui/ico_gacha_orb.png?v=20261226_76" alt="抽卡" draggable="false" /></span>
+          <span class="cso-ico"><img class="cso-orb-img" src="assets/hub_ui_v2/nav_gacha_orb_v2.png?v=20261227_152" alt="抽卡" draggable="false" /></span>
           <span class="dock-lbl">抽卡</span>
         </button>
         <button id="hub-tab-dex" type="button" class="tos-dock-btn is-nav-slot">
-          <span class="nav-ico"><img class="nav-img-ico" src="assets/hub_ui/nav_compendium.png?v=20261226_76" alt="圖鑑" draggable="false" /></span>
+          <span class="nav-ico"><img class="nav-img-ico" src="assets/hub_ui_v2/nav_dex_v2.png?v=20261227_152" alt="圖鑑" draggable="false" /></span>
           <span class="dock-lbl">圖鑑</span>
         </button>
         <button id="hub-tab-bag" type="button" class="tos-dock-btn is-nav-slot">
-          <span class="nav-ico"><img class="nav-img-ico" src="assets/hub_ui/nav_bag.png?v=20261226_76" alt="背包" draggable="false" /></span>
+          <span class="nav-ico"><img class="nav-img-ico" src="assets/hub_ui_v2/nav_bag_v2.png?v=20261227_152" alt="背包" draggable="false" /></span>
           <em id="hub-bag-count" class="bp-count-pill">0</em>
           <span class="dock-lbl">背包</span>
         </button>
@@ -1493,7 +1496,7 @@
   <script src="js/endless-tower.js?v=20261207_27"></script>
   <script src="js/battle-status.js?v=20261206_24"></script>
   <script src="js/stage-env-bg.js?v=20261207_37"></script>
-  <script src="js/game.js?v=20261227_147"></script>
+  <script src="js/game.js?v=20261227_152"></script>
   <script src="js/holo-card-3d.js?v=20261226_81"></script>
 </body>
 </html>
