@@ -14,16 +14,24 @@ window.AetherSpire = window.AetherSpire || {};
     return `assets/elemental_gems/${safeType}_${enhanced ? 'enhanced' : 'normal'}.png?v=${GEM_ASSET_VER}`;
   };
 
-  // Preload all 12 gem PNGs immediately so orb spawns & enhancements are instant with zero flicker!
+  // Preload all 12 gem PNGs during idle time after initial paint so they never stall startup!
   const _preloadedGemImgs = [];
-  GEM_TYPES.forEach((t) => {
-    [false, true].forEach((enh) => {
-      const img = new Image();
-      img.decoding = 'async';
-      img.src = NS.getGemImageUrl(t, enh);
-      _preloadedGemImgs.push(img);
+  const _scheduleGemPreload = () => {
+    if (_preloadedGemImgs.length) return;
+    GEM_TYPES.forEach((t) => {
+      [false, true].forEach((enh) => {
+        const img = new Image();
+        img.decoding = 'async';
+        img.src = NS.getGemImageUrl(t, enh);
+        _preloadedGemImgs.push(img);
+      });
     });
-  });
+  };
+  if (typeof window.requestIdleCallback === 'function') {
+    window.requestIdleCallback(_scheduleGemPreload, { timeout: 1400 });
+  } else {
+    setTimeout(_scheduleGemPreload, 900);
+  }
 
   function sleep(ms) {
     return new Promise((res) => setTimeout(res, ms));
