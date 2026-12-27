@@ -480,44 +480,14 @@ body {
   -webkit-user-drag: none;
   z-index: 1;
 }
-/* Per-element normal gem scaling calibrated to exact PNG alpha bounds (~92-95% full-cell fill) */
+/* Uniform runestone sizing calibrated to new 200x200 tightly-cropped PNGs (core fills ~83-85% of checkerboard cell, matching ToS ref!) */
 .orb-gem-img.is-normal-gem {
-  width: 186%;
-  height: 186%;
+  width: 116%;
+  height: 116%;
 }
-.orb-heart .orb-gem-img.is-normal-gem {
-  width: 202%;
-  height: 202%;
-}
-.orb-dark .orb-gem-img.is-normal-gem {
-  width: 194%;
-  height: 194%;
-}
-.orb-water .orb-gem-img.is-normal-gem,
-.orb-wood .orb-gem-img.is-normal-gem {
-  width: 178%;
-  height: 178%;
-}
-.orb-fire .orb-gem-img.is-normal-gem {
-  width: 172%;
-  height: 172%;
-}
-.orb-light .orb-gem-img.is-normal-gem {
-  width: 164%;
-  height: 164%;
-}
-/* Enhanced gems calibrated so core fills ~90% and glowing aura gently kisses cell edges */
 .orb-gem-img.is-enhanced-gem {
-  width: 138%;
-  height: 138%;
-}
-.orb-fire .orb-gem-img.is-enhanced-gem {
-  width: 132%;
-  height: 132%;
-}
-.orb-light .orb-gem-img.is-enhanced-gem {
-  width: 118%;
-  height: 118%;
+  width: 119%;
+  height: 119%;
 }
 .orb-plus {
   z-index: 4;
