@@ -922,17 +922,66 @@ window.AetherSpire = window.AetherSpire || {};
       return droppedSummary;
     }
 
+    _loadStageStars() {
+      if (this.stageStars) return this.stageStars;
+      try {
+        const raw = localStorage.getItem('aether_stage_stars_v1');
+        this.stageStars = raw ? JSON.parse(raw) : {};
+      } catch {
+        this.stageStars = {};
+      }
+      return this.stageStars;
+    }
+
+    _saveStageStars() {
+      try {
+        localStorage.setItem('aether_stage_stars_v1', JSON.stringify(this.stageStars || {}));
+      } catch {}
+    }
+
     _getActiveLeaderEffects() {
       const l1 = this.heroes[0];
       const l2 = this.heroes[5];
       let hpMult = 1.0;
+      let rcvMult = 1.0;
       let timeBonus = 0;
+      let dmgRedBonus = 0;
+      let dualAtkMult = 1.0;
+      let startCdReduce = 0;
+      const dualTags = [];
       const rules = [l1?.leaderRule, l2?.leaderRule].filter(Boolean);
       for (const r of rules) {
         if (r.teamHp) hpMult *= r.teamHp;
         if (r.moveTimeBonus) timeBonus += r.moveTimeBonus;
       }
-      return { hpMult, timeBonus, leaders: [l1, l2].filter(Boolean) };
+      // Dual Leader Synergy (Slot 1 Leader + Slot 6 Ally Leader!)
+      if (l1 && l2 && l1.id !== l2.id) {
+        const r1Race = String(l1.race || '').replace(/類|族/g, '');
+        const r2Race = String(l2.race || '').replace(/類|族/g, '');
+        const isBG1 = /黑金/.test(l1.rarity || '');
+        const isBG2 = /黑金/.test(l2.rarity || '');
+        if (l1.element && l1.element === l2.element) {
+          hpMult *= 1.12;
+          rcvMult *= 1.15;
+          dualAtkMult *= 1.12;
+          dualTags.push('同屬共鳴 +12%攻/血');
+        } else {
+          rcvMult *= 1.10;
+          timeBonus += 0.5;
+          dualTags.push('異屬協力 +10%回/+0.5秒');
+        }
+        if (r1Race && r1Race === r2Race) {
+          startCdReduce += 1;
+          timeBonus += 1.0;
+          dualTags.push(`同族(${r1Race}) CD-1/+1秒`);
+        }
+        if (isBG1 && isBG2) {
+          dmgRedBonus += 0.12;
+          dualAtkMult *= 1.15;
+          dualTags.push('雙黑金 -12%傷/+15%攻');
+        }
+      }
+      return { hpMult, rcvMult, timeBonus, dmgRedBonus, dualAtkMult, startCdReduce, dualTags, leaders: [l1, l2].filter(Boolean) };
     }
 
     _recalcPartyVitals(healDelta = false) {
@@ -942,10 +991,11 @@ window.AetherSpire = window.AetherSpire || {};
       const synFlags = this.teamSynergy.flags || {};
       const relicAgg = this._getTowerRelicAgg();
       const rawHp = this.heroes.reduce((sum, h) => sum + h.hp, 0);
-      const { hpMult, timeBonus } = this._getActiveLeaderEffects();
-      this.maxHp = Math.round(rawHp * hpMult * (synFlags.synergyHpMult || 1.0) * relicAgg.hpMult);
-      this.totalRcv = Math.round(this.heroes.reduce((sum, h) => sum + h.rcv, 0) * (synFlags.synergyRcvMult || 1.0) * relicAgg.rcvMult);
-      this.baseTeamMoveTime = NS.BASE_MOVE_TIME + timeBonus + relicAgg.moveTimeBonus;
+      const leaderFx = this._getActiveLeaderEffects();
+      this.dualLeaderFx = leaderFx;
+      this.maxHp = Math.round(rawHp * leaderFx.hpMult * (synFlags.synergyHpMult || 1.0) * relicAgg.hpMult);
+      this.totalRcv = Math.round(this.heroes.reduce((sum, h) => sum + h.rcv, 0) * leaderFx.rcvMult * (synFlags.synergyRcvMult || 1.0) * relicAgg.rcvMult);
+      this.baseTeamMoveTime = NS.BASE_MOVE_TIME + leaderFx.timeBonus + relicAgg.moveTimeBonus;
       if (this.board) {
         this.board.ameliorationThreshold = synFlags.ameliorationThreshold || 4;
         this.board.synergyBoostElement = synFlags.monoElement || null;
@@ -5603,17 +5653,21 @@ window.AetherSpire = window.AetherSpire || {};
       `;
 
       // 3. Render 10 Stages Grid (Stages 1..9 + Stage 10 Demon Lord Boss!)
+      this._loadStageStars();
       this.dom.stageGrid.innerHTML = '';
       ch.stages.forEach((st, sIdx) => {
         const cleared = this.clearedChapters[st.id];
+        const earnedStars = Number((this.stageStars && this.stageStars[st.id]) || (cleared ? 1 : 0));
+        const starStr = earnedStars > 0 ? `<span class="st-stars">${'★'.repeat(earnedStars)}${'☆'.repeat(Math.max(0, 3 - earnedStars))}</span>` : '';
+        const roleTag = st.isBossStage ? '魔王' : sIdx === 8 ? '小魔王' : sIdx === 6 ? '巨獸' : `第 ${st.stageNum} 關`;
         const isCurrent = this.modalChapterIndex === this.chapterIndex && sIdx === this.stageIndex;
         const btn = document.createElement('button');
         btn.type = 'button';
-        btn.className = `stage-pill-btn ${st.isBossStage ? 'is-boss-stage' : ''} ${isCurrent ? 'is-current' : ''} ${cleared ? 'is-cleared' : ''}`;
+        btn.className = `stage-pill-btn ${st.isBossStage ? 'is-boss-stage' : ''} ${sIdx === 8 ? 'is-miniboss-stage' : ''} ${sIdx === 6 ? 'is-giant-stage' : ''} ${isCurrent ? 'is-current' : ''} ${cleared ? 'is-cleared' : ''}`;
         btn.innerHTML = `
           <div class="st-top">
-            <span class="st-num">${st.isBossStage ? '👑 第 10 關' : `第 ${st.stageNum} 關`}</span>
-            <span class="st-badge">${cleared ? '✦ 通關' : `推薦 Lv.${st.recommendedLv || 1}`}</span>
+            <span class="st-num">${roleTag}</span>
+            <span class="st-badge">${starStr || `推薦 Lv.${st.recommendedLv || 1}`}</span>
           </div>
           <div class="st-name">${st.shortTitle}</div>
         `;
@@ -5940,10 +5994,11 @@ window.AetherSpire = window.AetherSpire || {};
         this.runStartLevels[h.id] = h.level;
       });
       this._recalcPartyVitals(false);
-      // Re-apply startCdReduction from Boss/BG synergy (capped so Wave 1 never starts at instant 0-CD nuke!)
-      if (this.teamSynergy && this.teamSynergy.flags && this.teamSynergy.flags.startCdReduction) {
+      // Re-apply startCdReduction from Boss/BG synergy + Dual Leader same-race bonus (capped so Wave 1 never starts at instant 0-CD nuke!)
+      const cdDrop = Math.min(2, ((this.teamSynergy && this.teamSynergy.flags && this.teamSynergy.flags.startCdReduction) || 0) + ((this.dualLeaderFx && this.dualLeaderFx.startCdReduce) || 0));
+      if (cdDrop > 0) {
         this.heroes.forEach((h) => {
-          h.cd = Math.max(1, h.cd - Math.min(1, this.teamSynergy.flags.startCdReduction));
+          h.cd = Math.max(1, h.cd - cdDrop);
         });
       }
 
@@ -6366,12 +6421,17 @@ window.AetherSpire = window.AetherSpire || {};
             ? `<span class="env-rule-pill ${isHighDiff ? 'is-high-diff' : ''}" title="${env.name}：${env.desc}"><b>${env.name}</b> ${env.short}</span>`
             : '';
 
-      const relicBadgesHtml = (this.towerRun && this.towerRun.relics.length > 0 && NS.getTowerRelicById)
+      const dualTags = (this.dualLeaderFx && this.dualLeaderFx.dualTags) || [];
+      const dualHtml = dualTags.length > 0
+        ? `<span class="arch-live-pill" style="--arch-accent:#facc15" title="雙隊長技能連動：${dualTags.join('、')}">雙隊長：${dualTags[0]}</span>`
+        : '';
+
+      const relicBadgesHtml = dualHtml + ((this.towerRun && this.towerRun.relics.length > 0 && NS.getTowerRelicById)
         ? this.towerRun.relics.slice(-2).map((rid) => {
             const r = NS.getTowerRelicById(rid);
             return r ? `<span class="arch-live-pill" style="--arch-accent:${r.accent || '#f5d282'}" title="${r.desc}">🏺${r.name}</span>` : '';
           }).join('')
-        : '';
+        : '');
 
       const archHtml = relicBadgesHtml + (archList.length > 0
         ? archList.slice(0, 2).map((a) => {
@@ -6769,7 +6829,7 @@ window.AetherSpire = window.AetherSpire || {};
         const label = (b.lightBoost || 1) >= (b.fireBoost || 1) ? '光屬' : '火屬';
         items.push({ id: 'el_up', tag: `×${bestElM.toFixed(1)}`, detail: `${label}成員傷害倍率 ×${bestElM.toFixed(1)}（本回合）` });
       }
-      const totalRed = Math.min(0.75, Math.max(b.damageReduction || 0, this.fairyShieldPct || 0) + (relicAgg.dmgRed || 0));
+      const totalRed = Math.min(0.75, Math.max(b.damageReduction || 0, this.fairyShieldPct || 0) + (relicAgg.dmgRed || 0) + ((this.dualLeaderFx && this.dualLeaderFx.dmgRedBonus) || 0));
       if (totalRed > 0.01) {
         items.push({ id: 'dmg_red', tag: `-${Math.round(totalRed * 100)}%`, detail: `承受敵人傷害減免 ${Math.round(totalRed * 100)}%` });
       }
@@ -8674,14 +8734,17 @@ window.AetherSpire = window.AetherSpire || {};
         this.log('未達成任何三消連擊。', 'muted');
       } else {
         const comboMult = 1 + (totalCombo - 1) * 0.25;
-        // Dynamic Dual Leader Attack Multipliers from Slot 1 Leader & Slot 6 Ally Leader!
-        const calcLeaderAtkMult = (heroEl) => {
-          let mult = 1.0;
+        // Dynamic Dual Leader Attack Multipliers (incl. raceBoost + Dual Leader Synergy!)
+        const dualFx = this.dualLeaderFx || this._getActiveLeaderEffects();
+        const calcLeaderAtkMult = (heroEl, heroRace = '') => {
+          let mult = dualFx.dualAtkMult || 1.0;
+          const cleanRace = String(heroRace || '').replace(/類|族/g, '');
           [this.heroes[0]?.leaderRule, this.heroes[5]?.leaderRule].forEach((r) => {
             if (!r) return;
             if (r.teamAtk) mult *= r.teamAtk;
             if (r.comboMin && totalCombo >= r.comboMin && r.comboAtk) mult *= r.comboAtk;
             if (r.elBoost && r.elBoost === heroEl && r.elMult) mult *= r.elMult;
+            if (r.raceBoost && cleanRace && String(r.raceBoost).replace(/類|族/g, '') === cleanRace && r.raceMult) mult *= r.raceMult;
           });
           return mult;
         };
@@ -8844,7 +8907,7 @@ window.AetherSpire = window.AetherSpire || {};
             hero.atk *
             orbFactor *
             comboMult *
-            calcLeaderAtkMult(hero.element) *
+            calcLeaderAtkMult(hero.element, hero.race) *
             rainbowMult *
             monoMult *
             archMonoMult *
@@ -9123,7 +9186,7 @@ window.AetherSpire = window.AetherSpire || {};
         this._renderBattleTacticalRibbon();
 
         if (totalCombo >= 4) {
-          const sampleMult = calcLeaderAtkMult(this.heroes[0].element);
+          const sampleMult = calcLeaderAtkMult(this.heroes[0].element, this.heroes[0].race);
           this.log(`✦ 達成 ${totalCombo} Combo！觸發雙隊長 ${sampleMult.toFixed(1)}x 爆發倍率！`, 'gold');
         }
       }
@@ -9280,7 +9343,7 @@ window.AetherSpire = window.AetherSpire || {};
       const runId = this.stageRunId;
       const lockedCount = this.board.countLockedOrbs();
       const relicAgg = this._getTowerRelicAgg();
-      const dmgRed = Math.min(0.75, (this.buffs.damageReduction || 0) + (relicAgg.dmgRed || 0));
+      const dmgRed = Math.min(0.75, (this.buffs.damageReduction || 0) + (relicAgg.dmgRed || 0) + ((this.dualLeaderFx && this.dualLeaderFx.dmgRedBonus) || 0));
 
       for (const enemy of this.enemies) {
         if (!enemy.alive) continue;
@@ -10311,6 +10374,41 @@ window.AetherSpire = window.AetherSpire || {};
           <b>+${this.runExpGained.toLocaleString()}${isVictory && this.runStonesGained > 0 ? `・+${this.runStonesGained}石` : ''}</b>
         </div>
       `;
+      // Stage C: 3-Star Challenge Evaluation & First-Time Star Milestone Magic Stones!
+      if (isVictory && !this.towerRun && st && st.id) {
+        this._loadStageStars();
+        const turnGoal = (st.isBossStage || this.stageIndex === 8) ? 12 : 8;
+        const comboGoal = this.chapterIndex >= 5 ? 7 : 6;
+        const c1 = true;
+        const c2 = this.turnCount <= turnGoal;
+        const c3 = this.maxComboRecord >= comboGoal;
+        const earnedNow = (c1 ? 1 : 0) + (c2 ? 1 : 0) + (c3 ? 1 : 0);
+        const prevBest = Number(this.stageStars[st.id] || 0);
+        let newStarStones = 0;
+        if (earnedNow > prevBest) {
+          newStarStones = earnedNow - prevBest;
+          this.stageStars[st.id] = earnedNow;
+          this._saveStageStars();
+          this.magicStones = (this.magicStones || 0) + newStarStones;
+          if (typeof this._saveMagicStones === 'function') this._saveMagicStones();
+          if (typeof this._updateBackpackBadges === 'function') this._updateBackpackBadges();
+        }
+        const starBox = document.createElement('div');
+        starBox.className = 'result-star-challenges';
+        starBox.innerHTML = `
+          <div class="rsc-head">
+            <span class="rsc-stars">${'★'.repeat(earnedNow)}${'☆'.repeat(3 - earnedNow)}</span>
+            <strong>${earnedNow === 3 ? '完美三星達成！' : `三星挑戰 ${earnedNow}/3`}</strong>
+            ${newStarStones > 0 ? `<em class="rsc-bonus">首次達成 +${newStarStones} 魔法石</em>` : ''}
+          </div>
+          <div class="rsc-grid">
+            <span class="${c1 ? 'is-ok' : ''}">${c1 ? '★' : '☆'} 通關勝利</span>
+            <span class="${c2 ? 'is-ok' : ''}">${c2 ? '★' : '☆'} ${turnGoal} 回合內</span>
+            <span class="${c3 ? 'is-ok' : ''}">${c3 ? '★' : '☆'} 達 ${comboGoal}+ Combo</span>
+          </div>
+        `;
+        this.dom.resultStats.appendChild(starBox);
+      }
       if (this.runDroppedCards.length > 0) {
         this.dom.resultDrops.classList.remove('hidden');
         this.dom.resultDrops.innerHTML = `
