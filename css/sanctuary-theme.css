@@ -14474,75 +14474,75 @@ button, .csh-wing-btn, .csh-hex-btn, .tos-dock-btn {
   line-height: 1;
 }
 #live-global-combo-banner.is-tos-corner-fire .lgc-num {
-  font-family: 'Impact', 'Arial Black', 'Cinzel', sans-serif !important;
-  font-size: clamp(3.3rem, 13.5vw, 4.4rem) !important;
-  font-weight: 900 !important;
-  font-style: italic !important;
+  font-family: 'Cinzel', 'Noto Serif TC', Georgia, serif !important;
+  font-size: clamp(3.15rem, 12.6vw, 4.1rem) !important;
+  font-weight: 700 !important;
+  font-style: normal !important;
   line-height: 0.88 !important;
-  letter-spacing: -0.04em !important;
-  background: linear-gradient(180deg, #ffffff 0%, #fff7b2 32%, #facc15 62%, #d97706 100%) !important;
+  letter-spacing: 0.02em !important;
+  background: linear-gradient(180deg, #ffffff 0%, #fffbeb 34%, #fde68a 64%, #d99b26 100%) !important;
   -webkit-background-clip: text !important;
   background-clip: text !important;
   -webkit-text-fill-color: transparent !important;
-  -webkit-text-stroke: 3.2px #3b1c04 !important;
+  -webkit-text-stroke: 1.1px #2f1a06 !important;
   paint-order: stroke fill !important;
-  text-shadow: 0 4px 0 #1f0d02, 0 0 18px rgba(250, 204, 21, 0.82) !important;
-  padding-right: 2px;
+  text-shadow: 0 2px 6px rgba(15, 7, 2, 0.85), 0 0 14px rgba(254, 240, 138, 0.78), 0 0 26px rgba(251, 146, 60, 0.45) !important;
+  padding-right: 4px;
 }
 #live-global-combo-banner.is-tos-corner-fire .lgc-meta {
   display: flex;
   flex-direction: column;
   align-items: flex-end;
   justify-content: flex-end;
-  gap: 1px;
-  padding-bottom: 4px;
+  gap: 2px;
+  padding-bottom: 6px;
 }
 #live-global-combo-banner.is-tos-corner-fire .lgc-bonus {
-  font-family: 'Impact', 'Arial Black', 'Cinzel', sans-serif !important;
-  font-size: clamp(1.12rem, 4.6vw, 1.48rem) !important;
-  font-weight: 900 !important;
-  font-style: italic !important;
+  font-family: 'Cinzel', 'Noto Serif TC', Georgia, serif !important;
+  font-size: clamp(0.95rem, 3.8vw, 1.24rem) !important;
+  font-weight: 700 !important;
+  font-style: normal !important;
   line-height: 1 !important;
-  letter-spacing: 0.01em !important;
-  color: #fffbeb !important;
-  -webkit-text-stroke: 2px #522905 !important;
+  letter-spacing: 0.08em !important;
+  color: #fef9c3 !important;
+  -webkit-text-stroke: 0.65px #3b2006 !important;
   paint-order: stroke fill !important;
-  text-shadow: 0 2px 0 #261001, 0 0 14px rgba(254, 240, 138, 0.9) !important;
+  text-shadow: 0 1px 4px rgba(15, 7, 2, 0.9), 0 0 12px rgba(254, 240, 138, 0.88) !important;
 }
 #live-global-combo-banner.is-tos-corner-fire .lgc-label {
-  font-family: 'Impact', 'Arial Black', 'Cinzel', sans-serif !important;
-  font-size: clamp(1.48rem, 6.1vw, 1.98rem) !important;
-  font-weight: 900 !important;
-  font-style: italic !important;
-  line-height: 0.96 !important;
-  letter-spacing: 0.01em !important;
-  background: linear-gradient(180deg, #ffffff 0%, #fef08a 48%, #f59e0b 100%) !important;
+  font-family: 'Cinzel', 'Noto Serif TC', Georgia, serif !important;
+  font-size: clamp(1.16rem, 4.7vw, 1.52rem) !important;
+  font-weight: 600 !important;
+  font-style: normal !important;
+  line-height: 1 !important;
+  letter-spacing: 0.1em !important;
+  background: linear-gradient(180deg, #ffffff 0%, #fef08a 52%, #e0a534 100%) !important;
   -webkit-background-clip: text !important;
   background-clip: text !important;
   -webkit-text-fill-color: transparent !important;
-  -webkit-text-stroke: 2.6px #3b1c04 !important;
+  -webkit-text-stroke: 0.75px #301805 !important;
   paint-order: stroke fill !important;
-  text-shadow: 0 3px 0 #1f0d02, 0 0 16px rgba(251, 146, 60, 0.9) !important;
+  text-shadow: 0 2px 5px rgba(15, 7, 2, 0.88), 0 0 14px rgba(251, 146, 60, 0.78) !important;
 }
 
-/* Escalating Fire Intensity Tiers */
+/* Escalating Arcane Fire Intensity Tiers */
 #live-global-combo-banner.is-tos-corner-fire.tier-2 .lgc-num {
-  font-size: clamp(3.6rem, 14.8vw, 4.8rem) !important;
-  text-shadow: 0 4px 0 #1f0d02, 0 0 26px rgba(251, 146, 60, 0.98) !important;
+  font-size: clamp(3.4rem, 13.6vw, 4.45rem) !important;
+  text-shadow: 0 2px 6px rgba(15, 7, 2, 0.88), 0 0 18px rgba(254, 240, 138, 0.9), 0 0 34px rgba(251, 146, 60, 0.65) !important;
 }
 #live-global-combo-banner.is-tos-corner-fire.tier-3 .lgc-num {
-  font-size: clamp(3.9rem, 16vw, 5.2rem) !important;
-  background: linear-gradient(180deg, #ffffff 0%, #fffbeb 28%, #fde047 58%, #f97316 100%) !important;
+  font-size: clamp(3.65rem, 14.8vw, 4.8rem) !important;
+  background: linear-gradient(180deg, #ffffff 0%, #fffbeb 30%, #fde047 62%, #ea8a1e 100%) !important;
   -webkit-background-clip: text !important;
   background-clip: text !important;
-  text-shadow: 0 4px 0 #260d01, 0 0 32px rgba(254, 240, 138, 1), 0 0 54px rgba(249, 115, 22, 0.9) !important;
+  text-shadow: 0 2px 6px rgba(15, 7, 2, 0.9), 0 0 22px rgba(254, 240, 138, 0.98), 0 0 42px rgba(249, 115, 22, 0.82) !important;
 }
 #live-global-combo-banner.is-tos-corner-fire.tier-4 .lgc-num {
-  font-size: clamp(4.2rem, 17.2vw, 5.6rem) !important;
-  background: linear-gradient(180deg, #ffffff 0%, #fef9c3 34%, #fb923c 68%, #dc2626 100%) !important;
+  font-size: clamp(3.9rem, 15.8vw, 5.15rem) !important;
+  background: linear-gradient(180deg, #ffffff 0%, #fef9c3 36%, #fb923c 72%, #dc2626 100%) !important;
   -webkit-background-clip: text !important;
   background-clip: text !important;
-  text-shadow: 0 4px 0 #2b0606, 0 0 38px rgba(255, 255, 220, 1), 0 0 68px rgba(239, 68, 68, 0.98) !important;
+  text-shadow: 0 2px 6px rgba(24, 5, 5, 0.92), 0 0 26px rgba(255, 255, 220, 1), 0 0 52px rgba(239, 68, 68, 0.9) !important;
 }
 #live-global-combo-banner.is-tos-corner-fire.tier-3 .lgc-row,
 #live-global-combo-banner.is-tos-corner-fire.tier-4 .lgc-row {
