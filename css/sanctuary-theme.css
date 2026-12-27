@@ -10911,3 +10911,160 @@ button, .csh-wing-btn, .csh-hex-btn, .tos-dock-btn {
     font-size: 0.74rem !important; /* 11.8px */
   }
 }
+
+/* =====================================================================
+   AUTHENTIC TOWER OF SAVIORS GEMINI AI SHIELD & DISRUPTION ICONS
+   (v=20261227_175 — 20 crisp 128x128 RGBA WebP assets)
+   ===================================================================== */
+.ed-icon-chip.is-tos-img-chip {
+  width: 34px !important;
+  height: 34px !important;
+  padding: 0 !important;
+  background: transparent !important;
+  border: none !important;
+  border-radius: 6px !important;
+  box-shadow: none !important;
+  filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.92));
+}
+.ed-icon-chip.is-tos-img-chip.is-disrupt-chip {
+  width: 28px !important;
+  height: 28px !important;
+}
+.ed-icon-chip.is-tos-img-chip.is-charge-pulse {
+  animation: tosChargePulse 0.9s ease-in-out infinite alternate !important;
+}
+@keyframes tosChargePulse {
+  from { transform: scale(0.96); filter: drop-shadow(0 0 4px rgba(56, 189, 248, 0.75)) drop-shadow(0 2px 6px #000); }
+  to   { transform: scale(1.09); filter: drop-shadow(0 0 11px rgba(250, 204, 21, 0.95)) drop-shadow(0 2px 6px #000); }
+}
+.tos-skill-ico-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  flex-shrink: 0;
+}
+.tos-skill-ico-wrap.is-insp-size {
+  width: 44px;
+  height: 44px;
+}
+.tos-skill-ico-wrap.is-insp-mini {
+  width: 28px;
+  height: 28px;
+}
+.tos-skill-ico-wrap img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+.tos-skill-ico-wrap.is-forbid-badge .tos-forbid-gem {
+  width: 72%;
+  height: 72%;
+  position: relative;
+  z-index: 1;
+}
+.tos-skill-ico-wrap.is-forbid-badge .tos-forbid-ring {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 2;
+}
+.tos-combo-ov {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  line-height: 0.92;
+  pointer-events: none;
+  text-shadow: 0 1px 3px #000, 0 0 6px rgba(0, 0, 0, 0.95);
+}
+.tos-combo-ov em {
+  font-style: normal;
+  font-size: 0.86rem;
+  font-weight: 900;
+  color: #fffbeb;
+  letter-spacing: -0.04em;
+}
+.tos-combo-ov small {
+  font-size: 0.44rem;
+  font-weight: 900;
+  color: #fde047;
+  letter-spacing: 0.04em;
+}
+.tos-skill-ico-wrap.is-insp-size .tos-combo-ov em {
+  font-size: 1.08rem;
+}
+.tos-skill-ico-wrap.is-insp-size .tos-combo-ov small {
+  font-size: 0.56rem;
+}
+.tos-fixed-ov {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.02rem;
+  font-weight: 900;
+  color: #facc15;
+  text-shadow: 0 1px 4px #000, 0 0 8px #000;
+  pointer-events: none;
+}
+.tos-skill-ico-wrap.is-insp-size .tos-fixed-ov {
+  font-size: 1.32rem;
+}
+.tos-act-ov {
+  position: absolute;
+  bottom: -2px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 0 3px;
+  border-radius: 3px;
+  background: rgba(6, 20, 38, 0.94);
+  color: #38bdf8;
+  font-size: 0.46rem;
+  font-weight: 900;
+  line-height: 1.1;
+  letter-spacing: 0.04em;
+  text-shadow: 0 1px 2px #000;
+  pointer-events: none;
+}
+.insp-shield-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.insp-shield-row p {
+  margin: 2px 0 0 !important;
+}
+.insp-disrupt-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 5px;
+}
+.insp-disrupt-row p {
+  margin: 0 !important;
+  flex: 1 1 auto;
+}
+@media (max-width: 520px) {
+  .ed-icon-chip.is-tos-img-chip {
+    width: 31px !important;
+    height: 31px !important;
+  }
+  .ed-icon-chip.is-tos-img-chip.is-disrupt-chip {
+    width: 26px !important;
+    height: 26px !important;
+  }
+  .tos-combo-ov em {
+    font-size: 0.78rem !important;
+  }
+  .tos-combo-ov small {
+    font-size: 0.42rem !important;
+  }
+}

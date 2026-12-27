@@ -133,4 +133,97 @@ window.AetherSpire = window.AetherSpire || {};
 
     return { party, enemy };
   };
+
+  // =====================================================================
+  // Authentic Tower of Saviors Gemini AI Shield & Enemy Disruption Icons
+  // (20 crisp 128x128 RGBA WebP assets in assets/shield_icons/ — 115 KB total)
+  // =====================================================================
+  const TOS_ICON_VER = '20261227_175';
+  const TOS_ICON_BASE = 'assets/shield_icons';
+  const TOS_DISRUPT_META = {
+    burn:            { file: 'ico_burn_orb.webp',        name: '燃燒符石',     tip: '觸碰燃燒符石會損失生命值' },
+    freeze:          { file: 'ico_freeze_orb.webp',      name: '冰凍符石',     tip: '冰封符石無法移動，須消除解凍' },
+    lock:            { file: 'ico_lock_orb.webp',        name: '鎖定符石',     tip: '符石被鎖鏈封印，須消除解除' },
+    weather:         { file: 'ico_weather_orb.webp',     name: '風化符石',     tip: '觸碰風化珠會受損並中斷轉珠' },
+    shock:           { file: 'ico_shock_orb.webp',       name: '電擊符石',     tip: '帶電符石會干擾轉珠與造成麻痺傷害' },
+    obscure:         { file: 'ico_hidden_orb.webp',      name: '隱藏符石',     tip: '符石變為問號隱藏，需辨識屬性' },
+    time_penalty:    { file: 'ico_time_down.webp',       name: '減少轉珠時間', tip: '大幅縮短本回合手轉符石時間' },
+    miasma:          { file: 'ico_poison_orb.webp',      name: '毒霧瘴氣',     tip: '毒沼符石殘留盤面並造成中毒扣血' },
+    monochrome:      { file: 'ico_monochrome.webp',      name: '黑白符石',     tip: '符石轉為黑白灰階，需靠圖案分辨' },
+    step_dmg:        { file: 'ico_step_dmg.webp',        name: '一步一傷',     tip: '每移動一格符石便會承受傷害' },
+    skill_lock:      { file: 'shield_act_lock.webp',     name: '封鎖技能',     tip: '封鎖隊員主動技能，暫時無法施放', badge: 'ACT' },
+    clear_all_light: { file: 'ico_clear_all_light.webp', name: '全消光符石',   tip: '須一次消除場上所有光屬性符石' },
+    charge:          { file: 'ico_boss_charge.webp',     name: '蓄力必殺',     tip: '魔王正在蓄力大招，達成指定連擊可打斷' }
+  };
+  NS.TOS_DISRUPT_META = TOS_DISRUPT_META;
+
+  NS.renderTosShieldIcon = function (shield, extraCls = '') {
+    if (!shield) return '';
+    const t = String(shield.type || '').toLowerCase();
+    const cls = `tos-skill-ico-wrap ${extraCls}`.trim();
+    if (t === 'combo') {
+      const n = Number(shield.minCombo || 5);
+      return `<span class="${cls} is-combo-badge"><img src="${TOS_ICON_BASE}/shield_combo.webp?v=${TOS_ICON_VER}" alt="連擊盾" draggable="false" /><b class="tos-combo-ov"><em>≥${n}</em><small>COM</small></b></span>`;
+    }
+    if (t === 'fixed_combo') {
+      const n = Number(shield.exactCombo || shield.minCombo || 6);
+      return `<span class="${cls} is-fixed-badge"><img src="${TOS_ICON_BASE}/shield_fixed_combo.webp?v=${TOS_ICON_VER}" alt="固定首批連擊" draggable="false" /><b class="tos-fixed-ov">${n}</b></span>`;
+    }
+    if (t === 'elements') {
+      const els = Array.isArray(shield.elements) ? shield.elements : [];
+      const fn = els.length >= 4 ? 'shield_five_attr.webp' : 'shield_three_attr.webp';
+      const lbl = els.length >= 4 ? '五屬盾' : '三屬盾';
+      return `<span class="${cls}"><img src="${TOS_ICON_BASE}/${fn}?v=${TOS_ICON_VER}" alt="${lbl}" draggable="false" /></span>`;
+    }
+    if (t === 'enhanced') {
+      return `<span class="${cls}"><img src="${TOS_ICON_BASE}/shield_enhanced.webp?v=${TOS_ICON_VER}" alt="強化盾" draggable="false" /></span>`;
+    }
+    if (t === 'puzzle') {
+      return `<span class="${cls}"><img src="${TOS_ICON_BASE}/shield_puzzle.webp?v=${TOS_ICON_VER}" alt="拼圖盾" draggable="false" /></span>`;
+    }
+    if (t === 'forbid_element') {
+      const fe = String(shield.forbidEl || shield.element || 'fire').toLowerCase();
+      return `<span class="${cls} is-forbid-badge"><img class="tos-forbid-gem" src="assets/elemental_gems/${fe}_enhanced.png?v=20261206_12" alt="${fe}" draggable="false" /><img class="tos-forbid-ring" src="${TOS_ICON_BASE}/shield_forbid.webp?v=${TOS_ICON_VER}" alt="禁消" draggable="false" /></span>`;
+    }
+    if (t === 'skill_lock') {
+      return `<span class="${cls} is-act-badge"><img src="${TOS_ICON_BASE}/shield_act_lock.webp?v=${TOS_ICON_VER}" alt="封鎖技能" draggable="false" /><b class="tos-act-ov">ACT</b></span>`;
+    }
+    if (t === 'step_dmg') {
+      return `<span class="${cls}"><img src="${TOS_ICON_BASE}/ico_step_dmg.webp?v=${TOS_ICON_VER}" alt="一步一傷" draggable="false" /></span>`;
+    }
+    if (t === 'monochrome') {
+      return `<span class="${cls}"><img src="${TOS_ICON_BASE}/ico_monochrome.webp?v=${TOS_ICON_VER}" alt="黑白符石" draggable="false" /></span>`;
+    }
+    if (t === 'clear_all_light') {
+      return `<span class="${cls}"><img src="${TOS_ICON_BASE}/ico_clear_all_light.webp?v=${TOS_ICON_VER}" alt="全消光符石" draggable="false" /></span>`;
+    }
+    return `<span class="${cls}"><img src="${TOS_ICON_BASE}/shield_enhanced.webp?v=${TOS_ICON_VER}" alt="特殊護盾" draggable="false" /></span>`;
+  };
+
+  NS.renderTosDisruptIcon = function (kind, extraCls = '') {
+    const meta = TOS_DISRUPT_META[kind];
+    if (!meta) return '';
+    const cls = `tos-skill-ico-wrap ${meta.badge ? 'is-act-badge' : ''} ${extraCls}`.trim();
+    const badgeHtml = meta.badge ? `<b class="tos-act-ov">${meta.badge}</b>` : '';
+    return `<span class="${cls}"><img src="${TOS_ICON_BASE}/${meta.file}?v=${TOS_ICON_VER}" alt="${meta.name}" draggable="false" />${badgeHtml}</span>`;
+  };
+
+  NS.renderTosChargeIcon = function (extraCls = '') {
+    return NS.renderTosDisruptIcon('charge', extraCls);
+  };
+
+  NS.getEnemyDisruptKinds = function (enemy) {
+    if (!enemy) return [];
+    const out = [];
+    const push = (k) => { if (k && TOS_DISRUPT_META[k] && !out.includes(k)) out.push(k); };
+    const scanSkill = (sk) => {
+      if (!sk || !Array.isArray(sk.effects)) return;
+      for (const ef of sk.effects) {
+        if (ef && ef.kind) push(ef.kind);
+      }
+    };
+    if (Array.isArray(enemy.bossSkills)) enemy.bossSkills.forEach(scanSkill);
+    if (enemy.attackSkill) scanSkill(enemy.attackSkill);
+    return out;
+  };
 })(window.AetherSpire);

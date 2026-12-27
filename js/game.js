@@ -6445,10 +6445,20 @@ window.AetherSpire = window.AetherSpire || {};
 
         const targetMark = isTarget ? '<span class="eo-target-dot" title="已鎖定目標">◎</span>' : '';
         const frenzyBadge = enemy.inPhase2 ? '<span class="eo-berserk-badge" title="魔王發狂二階段：血量與攻防全面暴走！">🔥狂暴</span>' : '';
-        const shieldHint = enemy.shield ? `<div class="ed-icon-chip is-skill-chip" style="--st-color:#facc15;--st-bg:rgba(66,32,6,0.85)" title="${enemy.shield.label}：${enemy.shield.desc || ''}">🛡</div>` : '';
-        const chargeHint = enemy.isCharging ? `<div class="ed-icon-chip is-skill-chip" style="--st-color:#38bdf8;--st-bg:rgba(8,47,73,0.88)" title="魔王蓄力大招！達 ${enemy.breakCombo || 7}+ Combo 可打斷">⚡</div>` : '';
+        const shieldHint = enemy.shield
+          ? `<div class="ed-icon-chip is-skill-chip is-tos-img-chip" title="${enemy.shield.label}：${enemy.shield.desc || ''}">${typeof NS.renderTosShieldIcon === 'function' ? NS.renderTosShieldIcon(enemy.shield) : '🛡'}</div>`
+          : '';
+        const chargeHint = enemy.isCharging
+          ? `<div class="ed-icon-chip is-skill-chip is-tos-img-chip is-charge-pulse" title="魔王蓄力大招！達 ${enemy.breakCombo || 7}+ Combo 可打斷">${typeof NS.renderTosChargeIcon === 'function' ? NS.renderTosChargeIcon() : '⚡'}</div>`
+          : '';
+        const disruptKinds = (typeof NS.getEnemyDisruptKinds === 'function') ? NS.getEnemyDisruptKinds(enemy).slice(0, 2) : [];
+        const disruptChips = disruptKinds.map((dk) => {
+          const dm = NS.TOS_DISRUPT_META && NS.TOS_DISRUPT_META[dk];
+          if (!dm) return '';
+          return `<div class="ed-icon-chip is-skill-chip is-tos-img-chip is-disrupt-chip" title="干擾技：${dm.name}（${dm.tip}）">${NS.renderTosDisruptIcon(dk)}</div>`;
+        }).join('');
 
-        // Enemy Right-Side Skill & Debuff Icon Stack (#8 in Reference UI)
+        // Enemy Right-Side Skill & Debuff Icon Stack (Authentic ToS Shield + Disruption + Debuffs)
         const debuffEntries = enemy.debuffs ? Object.entries(enemy.debuffs).filter(([, st]) => st && st.turns > 0) : [];
         const debuffChips = (debuffEntries.length > 0 && NS.ENEMY_STATUS_DEFS)
           ? debuffEntries.map(([stId, st]) => {
@@ -6457,8 +6467,8 @@ window.AetherSpire = window.AetherSpire || {};
               return `<div class="ed-icon-chip" style="--st-color:${def.color};--st-bg:${def.bg}" title="${def.name}（${def.short}）：${def.desc}｜剩 ${st.turns} 回合">${def.icon}<span class="st-tag">${st.turns}T</span></div>`;
             }).join('')
           : '';
-        const rightSkillRack = (shieldHint || chargeHint || debuffChips)
-          ? `<div class="enemy-debuff-rack is-minimal-rack">${shieldHint}${chargeHint}${debuffChips}</div>`
+        const rightSkillRack = (shieldHint || chargeHint || disruptChips || debuffChips)
+          ? `<div class="enemy-debuff-rack is-minimal-rack">${shieldHint}${chargeHint}${disruptChips}${debuffChips}</div>`
           : '';
 
         const hpPct = enemy.maxHp > 0 ? Math.max(0, Math.min(100, (enemy.hp / enemy.maxHp) * 100)) : 0;
@@ -6531,16 +6541,20 @@ window.AetherSpire = window.AetherSpire || {};
         }
         ${
           enemy.shield
-            ? `<div class="insp-shield-box"><strong>🛡 ${enemy.shield.label}</strong><p>${enemy.shield.desc}</p></div>`
+            ? `<div class="insp-shield-box"><div class="insp-shield-row">${typeof NS.renderTosShieldIcon === 'function' ? NS.renderTosShieldIcon(enemy.shield, 'is-insp-size') : ''}<div><strong>${enemy.shield.label}</strong><p>${enemy.shield.desc}</p></div></div></div>`
             : ''
         }
         ${
           enemy.bossSkills
-            ? `<div class="insp-disrupt-box"><strong>⚠ 魔王干擾技（輪流施放）</strong>${enemy.bossSkills
-                .map((sk) => `<p>• <b>${sk.name}</b>：${sk.desc}</p>`)
+            ? `<div class="insp-disrupt-box"><strong>魔王干擾技（輪流施放）</strong>${enemy.bossSkills
+                .map((sk) => {
+                  const k0 = sk && Array.isArray(sk.effects) && sk.effects[0] && sk.effects[0].kind;
+                  const ic = (k0 && typeof NS.renderTosDisruptIcon === 'function') ? NS.renderTosDisruptIcon(k0, 'is-insp-mini') : '';
+                  return `<div class="insp-disrupt-row">${ic}<p><b>${sk.name}</b>：${sk.desc}</p></div>`;
+                })
                 .join('')}</div>`
             : enemy.attackSkill
-              ? `<div class="insp-disrupt-box"><strong>⚠ 敵方干擾技：${enemy.attackSkill.name}</strong><p>${enemy.attackSkill.desc}</p></div>`
+              ? `<div class="insp-disrupt-box"><strong>敵方干擾技：${enemy.attackSkill.name}</strong><div class="insp-disrupt-row">${(enemy.attackSkill.effects && enemy.attackSkill.effects[0] && typeof NS.renderTosDisruptIcon === 'function') ? NS.renderTosDisruptIcon(enemy.attackSkill.effects[0].kind, 'is-insp-mini') : ''}<p>${enemy.attackSkill.desc}</p></div></div>`
               : ''
         }
         <p class="insp-desc">${enemy.desc}</p>
