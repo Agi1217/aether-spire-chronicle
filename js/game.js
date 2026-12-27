@@ -8625,7 +8625,7 @@ window.AetherSpire = window.AetherSpire || {};
       const statusComboAdd = (this.partyStatuses && this.partyStatuses.combo_add && this.partyStatuses.combo_add.turns > 0)
         ? (this.partyStatuses.combo_add.value || 2)
         : 0;
-      const extraCombo = (relicAgg.baseComboBonus || 0) + statusComboAdd;
+      const extraCombo = (relicAgg.baseComboBonus || 0) + statusComboAdd + (this.buffs.bonusCombo || 0);
       const totalCombo = rawTotalCombo > 0 ? rawTotalCombo + extraCombo : 0;
       if (rawTotalCombo > 0 && extraCombo > 0) {
         this.maxComboRecord = Math.max(this.maxComboRecord, totalCombo);
