@@ -367,12 +367,18 @@ window.AetherSpire = window.AetherSpire || {};
       this._updateBackpackBadges();
       this._renderStarSealPicker();
 
+      // After loading a saved slot, ALWAYS enter the Spire / World Map UI instead of jumping straight into battle
+      const destTab = (targetAction === 'gacha' || targetAction === 'party') ? targetAction : 'map';
       if (this.titleScreenActive) {
+        this.seenChapterIntros[this.chapterIndex] = true;
         this.startStage(this.chapterIndex, this.stageIndex, false);
-        this._dismissTitleScreen(targetAction);
+        this.mapSubView = 'overview';
+        this._dismissTitleScreen(destTab);
       } else {
         this.startStage(this.chapterIndex, this.stageIndex, false);
-        this.log(`📂 已讀取【儲存槽 ${slotIdx}】進度（第 ${this.chapterIndex + 1}-${this.stageIndex + 1} 關）！`, 'gold');
+        this.mapSubView = 'overview';
+        this.openHubModal('map');
+        this.log(`📂 已讀取【儲存槽 ${slotIdx}】進度，已進入世界聖塔主頁（目前進度：第 ${this.chapterIndex + 1}-${this.stageIndex + 1} 關）！`, 'gold');
       }
     }
 
