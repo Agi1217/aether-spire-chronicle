@@ -1876,6 +1876,11 @@ window.AetherSpire = window.AetherSpire || {};
           this.dom.sliderBgmVol.value = String(pct);
           this.dom.sliderBgmVol.style.setProperty('--vol-pct', `${pct}%`);
           if (this.dom.valBgmVol) this.dom.valBgmVol.textContent = `${pct}%`;
+          const bgmFill = document.getElementById('sv3-bgm-fill');
+          const bgmKnob = document.getElementById('sv3-bgm-knob');
+          const bgmVisPct = (!NS.bgm.enabled) ? 0 : pct;
+          if (bgmFill) bgmFill.style.width = `${bgmVisPct}%`;
+          if (bgmKnob) bgmKnob.style.left = `${bgmVisPct}%`;
           const row = this.dom.sliderBgmVol.closest('.bsp-vol-row');
           if (row) row.classList.toggle('is-muted', !NS.bgm.enabled || pct === 0);
         }
@@ -1884,6 +1889,11 @@ window.AetherSpire = window.AetherSpire || {};
           this.dom.sliderSfxVol.value = String(pct);
           this.dom.sliderSfxVol.style.setProperty('--vol-pct', `${pct}%`);
           if (this.dom.valSfxVol) this.dom.valSfxVol.textContent = `${pct}%`;
+          const sfxFill = document.getElementById('sv3-sfx-fill');
+          const sfxKnob = document.getElementById('sv3-sfx-knob');
+          const sfxVisPct = (!!NS.sound.muted) ? 0 : pct;
+          if (sfxFill) sfxFill.style.width = `${sfxVisPct}%`;
+          if (sfxKnob) sfxKnob.style.left = `${sfxVisPct}%`;
           const row = this.dom.sliderSfxVol.closest('.bsp-vol-row');
           if (row) row.classList.toggle('is-muted', !!NS.sound.muted || pct === 0);
         }
@@ -2549,9 +2559,17 @@ window.AetherSpire = window.AetherSpire || {};
         this.board.finishFreeArrangeNow();
       });
 
-      // Stage Interlude Story Toggle in Settings Popover
+      // Stage Interlude Story Toggle in Settings Popover (v3 exact reference semantics: 開啟 = skip stories!)
       const syncStoryToggleBtn = () => {
         if (!this.dom.btnToggleStory) return;
+        const isSkipOn = !this.stageStoryEnabled;
+        if (this.dom.btnToggleStory.classList.contains('is-settings-v3-toggle')) {
+          this.dom.btnToggleStory.classList.toggle('is-on', isSkipOn);
+          this.dom.btnToggleStory.classList.toggle('is-off', !isSkipOn);
+          const valEl = document.getElementById('val-story-skip');
+          if (valEl) valEl.textContent = isSkipOn ? '開啟' : '關閉';
+          return;
+        }
         this.dom.btnToggleStory.classList.toggle('is-off', !this.stageStoryEnabled);
         const storyIco = NS.UiIcons ? NS.UiIcons.svg('story', 15) : '';
         this.dom.btnToggleStory.innerHTML = `${storyIco}關卡過場劇情：<b>${this.stageStoryEnabled ? '開' : '關'}</b>`;

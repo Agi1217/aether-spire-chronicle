@@ -54,9 +54,13 @@ window.AetherSpire = window.AetherSpire || {};
     const syncVfxBtn = () => {
       if (!vfxBtn || !NS.battleJuice) return;
       const q = NS.battleJuice.getQuality();
-      vfxBtn.classList.toggle('is-off', q !== 'ultra');
+      const isUltra = q === 'ultra';
+      vfxBtn.classList.toggle('is-on', isUltra);
+      vfxBtn.classList.toggle('is-off', !isUltra);
+      const valEl = document.getElementById('val-vfx-mode');
+      if (valEl) valEl.textContent = isUltra ? '華麗' : '標準';
       const b = vfxBtn.querySelector('b');
-      if (b) b.textContent = q === 'ultra' ? '華麗' : '標準';
+      if (b) b.textContent = isUltra ? '華麗' : '標準';
     };
     if (vfxBtn) {
       vfxBtn.addEventListener('click', () => {

@@ -16,7 +16,7 @@
   <noscript><link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Noto+Sans+TC:wght@500;700;900&family=Noto+Serif+TC:wght@500;700;900&display=swap" rel="stylesheet" /></noscript>
   <link rel="stylesheet" href="css/tokens.css?v=20261206_6" />
   <link rel="stylesheet" href="css/style.css?v=20261227_159" />
-  <link rel="stylesheet" href="css/sanctuary-theme.css?v=20261228_210" />
+  <link rel="stylesheet" href="css/sanctuary-theme.css?v=20261228_211" />
   <link rel="stylesheet" href="css/holo-card-3d.css?v=20261226_82" />
 </head>
 <body class="theme-ch1">
@@ -109,73 +109,80 @@
     </div>
   </section>
 
-  <!-- ==================== MINIMAL ONE-SCREEN SETTINGS POPOVER (100% GEMINI AI ICONS, ZERO SCROLL!) ==================== -->
+  <!-- ==================== PIXEL-EXACT GEMINI AI SETTINGS v3 OVERLAY (891x991 backplate) ==================== -->
   <div id="battle-settings-backdrop" class="battle-settings-backdrop hidden" aria-hidden="true"></div>
-  <aside id="battle-settings-popover" class="battle-settings-popover is-gemini-settings is-minimal-settings-v2 hidden" role="dialog" aria-label="聖塔設置">
-    <div class="bsp-header bsp-v2-head">
-      <div id="btn-return-title" class="tos-brand-group bsp-brand-btn" role="button" tabindex="0" title="點擊返回遊戲開頭標題畫面">
-        <div class="tos-logo-crest is-gemini-crest"><img class="bsp-crest-img" src="assets/title_ui/ts_ico_map_compass.webp?v=20261227_88" alt="星穹聖塔" draggable="false" loading="lazy" decoding="async" /></div>
-        <div class="tos-brand-text">
-          <h1 class="tos-brand-title">星穹聖塔・設置</h1>
-          <div id="chapter-pill" class="tos-stage-sub">灰燼邊境・1-1 聖塔外門</div>
+  <aside id="battle-settings-popover" class="battle-settings-popover is-settings-v3 hidden" role="dialog" aria-label="設定・SETTINGS">
+    <div class="sv3-stage">
+      <img class="sv3-backplate" src="assets/settings_ui/settings_v3_backplate.webp?v=20261228_211" alt="" draggable="false" aria-hidden="true" />
+
+      <!-- Top-Left Compass (click returns to Title Screen) -->
+      <button id="btn-return-title" type="button" class="sv3-hotspot sv3-compass-btn" title="點擊返回遊戲開頭標題畫面" aria-label="返回標題畫面"></button>
+
+      <!-- Top Central Winged Title Plaque -->
+      <div class="sv3-title-plaque" aria-hidden="true">
+        <div class="sv3-title-main">設定・SETTINGS</div>
+        <div id="chapter-pill" class="sv3-title-sub">魔法與星空之塔・冒險旅程</div>
+      </div>
+
+      <!-- Top-Right Close X Circle -->
+      <button id="btn-settings-close" type="button" class="sv3-hotspot sv3-close-btn" title="關閉設置選單" aria-label="關閉設置選單"></button>
+
+      <!-- Row 1: Background Music (BGM) -->
+      <button id="btn-bgm-ico-mute" type="button" class="sv3-hotspot sv3-bgm-ico-btn" title="點擊靜音／恢復背景音樂" aria-label="切換背景音樂靜音"></button>
+      <div class="sv3-row-label sv3-bgm-label">背景音樂 (BGM)</div>
+      <div class="sv3-slider-wrap sv3-bgm-slider-wrap bsp-vol-row">
+        <div class="sv3-track-bg">
+          <div id="sv3-bgm-fill" class="sv3-track-fill" style="width:75%"></div>
         </div>
+        <img id="sv3-bgm-knob" class="sv3-star-knob" src="assets/settings_ui/settings_v3_star_knob.webp?v=20261228_211" alt="" draggable="false" style="left:75%" />
+        <input id="slider-bgm-vol" class="sv3-range-input" type="range" min="0" max="100" step="1" value="75" aria-label="背景音樂音量" />
       </div>
-      <button id="btn-settings-close" type="button" class="gothic-btn bsp-close-btn bsp-v2-close" title="關閉設置選單" aria-label="關閉設置選單">
-        <img class="bsp-close-ai-img" src="assets/ui_common/ico_close.webp?v=20261228_210" alt="關閉" draggable="false" />
+      <span id="val-bgm-vol" class="sv3-pct sv3-bgm-pct">75%</span>
+
+      <!-- Row 2: Sound Effects (SFX) -->
+      <button id="btn-sfx-ico-mute" type="button" class="sv3-hotspot sv3-sfx-ico-btn" title="點擊靜音／恢復遊戲音效" aria-label="切換遊戲音效靜音"></button>
+      <div class="sv3-row-label sv3-sfx-label">遊戲音效 (SFX)</div>
+      <div class="sv3-slider-wrap sv3-sfx-slider-wrap bsp-vol-row">
+        <div class="sv3-track-bg">
+          <div id="sv3-sfx-fill" class="sv3-track-fill" style="width:85%"></div>
+        </div>
+        <img id="sv3-sfx-knob" class="sv3-star-knob" src="assets/settings_ui/settings_v3_star_knob.webp?v=20261228_211" alt="" draggable="false" style="left:85%" />
+        <input id="slider-sfx-vol" class="sv3-range-input" type="range" min="0" max="100" step="1" value="85" aria-label="遊戲音效音量" />
+      </div>
+      <span id="val-sfx-vol" class="sv3-pct sv3-sfx-pct">85%</span>
+
+      <!-- Row 3: Cutscene Skip Toggle (開啟 = 跳過劇情, 關閉 = 播放劇情) -->
+      <button id="btn-toggle-story" type="button" class="sv3-toggle-row sv3-story-row is-settings-v3-toggle" title="開關過場劇情跳過">
+        <span class="sv3-toggle-label">過場劇情跳過</span>
+        <span id="val-story-skip" class="sv3-toggle-state">關閉</span>
+        <span class="sv3-pill-switch" aria-hidden="true"><span class="sv3-pill-thumb"></span></span>
       </button>
-    </div>
 
-    <div class="bsp-v2-group">
-      <div class="bsp-volume-panel bsp-v2-vols" aria-label="背景音樂與音效音量控制">
-        <label class="bsp-vol-row" for="slider-bgm-vol">
-          <button id="btn-bgm-ico-mute" type="button" class="bsp-vol-mute-btn" title="點擊靜音／恢復背景音樂" aria-label="切換背景音樂">
-            <img class="bsp-ico-img is-vol-ico" src="assets/title_ui/ts_ico_bgm.webp?v=20261227_88" alt="音樂" loading="lazy" decoding="async" />
-          </button>
-          <span class="bsp-vol-name">背景音樂</span>
-          <input id="slider-bgm-vol" class="bsp-vol-slider" type="range" min="0" max="100" step="1" value="75" aria-label="背景音樂音量" />
-          <span id="val-bgm-vol" class="bsp-vol-pct">75%</span>
-        </label>
-        <label class="bsp-vol-row" for="slider-sfx-vol">
-          <button id="btn-sfx-ico-mute" type="button" class="bsp-vol-mute-btn" title="點擊靜音／恢復遊戲音效" aria-label="切換遊戲音效">
-            <img class="bsp-ico-img is-vol-ico" src="assets/settings_ui/set_ico_speaker.webp?v=20261227_90" alt="音效" loading="lazy" decoding="async" />
-          </button>
-          <span class="bsp-vol-name">遊戲音效</span>
-          <input id="slider-sfx-vol" class="bsp-vol-slider" type="range" min="0" max="100" step="1" value="85" aria-label="遊戲音效音量" />
-          <span id="val-sfx-vol" class="bsp-vol-pct">85%</span>
-        </label>
-      </div>
+      <!-- Row 4: VFX Quality Toggle (標準 / 華麗) -->
+      <button id="btn-vfx-quality" type="button" class="sv3-toggle-row sv3-vfx-row is-settings-v3-toggle" title="切換技能特效顯示品質（手機建議標準）">
+        <span class="sv3-toggle-label">技能特效顯示</span>
+        <span id="val-vfx-mode" class="sv3-toggle-state">標準</span>
+        <span class="sv3-pill-switch" aria-hidden="true"><span class="sv3-pill-thumb"></span></span>
+      </button>
 
-      <div class="bsp-v2-toggles">
-        <button id="btn-toggle-story" type="button" class="gothic-btn tos-icon-btn bsp-v2-toggle-btn" title="開關關卡之間過場劇情對話">
-          <img class="bsp-ico-img" src="assets/hub_ui/nav_compendium.webp?v=20261226_76" alt="" draggable="false" loading="lazy" decoding="async" /><span>過場劇情：<b>開</b></span>
-        </button>
-        <button id="btn-vfx-quality" type="button" class="gothic-btn tos-icon-btn bsp-v2-toggle-btn" title="切換戰鬥特效畫質（手機建議標準）">
-          <img class="bsp-ico-img" src="assets/ui_common/ico_vfx.webp?v=20261228_210" alt="" draggable="false" loading="lazy" decoding="async" /><span>特效：<b>標準</b></span>
-        </button>
-      </div>
-    </div>
-
-    <div class="bsp-v2-grid" aria-label="快捷系統操作">
-      <button id="btn-restart" type="button" class="gothic-btn tos-icon-btn bsp-v2-tile" title="重新挑戰本關">
-        <img class="bsp-ico-img" src="assets/settings_ui/set_ico_restart.webp?v=20261227_90" alt="" draggable="false" loading="lazy" decoding="async" />
+      <!-- Bottom 2x2 Ornate Buttons (text sits cleanly beneath each baked Gemini icon!) -->
+      <button id="btn-restart" type="button" class="sv3-hotspot sv3-grid-btn sv3-btn-restart" title="重新挑戰本關">
         <span>重試本關</span>
       </button>
-      <button id="btn-chapters" type="button" class="gothic-btn tos-nav-pill nav-map bsp-v2-tile" title="返回世界地圖">
-        <img class="bsp-ico-img" src="assets/title_ui/ts_ico_map_compass.webp?v=20261227_88" alt="" draggable="false" loading="lazy" decoding="async" />
+      <button id="btn-chapters" type="button" class="sv3-hotspot sv3-grid-btn sv3-btn-map" title="返回世界地圖">
         <span>返回地圖</span>
       </button>
-      <button id="btn-open-save-slots" type="button" class="gothic-btn gold-btn bsp-v2-tile" title="開啟 3 個獨立儲存槽：手動存檔、讀取進度或開新局">
-        <img class="bsp-ico-img" src="assets/settings_ui/set_ico_save.webp?v=20261227_90" alt="" draggable="false" loading="lazy" decoding="async" />
-        <span>存檔（<em id="bsp-active-slot-label">槽位 1</em>）</span>
+      <button id="btn-open-save-slots" type="button" class="sv3-hotspot sv3-grid-btn sv3-btn-save" title="開啟存檔管理與切換槽位">
+        <span>儲存存檔</span>
       </button>
-      <button id="btn-exit-game" type="button" class="gothic-btn danger-subtle-btn bsp-v2-tile bsp-exit-btn" title="自動存檔並關閉分頁退出遊戲">
-        <img class="bsp-ico-img" src="assets/settings_ui/set_ico_exit.png?v=20261227_163" alt="" draggable="false" loading="lazy" decoding="async" />
+      <button id="btn-exit-game" type="button" class="sv3-hotspot sv3-grid-btn sv3-btn-exit" title="自動存檔並關閉分頁退出遊戲">
         <span>結束遊戲</span>
       </button>
     </div>
 
-    <!-- Hidden compatibility hooks for legacy listeners (zero visual clutter!) -->
+    <!-- Hidden compatibility hooks for legacy listeners -->
     <div class="hidden" aria-hidden="true">
+      <span id="bsp-active-slot-label">儲存槽 1</span>
       <span id="wave-badge">WAVE 1 / 2</span>
       <strong id="move-time-badge">10.0 秒</strong>
       <div id="bgm-now-playing"></div>
@@ -1611,8 +1618,8 @@
     </div>
   </div>
 
-  <script defer src="js/game.js?v=20261228_210"></script>
-  <script defer src="js/meta-hub-integration.js?v=20261228_210"></script>
+  <script defer src="js/game.js?v=20261228_211"></script>
+  <script defer src="js/meta-hub-integration.js?v=20261228_211"></script>
   <script defer src="js/holo-card-3d.js?v=20261227_191"></script>
 </body>
 </html>

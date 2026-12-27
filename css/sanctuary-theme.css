@@ -13922,3 +13922,314 @@ button, .csh-wing-btn, .csh-hex-btn, .tos-dock-btn {
   background: linear-gradient(90deg, #991b1b, #ef4444, #fb923c) !important;
   box-shadow: 0 0 10px rgba(239, 68, 68, 0.75) !important;
 }
+
+/* =====================================================================
+   v=20261228_211: PIXEL-EXACT GEMINI AI SETTINGS v3 OVERLAY
+   Strict 891:991 aspect lock matching uploaded reference image 1:1!
+   ===================================================================== */
+#battle-settings-popover.is-settings-v3 {
+  position: fixed !important;
+  left: 50% !important;
+  top: 50% !important;
+  right: auto !important;
+  bottom: auto !important;
+  transform: translate(-50%, -50%) !important;
+  width: min(95vw, 430px) !important;
+  max-width: min(95vw, 430px) !important;
+  max-height: 94dvh !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  border: none !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  overflow: visible !important;
+  z-index: 2600 !important;
+}
+#battle-settings-popover.is-settings-v3 .sv3-stage {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 891 / 991;
+  max-height: 92dvh;
+  margin: 0 auto;
+  user-select: none;
+  -webkit-user-select: none;
+}
+#battle-settings-popover.is-settings-v3 .sv3-backplate {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+  display: block;
+}
+.sv3-hotspot {
+  position: absolute;
+  background: transparent;
+  border: none;
+  padding: 0;
+  margin: 0;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 0.12s ease, filter 0.12s ease;
+}
+.sv3-hotspot:active {
+  transform: scale(0.96);
+  filter: brightness(1.18);
+}
+
+/* Top-Left Compass / Title Plaque / Top-Right Close X */
+.sv3-compass-btn {
+  left: 5.5%;
+  top: 5.4%;
+  width: 13.0%;
+  height: 11.2%;
+  border-radius: 50%;
+}
+.sv3-close-btn {
+  left: 85.2%;
+  top: 6.2%;
+  width: 10.2%;
+  height: 9.4%;
+  border-radius: 50%;
+}
+.sv3-title-plaque {
+  position: absolute;
+  left: 28.0%;
+  top: 6.4%;
+  width: 44.0%;
+  height: 9.2%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  pointer-events: none;
+}
+.sv3-title-main {
+  font-family: 'Noto Serif TC', 'Cinzel', serif;
+  font-size: clamp(1.02rem, 4.9vw, 1.48rem);
+  font-weight: 900;
+  line-height: 1.08;
+  letter-spacing: 0.04em;
+  background: linear-gradient(180deg, #fffbeb 0%, #fde68a 48%, #d97706 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.92));
+  white-space: nowrap;
+}
+.sv3-title-sub {
+  margin-top: 2px;
+  font-size: clamp(0.56rem, 2.35vw, 0.7rem);
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: #cbd5e1;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.95);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+
+/* Rows 1 & 2: BGM / SFX Volume Sliders */
+.sv3-bgm-ico-btn { left: 6.5%; top: 22.4%; width: 11.2%; height: 9.2%; border-radius: 50%; }
+.sv3-sfx-ico-btn { left: 6.5%; top: 32.8%; width: 11.2%; height: 9.2%; border-radius: 50%; }
+
+.sv3-row-label {
+  position: absolute;
+  left: 18.6%;
+  width: 28.5%;
+  height: 5.4%;
+  display: flex;
+  align-items: center;
+  font-family: 'Noto Sans TC', sans-serif;
+  font-size: clamp(0.76rem, 3.4vw, 0.98rem);
+  font-weight: 900;
+  color: #f8fafc;
+  letter-spacing: 0.02em;
+  text-shadow: 0 2px 5px rgba(0, 0, 0, 0.92);
+  white-space: nowrap;
+  pointer-events: none;
+}
+.sv3-bgm-label { top: 24.3%; }
+.sv3-sfx-label { top: 34.7%; }
+
+.sv3-slider-wrap {
+  position: absolute;
+  left: 47.0%;
+  width: 34.0%;
+  height: 6.4%;
+  display: flex;
+  align-items: center;
+  padding: 0;
+  background: transparent !important;
+  border: none !important;
+}
+.sv3-bgm-slider-wrap { top: 23.8%; }
+.sv3-sfx-slider-wrap { top: 34.2%; }
+
+.sv3-track-bg {
+  position: relative;
+  width: 100%;
+  height: 36%;
+  border-radius: 999px;
+  border: 1.5px solid #c9a252;
+  background: linear-gradient(180deg, #0d1322 0%, #1a243b 100%);
+  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.85), 0 0 4px rgba(212, 175, 55, 0.25);
+  overflow: hidden;
+  pointer-events: none;
+}
+.sv3-track-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #fff6c2 0%, #f5c95e 45%, #b88424 100%);
+  box-shadow: 0 0 8px rgba(250, 204, 21, 0.65);
+}
+.sv3-star-knob {
+  position: absolute;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: clamp(28px, 8.2vw, 38px);
+  height: clamp(28px, 8.2vw, 38px);
+  object-fit: contain;
+  pointer-events: none;
+  z-index: 3;
+}
+.sv3-slider-wrap.is-muted .sv3-star-knob { opacity: 0.45; filter: grayscale(0.8); }
+.sv3-range-input {
+  position: absolute;
+  inset: -4px -8px;
+  width: calc(100% + 16px);
+  height: calc(100% + 8px);
+  opacity: 0;
+  cursor: pointer;
+  z-index: 5;
+  margin: 0;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.sv3-pct {
+  position: absolute;
+  left: 81.8%;
+  width: 9.2%;
+  height: 5.4%;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  font-family: 'Noto Sans TC', sans-serif;
+  font-size: clamp(0.78rem, 3.5vw, 1.02rem);
+  font-weight: 900;
+  color: #f8fafc;
+  text-shadow: 0 2px 5px rgba(0, 0, 0, 0.92);
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+}
+.sv3-bgm-pct { top: 24.3%; }
+.sv3-sfx-pct { top: 34.7%; }
+
+/* Rows 3 & 4: Story Skip & VFX Quality Pill Toggle Switches */
+.sv3-toggle-row {
+  position: absolute;
+  left: 15.2%;
+  width: 75.8%;
+  height: 6.9%;
+  background: transparent;
+  border: none;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.sv3-story-row { top: 45.2%; }
+.sv3-vfx-row { top: 53.0%; }
+
+.sv3-toggle-label {
+  font-family: 'Noto Sans TC', sans-serif;
+  font-size: clamp(0.78rem, 3.5vw, 1.0rem);
+  font-weight: 900;
+  color: #f8fafc;
+  text-shadow: 0 2px 5px rgba(0, 0, 0, 0.92);
+  white-space: nowrap;
+  margin-right: auto;
+}
+.sv3-toggle-state {
+  font-family: 'Noto Sans TC', sans-serif;
+  font-size: clamp(0.76rem, 3.4vw, 0.96rem);
+  font-weight: 900;
+  color: #fde68a;
+  text-shadow: 0 2px 5px rgba(0, 0, 0, 0.92);
+  margin-right: 3%;
+  white-space: nowrap;
+}
+.sv3-toggle-row.is-off .sv3-toggle-state { color: #fef3c7; opacity: 0.9; }
+
+.sv3-pill-switch {
+  position: relative;
+  width: 15.6%;
+  min-width: 48px;
+  height: 58%;
+  border-radius: 999px;
+  border: 1.8px solid #d4af37;
+  background: linear-gradient(180deg, #1b2234 0%, #101624 100%);
+  box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.85), 0 0 6px rgba(0, 0, 0, 0.6);
+  transition: background 0.2s ease, box-shadow 0.2s ease;
+  flex-shrink: 0;
+}
+.sv3-pill-thumb {
+  position: absolute;
+  top: 50%;
+  left: 6%;
+  transform: translateY(-50%);
+  width: 42%;
+  aspect-ratio: 1 / 1;
+  border-radius: 50%;
+  border: 1.5px solid #fef3c7;
+  background: radial-gradient(circle at 38% 35%, #f5df9d 0%, #b58d3f 68%, #6d4f1d 100%);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.75);
+  transition: left 0.2s cubic-bezier(0.22, 1, 0.36, 1), background 0.2s ease, box-shadow 0.2s ease;
+}
+.sv3-toggle-row.is-on .sv3-pill-switch {
+  background: linear-gradient(90deg, #9d6f20 0%, #e5b84b 58%, #fef08a 100%);
+  border-color: #fffbeb;
+  box-shadow: inset 0 1px 4px rgba(255, 255, 255, 0.45), 0 0 12px rgba(250, 204, 21, 0.6);
+}
+.sv3-toggle-row.is-on .sv3-pill-thumb {
+  left: 52%;
+  background: radial-gradient(circle at 50% 50%, #ffffff 0%, #fef08a 42%, #eab308 82%, #92400e 100%);
+  box-shadow: 0 0 12px rgba(254, 240, 138, 0.95), 0 0 4px #ffffff;
+}
+
+/* Bottom 2x2 Ornate Buttons (text sits cleanly under each baked icon!) */
+.sv3-grid-btn {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding-bottom: 3.1%;
+  border-radius: 12px;
+}
+.sv3-grid-btn span {
+  font-family: 'Noto Sans TC', sans-serif;
+  font-size: clamp(0.86rem, 4.0vw, 1.18rem);
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  color: #f8fafc;
+  text-shadow: 0 2px 5px rgba(0, 0, 0, 0.95);
+  pointer-events: none;
+  line-height: 1;
+}
+.sv3-btn-save span {
+  color: #fffbeb;
+  text-shadow: 0 2px 5px rgba(69, 26, 3, 0.92);
+}
+.sv3-btn-exit span {
+  color: #ffe4e6;
+  text-shadow: 0 2px 5px rgba(0, 0, 0, 0.95);
+}
+.sv3-btn-restart { left: 6.2%; top: 62.9%; width: 42.6%; height: 14.3%; }
+.sv3-btn-map     { left: 51.6%; top: 62.9%; width: 42.6%; height: 14.3%; }
+.sv3-btn-save    { left: 6.2%; top: 79.2%; width: 42.6%; height: 14.3%; }
+.sv3-btn-exit    { left: 51.6%; top: 79.2%; width: 42.6%; height: 14.3%; }
