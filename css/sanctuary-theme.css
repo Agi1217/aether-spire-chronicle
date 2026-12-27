@@ -11248,13 +11248,111 @@ button, .csh-wing-btn, .csh-hex-btn, .tos-dock-btn {
    SOLO GIANT (STAGE 7) & GATEKEEPER MINI-BOSS (STAGE 9) SCALING
    (v=20261227_178)
    ===================================================================== */
-.enemy-figure.is-solo-giant .enemy-full-sprite.is-cutout-sprite {
-  transform: scale(1.24) translateY(-4%);
-  transform-origin: center bottom;
+/* =====================================================================
+   OVERWHELMING FULL-STAGE BOSS, MINI-BOSS & SOLO GIANT SCALING
+   (v=20261227_198)
+   Regular mobs keep crisp compact proportions; Giants (S7), Gatekeeper
+   Mini-Bosses (S9), and Final Chapter/Hell Bosses (S10) command the
+   entire upper battlefield stage with imposing ToS Boss pressure!
+   ===================================================================== */
+.tos-battle-stage .battlefield-stage.has-gemini-stage-bg .enemies-area[data-formation="solo"] .enemy-figure.is-solo-giant,
+.tos-battle-stage .battlefield-stage.has-gemini-stage-bg .enemies-area .enemy-figure.is-solo-giant {
+  width: 96% !important;
+  max-width: 440px !important;
+  max-height: 320px !important;
+  z-index: 6 !important;
 }
-.enemy-figure.is-mini-boss .enemy-full-sprite.is-cutout-sprite {
-  transform: scale(1.32) translateY(-4%);
-  transform-origin: center bottom;
+.tos-battle-stage .battlefield-stage.has-gemini-stage-bg .enemy-figure.is-solo-giant .enemy-card-shell {
+  width: 100% !important;
+  max-width: 430px !important;
+  max-height: 310px !important;
+}
+.tos-battle-stage .battlefield-stage.has-gemini-stage-bg .enemy-figure.is-solo-giant .enemy-full-sprite.is-cutout-sprite {
+  width: auto !important;
+  height: 100% !important;
+  max-width: 98% !important;
+  max-height: 304px !important;
+  transform: scale(1.06) !important;
+  transform-origin: center bottom !important;
+}
+
+.tos-battle-stage .battlefield-stage.has-gemini-stage-bg .enemies-area[data-formation="solo"] .enemy-figure.is-mini-boss,
+.tos-battle-stage .battlefield-stage.has-gemini-stage-bg .enemies-area .enemy-figure.is-mini-boss {
+  width: 100% !important;
+  max-width: 456px !important;
+  max-height: 336px !important;
+  z-index: 7 !important;
+}
+.tos-battle-stage .battlefield-stage.has-gemini-stage-bg .enemy-figure.is-mini-boss .enemy-card-shell {
+  width: 100% !important;
+  max-width: 448px !important;
+  max-height: 326px !important;
+}
+.tos-battle-stage .battlefield-stage.has-gemini-stage-bg .enemy-figure.is-mini-boss .enemy-full-sprite.is-cutout-sprite {
+  width: auto !important;
+  height: 100% !important;
+  max-width: 100% !important;
+  max-height: 320px !important;
+  transform: scale(1.08) !important;
+  transform-origin: center bottom !important;
+}
+
+.tos-battle-stage .battlefield-stage.has-gemini-stage-bg .enemies-area[data-formation="solo"] .enemy-figure.is-boss,
+.tos-battle-stage .battlefield-stage.has-gemini-stage-bg .enemies-area .enemy-figure.is-boss,
+.app-shell.tos-layout.is-boss-encounter .battlefield-stage.has-gemini-stage-bg .enemy-figure.is-boss {
+  width: 100% !important;
+  max-width: 468px !important;
+  max-height: 356px !important;
+  z-index: 8 !important;
+}
+.tos-battle-stage .battlefield-stage.has-gemini-stage-bg .enemy-figure.is-boss .enemy-card-shell {
+  width: 100% !important;
+  max-width: 462px !important;
+  max-height: 346px !important;
+}
+.tos-battle-stage .battlefield-stage.has-gemini-stage-bg .enemy-figure.is-boss .enemy-full-sprite.is-cutout-sprite {
+  width: auto !important;
+  height: 100% !important;
+  max-width: 100% !important;
+  max-height: 338px !important;
+  transform: scale(1.1) !important;
+  transform-origin: center bottom !important;
+}
+.tos-battle-stage .battlefield-stage.has-gemini-stage-bg .enemy-figure.is-boss .enemy-slim-hp-track,
+.tos-battle-stage .battlefield-stage.has-gemini-stage-bg .enemy-figure.is-mini-boss .enemy-slim-hp-track {
+  width: min(94%, 380px) !important;
+  height: 9px !important;
+  z-index: 14 !important;
+}
+.tos-battle-stage .battlefield-stage.has-gemini-stage-bg .enemy-figure.is-boss .enemy-debuff-rack,
+.tos-battle-stage .battlefield-stage.has-gemini-stage-bg .enemy-figure.is-mini-boss .enemy-debuff-rack {
+  z-index: 15 !important;
+  right: 4px !important;
+}
+.tos-battle-stage .battlefield-stage.has-gemini-stage-bg .enemy-figure.is-boss .enemy-cd-anchor,
+.tos-battle-stage .battlefield-stage.has-gemini-stage-bg .enemy-figure.is-mini-boss .enemy-cd-anchor {
+  z-index: 15 !important;
+  left: 6px !important;
+}
+.tos-battle-stage .battlefield-stage.has-gemini-stage-bg .enemy-figure.is-boss,
+.tos-battle-stage .battlefield-stage.has-gemini-stage-bg .enemy-figure.is-mini-boss {
+  margin-bottom: -2px !important;
+}
+/* Give Boss/Mini-Boss encounter extra breathing room vertically without pushing board off-screen */
+.app-shell.tos-layout.is-boss-encounter .battlefield-stage.has-gemini-stage-bg {
+  padding-top: 32px !important;
+  min-height: 336px !important;
+}
+@media (max-width: 520px) {
+  .tos-battle-stage .battlefield-stage.has-gemini-stage-bg .enemy-figure.is-solo-giant .enemy-full-sprite.is-cutout-sprite {
+    max-height: 292px !important;
+  }
+  .tos-battle-stage .battlefield-stage.has-gemini-stage-bg .enemy-figure.is-mini-boss .enemy-full-sprite.is-cutout-sprite {
+    max-height: 308px !important;
+  }
+  .tos-battle-stage .battlefield-stage.has-gemini-stage-bg .enemy-figure.is-boss .enemy-full-sprite.is-cutout-sprite {
+    max-height: 324px !important;
+  }
 }
 .enemy-figure.is-mini-boss .enemy-slim-hp-track {
   width: min(94%, 268px) !important;
