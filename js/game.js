@@ -1509,20 +1509,13 @@ window.AetherSpire = window.AetherSpire || {};
       this.titleScreenActive = true;
       this.dom.titleScreen.classList.remove('hidden', 'is-dismissing', 'is-crystal-flash');
       if (NS.bgm) {
+        NS.bgm.onPlaybackStateChange = () => this._syncTitleBgmBtn();
         NS.bgm.setTrack('title', 0);
-        // Attempt immediate orchestral auto-start (and sync UI once AudioContext unlocks on first gesture!)
+        // Attempt immediate orchestral auto-start (and automatically retry on ANY first gesture if browser blocks!)
         NS.bgm.unlockAndStart();
       }
       this._startTitleFxLoop();
       this._syncTitleBgmBtn();
-
-      const autoUnlockTitleOverture = () => {
-        if (!this.titleScreenActive || !NS.bgm || !NS.bgm.enabled) return;
-        NS.bgm.unlockAndStart();
-        setTimeout(() => this._syncTitleBgmBtn(), 80);
-      };
-      window.addEventListener('pointerdown', autoUnlockTitleOverture, { passive: true });
-      window.addEventListener('keydown', autoUnlockTitleOverture, { passive: true });
 
       if (this.dom.btnTitleStart) {
         this.dom.btnTitleStart.addEventListener('click', () => this.openSaveSlotModal('start', 'adventure'));
@@ -1846,12 +1839,14 @@ window.AetherSpire = window.AetherSpire || {};
     }
 
     _bindUiEvents() {
-      // Unlock Web Audio BGM cleanly on the player's first interaction
-      const unlockAudio = () => {
-        if (NS.bgm) NS.bgm.unlockAndStart();
+      // Unlock Web Audio BGM & SFX reliably on first valid gesture (keeps trying if iOS rejects!)
+      const unlockSfx = () => {
         if (NS.sound) NS.sound.init();
+        if (NS.bgm && NS.bgm.enabled && NS.bgm.started) NS.bgm.unlockAndStart();
       };
-      window.addEventListener('pointerdown', unlockAudio, { once: true });
+      ['pointerdown', 'touchstart', 'touchend', 'click'].forEach((ev) => {
+        window.addEventListener(ev, unlockSfx, { capture: true, passive: true, once: true });
+      });
 
       if (NS.bgm) {
         NS.bgm.onTrackChange = (title, isBoss) => {

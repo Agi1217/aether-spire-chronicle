@@ -1096,6 +1096,9 @@ window.AetherSpire = window.AetherSpire || {};
       this.enabled = true;
       this.isPlaying = false;
       this._unlocked = false;
+      this._needsAutoUnlock = false;
+      this._unlockBound = false;
+      this.onPlaybackStateChange = null;
       this.currentTrackKey = 'title';
       this.transposeSemi = 0;
       this.stageVariant = -1; // -1 = none, 0..8 = per-stage orchestration variation
@@ -1431,12 +1434,17 @@ window.AetherSpire = window.AetherSpire || {};
     _crossfadeExternalAudio(url) {
       if (!url || !this.enabled) return false;
       if (this._extAudio && this._extUrl === url) {
-        if (this._extAudio.paused) this._extAudio.play().catch(() => {});
+        if (this._extAudio.paused) {
+          this._attemptExternalPlay(this._extAudio);
+        } else if (this._extAudio.volume < 0.05 && this.enabled) {
+          const target = this._extDucked ? this._extBaseVol * 0.3 : this._extBaseVol;
+          try { this._extAudio.volume = Math.min(1, target); } catch (_) {}
+        }
         this._syncExtTensionHeartbeat();
         return true;
       }
 
-      const fadeMs = this.crossfadeMs || 2000;
+      const fadeMs = this._extAudio ? (this.crossfadeMs || 2000) : 850;
       // Smoothly crossfade OUT WebAudio synth over 2.0s if it was active!
       if (this.isPlaying && this.ctx && this.masterGain) {
         const now = this.ctx.currentTime;
@@ -1454,6 +1462,8 @@ window.AetherSpire = window.AetherSpire || {};
       const prev = this._extAudio;
       const next = new Audio(url);
       next.loop = true;
+      next.preload = 'auto';
+      next.setAttribute('playsinline', '');
       next.volume = 0;
       next.playbackRate = this._tensionActive ? 1.06 : 1.0;
       this._extAudio = next;
@@ -1477,20 +1487,18 @@ window.AetherSpire = window.AetherSpire || {};
         }
       };
 
-      const playPromise = next.play();
-      if (playPromise && typeof playPromise.catch === 'function') {
-        playPromise.catch(() => {});
-      }
+      this._attemptExternalPlay(next);
       this._syncExtTensionHeartbeat();
 
-      // True 2.0-second equal-power cosine/sine Crossfade between prev & next!
+      // Equal-power cosine/sine crossfade (crisp 850ms audible entry on fresh boot; 2.0s between tracks!)
       const prevStart = prev ? prev.volume : 0;
+      const bootFloor = prev ? 0 : 0.28;
       const t0 = performance.now();
       const ramp = () => {
-        const p = Math.min(1, (performance.now() - t0) / fadeMs);
-        const inCurve = Math.sin(p * Math.PI * 0.5);
+        const p = Math.min(1, (performance.now() - t0) / Math.max(120, fadeMs));
+        const inCurve = bootFloor + (1 - bootFloor) * Math.sin(p * Math.PI * 0.5);
         const outCurve = Math.cos(p * Math.PI * 0.5);
-        if (this._extAudio === next && this.enabled) {
+        if (this._extAudio === next && this.enabled && !next.paused) {
           const target = this._extDucked ? this._extBaseVol * 0.3 : this._extBaseVol;
           try { next.volume = Math.min(1, target * inCurve); } catch (_) {}
         }
@@ -1505,6 +1513,81 @@ window.AetherSpire = window.AetherSpire || {};
       };
       requestAnimationFrame(ramp);
       return true;
+    }
+
+    _attemptExternalPlay(audioEl) {
+      if (!audioEl || !this.enabled) return;
+      const target = this._extDucked ? this._extBaseVol * 0.3 : this._extBaseVol;
+      try {
+        if (audioEl.volume < 0.05 && target > 0) {
+          audioEl.volume = Math.min(1, target * 0.32);
+        }
+      } catch (_) {}
+      const p = audioEl.play();
+      const onOk = () => {
+        this._unlocked = true;
+        this._needsAutoUnlock = false;
+        this._removeAutoUnlockListeners();
+        try {
+          if (this._extAudio === audioEl && this.enabled && audioEl.volume < target * 0.85) {
+            audioEl.volume = Math.min(1, target);
+          }
+        } catch (_) {}
+        if (typeof this.onPlaybackStateChange === 'function') {
+          try { this.onPlaybackStateChange(true); } catch (_) {}
+        }
+      };
+      const onBlocked = () => {
+        this._needsAutoUnlock = true;
+        this._bindAutoUnlockListeners();
+        if (typeof this.onPlaybackStateChange === 'function') {
+          try { this.onPlaybackStateChange(false); } catch (_) {}
+        }
+      };
+      if (p && typeof p.then === 'function') {
+        p.then(onOk).catch(onBlocked);
+      } else if (!audioEl.paused) {
+        onOk();
+      } else {
+        onBlocked();
+      }
+    }
+
+    _bindAutoUnlockListeners() {
+      if (this._unlockBound || typeof window === 'undefined') return;
+      this._unlockBound = true;
+      this._unlockHandler = () => {
+        if (!this.enabled) return;
+        this.unlockAndStart();
+      };
+      const opts = { capture: true, passive: true };
+      ['pointerdown', 'touchstart', 'touchend', 'click', 'keydown'].forEach((ev) => {
+        window.addEventListener(ev, this._unlockHandler, opts);
+      });
+    }
+
+    _removeAutoUnlockListeners() {
+      if (!this._unlockBound || typeof window === 'undefined' || !this._unlockHandler) return;
+      this._unlockBound = false;
+      const opts = { capture: true, passive: true };
+      ['pointerdown', 'touchstart', 'touchend', 'click', 'keydown'].forEach((ev) => {
+        window.removeEventListener(ev, this._unlockHandler, opts);
+      });
+    }
+
+    _bindVisibilityResume() {
+      if (this._visBound || typeof document === 'undefined') return;
+      this._visBound = true;
+      const resume = () => {
+        if (document.hidden || !this.enabled || !this.started) return;
+        if (this._extAudio && this._extAudio.paused) {
+          this._attemptExternalPlay(this._extAudio);
+        } else if (this.ctx && this.ctx.state === 'suspended') {
+          this.ctx.resume().catch(() => {});
+        }
+      };
+      document.addEventListener('visibilitychange', resume);
+      if (typeof window !== 'undefined') window.addEventListener('pageshow', resume);
     }
 
     _fadeInSynth(fadeMs = 2000) {
@@ -1548,13 +1631,28 @@ window.AetherSpire = window.AetherSpire || {};
 
     unlockAndStart() {
       this.started = true;
+      this._bindVisibilityResume();
       if (!this.enabled) return;
       const extUrl = this._resolveExternalAudioUrl(this.currentTrackKey);
       if (extUrl) {
         this._crossfadeExternalAudio(extUrl);
         return;
       }
-      if (!this._ensureContext()) return;
+      if (!this._ensureContext()) {
+        this._bindAutoUnlockListeners();
+        return;
+      }
+      if (this.ctx && this.ctx.state === 'suspended') {
+        this._bindAutoUnlockListeners();
+        this.ctx.resume().then(() => {
+          if (this.ctx.state === 'running') {
+            this._removeAutoUnlockListeners();
+            if (typeof this.onPlaybackStateChange === 'function') {
+              try { this.onPlaybackStateChange(true); } catch (_) {}
+            }
+          }
+        }).catch(() => {});
+      }
       if (!this.isPlaying && this.enabled) {
         this._startScheduler();
       }
