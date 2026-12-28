@@ -1508,7 +1508,7 @@ window.AetherSpire = window.AetherSpire || {};
         if (p < 1) {
           requestAnimationFrame(ramp);
         } else if (prev) {
-          try { prev.pause(); prev.src = ''; } catch (_) {}
+          try { prev.onerror = null; prev.pause(); prev.removeAttribute('src'); prev.load(); } catch (_) {}
         }
       };
       requestAnimationFrame(ramp);

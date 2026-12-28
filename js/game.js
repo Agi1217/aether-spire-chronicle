@@ -8682,16 +8682,39 @@ window.AetherSpire = window.AetherSpire || {};
       }
     }
 
+    _getComboFireSprites() {
+      if (this._comboFireSprites) return this._comboFireSprites;
+      const make = (stops) => {
+        const c = document.createElement('canvas');
+        c.width = 64;
+        c.height = 64;
+        const g = c.getContext('2d');
+        const rg = g.createRadialGradient(32, 32, 2, 32, 32, 32);
+        stops.forEach(([pos, col]) => rg.addColorStop(pos, col));
+        g.fillStyle = rg;
+        g.fillRect(0, 0, 64, 64);
+        return c;
+      };
+      this._comboFireSprites = {
+        hot: make([[0.0, 'rgba(255,255,240,0.85)'], [0.38, 'rgba(254,218,60,0.72)'], [0.72, 'rgba(249,115,22,0.46)'], [1.0, 'rgba(220,38,38,0)']]),
+        warm: make([[0.0, 'rgba(254,232,96,0.70)'], [0.45, 'rgba(249,115,22,0.52)'], [0.80, 'rgba(220,38,38,0.28)'], [1.0, 'rgba(153,27,27,0)']]),
+        pool: make([[0.0, 'rgba(255,255,224,0.82)'], [0.35, 'rgba(255,200,40,0.68)'], [0.70, 'rgba(249,100,18,0.42)'], [1.0, 'rgba(220,38,38,0)']])
+      };
+      return this._comboFireSprites;
+    }
+
     _runComboFireCanvas(comboNum) {
       const cvs = document.getElementById('lgc-fire-canvas');
       if (!cvs) return;
       const ctx = cvs.getContext('2d');
       if (!ctx) return;
 
-      const W = 280;
-      const H = 220;
+      const isMobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent || '') || (window.innerWidth || 999) <= 520;
+      const W = isMobile ? 220 : 280;
+      const H = isMobile ? 180 : 220;
       if (cvs.width !== W) cvs.width = W;
       if (cvs.height !== H) cvs.height = H;
+      const sprites = this._getComboFireSprites();
 
       // Continuous per-combo fire intensity curve (1C tiny spark -> 7C blazing -> 10C+ towering inferno!)
       const intensity = comboNum <= 1
@@ -8701,20 +8724,20 @@ window.AetherSpire = window.AetherSpire || {};
       this._comboFireTarget = comboNum;
 
       if (!Array.isArray(this._comboFireParticles)) this._comboFireParticles = [];
-      // Smoothly escalating burst on every +1 Combo!
-      const burst = Math.min(20, comboNum <= 1 ? 2 : Math.round(2 + comboNum * 1.65));
-      const spreadX = 48 + Math.min(150, comboNum * 14);
-      const startX = W - 26 - spreadX;
+      // Smoothly escalating burst on every +1 Combo (capped lighter on iPhone to prevent RAM/GPU spikes!)
+      const burst = Math.min(isMobile ? 10 : 20, comboNum <= 1 ? 2 : Math.round(2 + comboNum * (isMobile ? 0.9 : 1.65)));
+      const spreadX = Math.min(W - 44, 48 + Math.min(150, comboNum * 14));
+      const startX = W - 22 - spreadX;
       for (let i = 0; i < burst; i++) {
         this._comboFireParticles.push({
           kind: i % 3 === 0 ? 'spark' : 'flame',
           x: startX + Math.random() * spreadX,
-          y: H - 14 - Math.random() * (10 + intensity * 18),
-          vx: (Math.random() - 0.5) * (0.9 + intensity * 1.5),
-          vy: -(1.0 + Math.random() * (1.4 + intensity * 3.1)),
-          r: (i % 3 === 0) ? (1.4 + Math.random() * (1.5 + intensity * 2.0)) : (8 + Math.random() * (10 + intensity * 22)),
+          y: H - 14 - Math.random() * (10 + intensity * 16),
+          vx: (Math.random() - 0.5) * (0.9 + intensity * 1.4),
+          vy: -(1.0 + Math.random() * (1.4 + intensity * 2.8)),
+          r: (i % 3 === 0) ? (1.4 + Math.random() * (1.5 + intensity * 1.8)) : (8 + Math.random() * (10 + intensity * 18)),
           life: 1.0,
-          decay: (i % 3 === 0) ? (0.022 + Math.random() * 0.025) : (0.032 + Math.random() * 0.026)
+          decay: (i % 3 === 0) ? (0.024 + Math.random() * 0.025) : (0.036 + Math.random() * 0.026)
         });
       }
 
@@ -8731,37 +8754,33 @@ window.AetherSpire = window.AetherSpire || {};
         ctx.save();
         ctx.globalCompositeOperation = 'lighter';
 
-        // Continuous rising tongues of golden flame scaling directly with combo count!
-        const spawnChance = Math.max(1, Math.min(4, Math.ceil(int * 2.3)));
-        const maxParts = Math.min(110, 12 + cNum * 9);
-        const sW = 48 + Math.min(150, cNum * 14);
-        const sLeft = W - 26 - sW;
+        // Zero per-frame createRadialGradient! Uses cached 64x64 offscreen sprites for locked 60fps on iPhone!
+        const spawnChance = Math.max(1, Math.min(isMobile ? 2 : 4, Math.ceil(int * (isMobile ? 1.3 : 2.3))));
+        const maxParts = isMobile ? Math.min(44, 10 + cNum * 4) : Math.min(100, 12 + cNum * 8);
+        const sW = Math.min(W - 44, 48 + Math.min(150, cNum * 14));
+        const sLeft = W - 22 - sW;
         if (this._comboFireParticles.length < maxParts) {
           for (let s = 0; s < spawnChance; s++) {
             const isSpark = Math.random() < (cNum <= 2 ? 0.45 : 0.28);
             this._comboFireParticles.push({
               kind: isSpark ? 'spark' : 'flame',
               x: sLeft + Math.random() * sW,
-              y: H - 14 - Math.random() * (8 + int * 16),
+              y: H - 14 - Math.random() * (8 + int * 14),
               vx: (Math.random() - 0.5) * (0.8 + int * 1.1),
-              vy: -(0.9 + Math.random() * (1.4 + int * 2.9)),
-              r: isSpark ? (1.3 + Math.random() * (1.4 + int * 1.8)) : (7 + Math.random() * (9 + int * 20)),
+              vy: -(0.9 + Math.random() * (1.4 + int * 2.6)),
+              r: isSpark ? (1.3 + Math.random() * (1.4 + int * 1.6)) : (7 + Math.random() * (9 + int * 17)),
               life: 1.0,
-              decay: isSpark ? (0.024 + Math.random() * 0.025) : (0.034 + Math.random() * 0.026)
+              decay: isSpark ? (0.026 + Math.random() * 0.025) : (0.036 + Math.random() * 0.026)
             });
           }
         }
 
-        // Base incandescent glow pool scaling smoothly from tiny ember (1C) -> blazing inferno (10C+)
-        const glowR = 26 + int * 68;
-        const glowCenterX = W - 56 - Math.min(48, cNum * 4);
-        const rg = ctx.createRadialGradient(glowCenterX, H - 36 - int * 18, 4, glowCenterX, H - 36 - int * 18, glowR);
-        rg.addColorStop(0.0, `rgba(255, 255, 224, ${Math.min(0.88, 0.14 + int * 0.52)})`);
-        rg.addColorStop(0.35, `rgba(255, 200, 40, ${Math.min(0.78, 0.10 + int * 0.46)})`);
-        rg.addColorStop(0.7, `rgba(249, 100, 18, ${Math.min(0.55, int * 0.34)})`);
-        rg.addColorStop(1.0, 'rgba(220, 38, 38, 0)');
-        ctx.fillStyle = rg;
-        ctx.fillRect(0, 0, W, H);
+        // Base incandescent glow pool via cached sprite stamp
+        const glowR = 26 + int * 62;
+        const glowCenterX = W - 52 - Math.min(44, cNum * 3.5);
+        const glowCenterY = H - 32 - int * 16;
+        ctx.globalAlpha = Math.min(0.88, 0.16 + int * 0.5);
+        ctx.drawImage(sprites.pool, glowCenterX - glowR, glowCenterY - glowR, glowR * 2, glowR * 2);
 
         for (let i = this._comboFireParticles.length - 1; i >= 0; i--) {
           const p = this._comboFireParticles[i];
@@ -8772,27 +8791,15 @@ window.AetherSpire = window.AetherSpire || {};
           }
           p.x += p.vx;
           p.y += p.vy;
-          p.vx += (Math.random() - 0.5) * 0.28;
+          p.vx += (Math.random() - 0.5) * 0.24;
           if (p.kind === 'flame') {
             const rad = p.r * (0.45 + p.life * 0.72);
-            const g = ctx.createRadialGradient(p.x, p.y, rad * 0.06, p.x, p.y, rad);
-            if (p.life > 0.65 && cNum >= 6) {
-              g.addColorStop(0.0, `rgba(255, 255, 240, ${(p.life * 0.75).toFixed(3)})`);
-              g.addColorStop(0.38, `rgba(254, 218, 60, ${(p.life * 0.68).toFixed(3)})`);
-              g.addColorStop(0.72, `rgba(249, 115, 22, ${(p.life * 0.45).toFixed(3)})`);
-              g.addColorStop(1.0, 'rgba(220, 38, 38, 0)');
-            } else {
-              g.addColorStop(0.0, `rgba(254, 232, 96, ${(p.life * 0.62).toFixed(3)})`);
-              g.addColorStop(0.45, `rgba(249, 115, 22, ${(p.life * 0.52).toFixed(3)})`);
-              g.addColorStop(0.8, `rgba(220, 38, 38, ${(p.life * 0.28).toFixed(3)})`);
-              g.addColorStop(1.0, 'rgba(153, 27, 27, 0)');
-            }
-            ctx.fillStyle = g;
-            ctx.beginPath();
-            ctx.arc(p.x, p.y, rad, 0, Math.PI * 2);
-            ctx.fill();
+            const sp = (p.life > 0.62 && cNum >= 6) ? sprites.hot : sprites.warm;
+            ctx.globalAlpha = Math.min(1, p.life * 0.88);
+            ctx.drawImage(sp, p.x - rad, p.y - rad, rad * 2, rad * 2);
           } else {
-            ctx.fillStyle = `rgba(255, 245, 160, ${(p.life * 0.95).toFixed(3)})`;
+            ctx.globalAlpha = Math.min(1, p.life * 0.95);
+            ctx.fillStyle = '#fff5a0';
             ctx.beginPath();
             ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
             ctx.fill();

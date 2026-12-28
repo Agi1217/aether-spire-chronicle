@@ -14844,6 +14844,27 @@ button, .csh-wing-btn, .csh-hex-btn, .tos-dock-btn {
   color: #ffe4e6;
 }
 
+/* iPhone WebKit GPU Stability Guard: stop multi-pass drop-shadow + animated background-position thrashing! */
+@media (max-width: 520px) {
+  #live-global-combo-banner.is-tos-corner-fire .lgc-num,
+  #live-global-combo-banner.is-tos-corner-fire.tier-2 .lgc-num,
+  #live-global-combo-banner.is-tos-corner-fire.tier-3 .lgc-num,
+  #live-global-combo-banner.is-tos-corner-fire.tier-4 .lgc-num,
+  .tos-total-dmg-banner .ttd-num,
+  .tos-total-dmg-banner.dmg-tier-1 .ttd-num,
+  .tos-total-dmg-banner.dmg-tier-2 .ttd-num,
+  .tos-total-dmg-banner.dmg-tier-3 .ttd-num,
+  .tos-total-dmg-banner.dmg-tier-4 .ttd-num,
+  .tos-total-dmg-banner.dmg-tier-5 .ttd-num {
+    animation: none !important;
+    background-size: 100% 100% !important;
+    filter: drop-shadow(0 0 8px rgba(255, 224, 71, 0.92)) !important;
+  }
+  .enemy-shield-vfx-layer img {
+    filter: none !important;
+  }
+}
+
 /* =====================================================================
    v=20261228_219: DRAMATIC ENEMY TELEGRAPH WINDUP & HEAVY BOSS LUNGE!
    Mobile-GPU safe (transform + opacity + brightness only, no blur)

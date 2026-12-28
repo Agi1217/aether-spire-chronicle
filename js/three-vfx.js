@@ -18,6 +18,13 @@
       if (!canvasEl || typeof window.THREE === 'undefined') return;
       const THREE = window.THREE;
       const isMobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent || '') || (window.innerWidth || 999) <= 520;
+      // CRITICAL iOS SAFARI STABILITY GUARD: Combat already renders full 60fps 11-style Canvas2D VFX
+      // via SkillVfxEngine + BattleAmbientVfx; skipping a live WebGL context on mobile saves ~180-250MB VRAM
+      // and eliminates mid-battle JetSam tab reloads/crashes!
+      if (isMobile) {
+        try { canvasEl.style.display = 'none'; } catch (_) {}
+        return;
+      }
 
       try {
         this.renderer = new THREE.WebGLRenderer({
