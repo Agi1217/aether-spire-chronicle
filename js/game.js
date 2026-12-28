@@ -9304,7 +9304,7 @@ window.AetherSpire = window.AetherSpire || {};
             this.log(`🌿 【精靈溢補反擊流】溢補 ${overflow.toLocaleString()} 轉為 ${Math.round(this.fairyShieldPct * 100)}% 聖靈護盾，並降下 ${counterDmg.toLocaleString()} 聖靈反擊光波！`, 'gold');
             await this._dealSkillDirectDamage('wood', counterDmg, true);
           }
-          await sleep(180);
+          await sleep(320);
         }
 
         // Archetype 5: Demon Blood Pact (sacrifice 12% current HP for 60% Def Pierce & 6C+ 1.85x burst!)
@@ -9522,9 +9522,9 @@ window.AetherSpire = window.AetherSpire || {};
             const elMultPreview = NS.getElementMultiplier(atkEntry.hero.element, target.element);
             this._launchHeroAttackVfx(heroCardEl, target.id, atkEntry.hero, atkStyle, elMultPreview > 1, atkEntry.isAoE);
           }
-          // Authentic Tower of Saviors accelerating volley cadence (slow buildup -> blistering rush!)
-          const rushCurve = [115, 84, 62, 50, 44, 40];
-          const travelDelay = Math.max(38, (rushCurve[atkSeqIdx] || 40) - Math.min(10, Math.floor(totalCombo * 0.8)));
+          // Dramatic Hero Accelerating Crescendo (readable opening hit -> brisk accelerating combo rush!)
+          const rushCurve = [210, 170, 140, 118, 100, 88];
+          const travelDelay = Math.max(80, (rushCurve[atkSeqIdx] || 88) - Math.min(12, Math.floor(totalCombo * 0.9)));
           await sleep(travelDelay);
 
           let hitDidKill = false;
@@ -9659,16 +9659,18 @@ window.AetherSpire = window.AetherSpire || {};
           this._syncBoardPuzzleShield();
           this.dom.statTotalDmg.textContent = this.totalDamageDealt.toLocaleString();
 
-          // Accelerating crisp stagger cadence (adds a tiny extra breath on dramatic KO hits!)
+          // Clear, rhythmic stagger cadence with dramatic KO Hitstop breath!
+          const postCurve = [165, 145, 130, 118, 108, 100];
           const postHitDelay = hitDidKill
-            ? 145
-            : Math.max(48, 86 - atkSeqIdx * 6 - (hitDidWeak ? 4 : 0));
+            ? 340
+            : (postCurve[atkSeqIdx] || 100) + (hitDidWeak ? 25 : 0);
           atkSeqIdx++;
           await sleep(postHitDelay);
         }
           // Refresh full enemy DOM once all hero hit-recoil waves complete
         this._renderEnemies();
         if (this._turnTotalDmg > 0) {
+          await sleep(220);
           this._showTurnTotalDamageBanner(this._turnTotalDmg);
         }
 
@@ -9777,7 +9779,7 @@ window.AetherSpire = window.AetherSpire || {};
       if (runId !== this.stageRunId) return;
       if (this.enemies.every((e) => !e.alive)) {
         const hadBoss = this.enemies.some((e) => e.isBoss || e.isHellBoss);
-        await sleep(hadBoss ? 780 : 560);
+        await sleep(hadBoss ? 1150 : 780);
         if (runId !== this.stageRunId) return;
         await this._handleWaveCleared();
         return;
@@ -9805,11 +9807,11 @@ window.AetherSpire = window.AetherSpire || {};
       }
       if (anyEnragedNow) {
         this._renderEnemies();
-        await sleep(340);
+        await sleep(900);
       }
 
       if (runId !== this.stageRunId) return;
-      await sleep(320);
+      await sleep(760);
       if (runId !== this.stageRunId) return;
       await this._processEnemyTurn();
     }
@@ -9904,10 +9906,19 @@ window.AetherSpire = window.AetherSpire || {};
       const relicAgg = this._getTowerRelicAgg();
       const dmgRed = Math.min(0.75, (this.buffs.damageReduction || 0) + (relicAgg.dmgRed || 0) + ((this.armedCraftAgg && this.armedCraftAgg.dmgRed) || 0) + ((this.dualLeaderFx && this.dualLeaderFx.dmgRedBonus) || 0));
 
+      let actedEnemies = 0;
+      let prevWasBoss = false;
       for (const enemy of this.enemies) {
         if (!enemy.alive) continue;
         enemy.cd--;
         if (enemy.cd <= 0) {
+          if (actedEnemies > 0) {
+            await sleep(prevWasBoss ? 420 : 280);
+            if (runId !== this.stageRunId) return;
+          }
+          const isBossEnemy = !!(enemy.isBoss || enemy.isHellBoss);
+          actedEnemies++;
+          prevWasBoss = isBossEnemy;
           enemy.cd = enemy.cdMax;
           const lockBonus = 1 + lockedCount * 0.08;
           const wasCharging = !!enemy.isCharging;
@@ -9917,6 +9928,34 @@ window.AetherSpire = window.AetherSpire || {};
           const strikeScale = strikes > 1 ? 0.62 : 1.0;
 
           for (let hit = 0; hit < strikes; hit++) {
+            const enemyCard = this.dom.enemiesArea.querySelector(`[data-enemy-id="${enemy.id}"]`);
+            // Dramatic Telegraph Windup BEFORE damage lands (mob 260ms / boss 480ms / charge 680ms)
+            const telegraphTier = wasCharging ? 'charge' : (isBossEnemy ? 'boss' : 'mob');
+            const telegraphMs = hit === 0
+              ? (wasCharging ? 680 : (isBossEnemy ? 480 : 260))
+              : (isBossEnemy ? 280 : 180);
+            if (NS.sound && typeof NS.sound.enemyTelegraph === 'function') {
+              NS.sound.enemyTelegraph(telegraphTier);
+            }
+            if (enemyCard) {
+              enemyCard.classList.remove('enemy-telegraph', 'is-boss', 'is-charge');
+              void enemyCard.offsetWidth;
+              enemyCard.classList.add('enemy-telegraph');
+              if (wasCharging) enemyCard.classList.add('is-charge');
+              else if (isBossEnemy) enemyCard.classList.add('is-boss');
+            }
+            if (wasCharging && this.dom.stageFrame) {
+              this.dom.stageFrame.classList.add('enemy-charge-dim');
+            }
+            await sleep(telegraphMs);
+            if (runId !== this.stageRunId) {
+              if (enemyCard) enemyCard.classList.remove('enemy-telegraph', 'is-boss', 'is-charge');
+              if (this.dom.stageFrame) this.dom.stageFrame.classList.remove('enemy-charge-dim');
+              return;
+            }
+            if (enemyCard) enemyCard.classList.remove('enemy-telegraph', 'is-boss', 'is-charge');
+            if (this.dom.stageFrame) this.dom.stageFrame.classList.remove('enemy-charge-dim');
+
             const weakenMult = (enemy.debuffs && enemy.debuffs.weaken && enemy.debuffs.weaken.turns > 0) ? 0.65 : 1.0;
             const rawDmg = Math.round(enemy.atk * lockBonus * strikeScale * chargeMult * weakenMult * (relicAgg.enemyAtkMult || 1.0));
             const finalDmg = Math.max(1, Math.round(rawDmg * (1 - dmgRed)));
@@ -9930,15 +9969,17 @@ window.AetherSpire = window.AetherSpire || {};
             }
             this._updateHpBar();
 
-            const enemyCard = this.dom.enemiesArea.querySelector(`[data-enemy-id="${enemy.id}"]`);
             if (enemyCard) {
+              enemyCard.classList.remove('enemy-lunge', 'is-boss-strike');
+              void enemyCard.offsetWidth;
               enemyCard.classList.add('enemy-lunge');
-              setTimeout(() => enemyCard.classList.remove('enemy-lunge'), 320);
+              if (isBossEnemy || wasCharging) enemyCard.classList.add('is-boss-strike');
+              setTimeout(() => enemyCard.classList.remove('enemy-lunge', 'is-boss-strike'), (isBossEnemy || wasCharging) ? 400 : 340);
             }
             const atkStyle = this._triggerBossAttackVfx(enemy, enemyCard, hit);
             if (dmgRed > 0) {
               NS.sound.shieldMitigate();
-            } else if (!(enemy.isBoss || enemy.isHellBoss)) {
+            } else if (!isBossEnemy) {
               NS.sound.enemyHit();
             }
 
@@ -9946,22 +9987,20 @@ window.AetherSpire = window.AetherSpire || {};
             const shieldNote = dmgRed > 0 ? ` (-${Math.round(dmgRed * 100)}%)` : '';
             const styleLabel = wasCharging
               ? '【毀滅蓄力大招】'
-              : (enemy.isBoss || enemy.isHellBoss) ? `【${styleNames[atkStyle] || '猛攻'}】` : '';
+              : isBossEnemy ? `【${styleNames[atkStyle] || '猛攻'}】` : '';
             this._spawnFloatingText(this.dom.partyRow, `-${finalDmg.toLocaleString()}${shieldNote}`, wasCharging ? 'burn' : dmgRed > 0 ? 'shock' : 'enemy-dmg');
             this.log(
               `🩸 ${enemy.name}${strikes > 1 ? `（第 ${hit + 1}/2 連擊）` : ''} 發動${styleLabel}，造成 ${finalDmg.toLocaleString()} 點傷害${shieldNote}！`,
               'danger'
             );
-            await sleep((enemy.isBoss || enemy.isHellBoss) ? 340 : 220);
-            if (this.hp > 0 && enemy.escalatingFury) {
-            enemy.furyStacks = (enemy.furyStacks || 0) + 1;
-            enemy.atk = Math.round(enemy.atk * 1.15);
-            const eCard = this.dom.enemiesArea.querySelector(`[data-enemy-id="${enemy.id}"]`);
-            this._spawnFloatingText(eCard || this.dom.enemiesArea, `📈 越攻越強 Lv.${enemy.furyStacks}!`, 'burn');
-            this.log(`📈 【越攻越強】${enemy.name} 戰意沸騰，攻擊力永久提升 +15%（現 ${enemy.atk.toLocaleString()}）！`, 'danger');
-          }
+            const postEnemyMs = wasCharging
+              ? 720
+              : (hit < strikes - 1
+                  ? (isBossEnemy ? 520 : 420)
+                  : (isBossEnemy ? 560 : 380));
+            await sleep(postEnemyMs);
 
-          if (this.hp <= 0) break;
+            if (this.hp <= 0) break;
           }
 
           // Enemy disruption skill (Boss rotating skills OR mob themed obstacle skill!)
@@ -9972,11 +10011,11 @@ window.AetherSpire = window.AetherSpire || {};
               enemy.skillCycle = idx + 1;
               NS.sound.enemySkill();
               await this._applyEnemyDisruption(enemy, chosenSkill, false);
-              await sleep(340);
+              await sleep(520);
             } else if (enemy.attackSkill) {
               NS.sound.enemySkill();
               await this._applyEnemyDisruption(enemy, enemy.attackSkill, false);
-              await sleep(280);
+              await sleep(420);
             }
           }
 
@@ -10021,8 +10060,9 @@ window.AetherSpire = window.AetherSpire || {};
           }
           if (Array.isArray(effs) && effs.length > 0) {
             const envDummy = { name: `環境・${env.name}`, element: this.currentChapter.element || 'dark' };
+            await sleep(200);
             await this._applyEnemyDisruption(envDummy, { name: env.name, effects: effs }, false);
-            await sleep(160);
+            await sleep(360);
           }
         }
       }
@@ -10100,7 +10140,7 @@ window.AetherSpire = window.AetherSpire || {};
       this._renderBuffs();
       this._renderEnemies();
       if (this.enemies.every((e) => !e.alive)) {
-        await sleep(480);
+        await sleep(720);
         if (runId !== this.stageRunId) return;
         await this._handleWaveCleared();
         return;

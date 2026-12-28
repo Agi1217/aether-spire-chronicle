@@ -963,6 +963,24 @@ window.AetherSpire = window.AetherSpire || {};
       this._playTone({ freq: 215, endFreq: 118, type: 'square', duration: 0.28, gain: 0.11, delay: 0.06 });
     }
 
+    enemyTelegraph(tier = 'mob') {
+      if (this.muted) return;
+      this.init();
+      if (tier === 'charge') {
+        // Menacing rising abyssal horn + sub-bass swell for charged lethal strikes
+        this._playTone({ freq: 72, endFreq: 185, type: 'sawtooth', duration: 0.62, gain: 0.17 });
+        this._playTone({ freq: 110, endFreq: 262, type: 'triangle', duration: 0.58, gain: 0.13, delay: 0.04 });
+        this._playTone({ freq: 440, endFreq: 220, type: 'sine', duration: 0.18, gain: 0.09, delay: 0.44 });
+      } else if (tier === 'boss') {
+        // Deep ominous inhale swell before boss strikes
+        this._playTone({ freq: 88, endFreq: 158, type: 'sawtooth', duration: 0.42, gain: 0.13 });
+        this._playTone({ freq: 132, endFreq: 198, type: 'triangle', duration: 0.36, gain: 0.09, delay: 0.05 });
+      } else {
+        // Crisp short mob windup tick
+        this._playTone({ freq: 190, endFreq: 295, type: 'triangle', duration: 0.18, gain: 0.08 });
+      }
+    }
+
     enemyCardShatter(isBoss = false) {
       // Crisp crystalline enemy card shatter sound (glass crack + sparkling shards + impact boom!)
       if (this.muted) return;
