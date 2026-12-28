@@ -14866,6 +14866,195 @@ button, .csh-wing-btn, .csh-hex-btn, .tos-dock-btn {
 }
 
 /* =====================================================================
+   v=20261228_236: NEW-PLAYER ONBOARDING TUTORIAL & PROGRESSIVE LOCKS
+   ===================================================================== */
+.tutorial-choice-backdrop {
+  z-index: 9500 !important;
+  background: rgba(6, 10, 18, 0.84) !important;
+  padding: 16px !important;
+}
+.tutorial-choice-card {
+  width: min(92vw, 380px) !important;
+  padding: 22px 18px 18px !important;
+  text-align: center !important;
+  border: 1.5px solid rgba(250, 204, 21, 0.72) !important;
+  background: linear-gradient(180deg, rgba(22, 28, 46, 0.98), rgba(10, 14, 24, 0.99)) !important;
+  border-radius: 16px !important;
+  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.85), 0 0 24px rgba(250, 204, 21, 0.22) !important;
+}
+.tc-eyebrow {
+  display: inline-block;
+  font-family: 'Cinzel', sans-serif;
+  font-size: 0.64rem;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  color: #fde68a;
+  opacity: 0.9;
+  margin-bottom: 6px;
+}
+.tc-title {
+  font-family: 'Noto Serif TC', serif;
+  font-size: 1.28rem;
+  font-weight: 900;
+  color: #fffbeb;
+  margin: 0 0 10px;
+}
+.tc-desc {
+  font-size: 0.84rem;
+  line-height: 1.55;
+  color: #dbeafe;
+  margin: 0 0 14px;
+}
+.tc-desc strong {
+  color: #fde047;
+}
+.tc-roadmap {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin-bottom: 16px;
+}
+.tc-step {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 7px 8px;
+  border-radius: 10px;
+  border: 1px solid rgba(148, 163, 184, 0.28);
+  background: rgba(15, 23, 42, 0.72);
+  font-size: 0.74rem;
+  color: #cbd5e1;
+}
+.tc-step b {
+  font-size: 0.66rem;
+  color: #94a3b8;
+  letter-spacing: 0.06em;
+}
+.tc-step.is-open {
+  border-color: rgba(250, 204, 21, 0.62);
+  background: rgba(120, 76, 12, 0.28);
+  color: #fef3c7;
+}
+.tc-step.is-open b {
+  color: #fde047;
+}
+.tc-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+.tc-btn-primary {
+  width: 100%;
+  padding: 11px 16px !important;
+  font-size: 0.96rem !important;
+  font-weight: 900 !important;
+  letter-spacing: 0.08em !important;
+}
+.tc-btn-skip {
+  width: 100%;
+  padding: 8px 14px !important;
+  font-size: 0.82rem !important;
+  opacity: 0.9;
+}
+
+/* Floating non-blocking coach bar inside tutorial stage */
+.tutorial-coach-bar {
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  top: 42px;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 10px;
+  border-radius: 12px;
+  border: 1px solid rgba(250, 204, 21, 0.75);
+  background: rgba(12, 18, 32, 0.9);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.72);
+  pointer-events: auto;
+}
+.tcb-badge {
+  flex-shrink: 0;
+  padding: 2px 7px;
+  border-radius: 99px;
+  background: linear-gradient(180deg, #facc15, #b45309);
+  color: #1c1002;
+  font-size: 0.66rem;
+  font-weight: 900;
+}
+.tcb-text {
+  flex: 1 1 auto;
+  font-size: 0.76rem;
+  line-height: 1.35;
+  color: #fef9c3;
+  font-weight: 700;
+}
+.tcb-skip {
+  flex-shrink: 0;
+  padding: 3px 8px;
+  border-radius: 99px;
+  border: 1px solid rgba(203, 213, 225, 0.45);
+  background: rgba(30, 41, 59, 0.85);
+  color: #e2e8f0;
+  font-size: 0.66rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+/* Progressive unlock lock-overlay on Hub & Bottom Dock buttons */
+.is-prog-locked {
+  position: relative !important;
+  filter: grayscale(0.72) brightness(0.68) !important;
+  opacity: 0.78 !important;
+}
+.prog-lock-pill {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  padding: 2px 6px;
+  border-radius: 99px;
+  border: 1px solid rgba(250, 204, 21, 0.72);
+  background: rgba(10, 14, 24, 0.92);
+  color: #fde68a;
+  font-size: 0.56rem !important;
+  font-weight: 800;
+  white-space: nowrap;
+  z-index: 12;
+  pointer-events: none;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.85);
+}
+.onboarding-toast {
+  position: fixed;
+  left: 50%;
+  top: max(18px, env(safe-area-inset-top, 18px));
+  transform: translate(-50%, -22px);
+  max-width: min(92vw, 400px);
+  padding: 10px 16px;
+  border-radius: 999px;
+  border: 1px solid rgba(250, 204, 21, 0.82);
+  background: rgba(15, 23, 42, 0.95);
+  color: #fef9c3;
+  font-size: 0.82rem;
+  font-weight: 700;
+  text-align: center;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.75);
+  opacity: 0;
+  pointer-events: none;
+  z-index: 9998;
+  transition: opacity 0.24s ease, transform 0.24s ease;
+}
+.onboarding-toast.is-visible {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+.onboarding-toast.is-lock {
+  border-color: rgba(148, 163, 184, 0.78);
+  color: #e2e8f0;
+}
+
+/* =====================================================================
    v=20261228_219: DRAMATIC ENEMY TELEGRAPH WINDUP & HEAVY BOSS LUNGE!
    Mobile-GPU safe (transform + opacity + brightness only, no blur)
    ===================================================================== */

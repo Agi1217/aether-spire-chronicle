@@ -375,10 +375,26 @@ window.AetherSpire = window.AetherSpire || {};
       this.fusionHeroId = this.teamIds[0] || 'arthur';
       this.fusionSelected = {};
 
+      if (NS.onboarding && typeof NS.onboarding.resetForNewGame === 'function') {
+        NS.onboarding.resetForNewGame();
+      }
       this._writeSaveSlot(slotIdx, true);
       this._closeSaveSlotModal();
       this._updateBackpackBadges();
       this._renderStarSealPicker();
+
+      if (NS.onboarding && typeof NS.onboarding.promptChoiceForNewPlayer === 'function') {
+        if (this.titleScreenActive && this.dom.titleScreen) {
+          this.dom.titleScreen.classList.add('hidden');
+          this.titleScreenActive = false;
+          if (typeof this._stopTitleFxLoop === 'function') this._stopTitleFxLoop();
+        }
+        this.startStage(0, 0, false);
+        this.openHubModal('map');
+        NS.onboarding.promptChoiceForNewPlayer(this, targetAction);
+        this.log(`✨ 已於【儲存槽 ${slotIdx}】展開全新冒險（贈送 15 顆魔法石）！`, 'gold');
+        return;
+      }
 
       if (this.titleScreenActive) {
         this.startStage(0, 0, false);
@@ -2822,6 +2838,9 @@ window.AetherSpire = window.AetherSpire || {};
     }
 
     openHubModal(tab = 'map') {
+      if ((tab === 'gacha' || tab === 'bag') && NS.onboarding && !NS.onboarding.guardFeature(tab, this)) {
+        return;
+      }
       NS.sound.starClick();
       if (this.board) this.board.cancelDrag();
       this.dom.skillModal.classList.add('hidden');
@@ -2849,6 +2868,9 @@ window.AetherSpire = window.AetherSpire || {};
       this._renderHubModal();
       this.dom.chapterModal.classList.remove('hidden');
       this._syncHubBgm();
+      if (NS.onboarding && typeof NS.onboarding.syncHubLocks === 'function') {
+        NS.onboarding.syncHubLocks(this);
+      }
     }
 
     _renderHubModal() {
@@ -4221,6 +4243,9 @@ window.AetherSpire = window.AetherSpire || {};
     }
 
     _openHubUtility(mode) {
+      if (mode === 'quests' && NS.onboarding && !NS.onboarding.guardFeature('quests', this)) {
+        return;
+      }
       const modal = document.getElementById('hub-utility-modal');
       const title = document.getElementById('hum-title');
       const body = document.getElementById('hum-body');
@@ -6567,7 +6592,10 @@ window.AetherSpire = window.AetherSpire || {};
       const waves = this.currentStage.waves;
       const waveData = waves[index];
       const relicAgg = this._getTowerRelicAgg();
-      const isTrainStage = !!(this.currentStage && this.currentStage.isTraining);
+      const isTrainStage = !!(this.currentStage && (this.currentStage.isTraining || this.currentStage.isTutorial));
+      if (NS.onboarding && typeof NS.onboarding.syncBattleCoach === 'function') {
+        NS.onboarding.syncBattleCoach(this);
+      }
       const rawWaveEnemies = (typeof NS.transformWaveForRebalance === 'function' && !this.towerRun && !isTrainStage)
         ? NS.transformWaveForRebalance(waveData.enemies, this.chapterIndex, this.stageIndex, index, waves.length, !!this.specialStageId)
         : waveData.enemies;
@@ -10260,6 +10288,9 @@ window.AetherSpire = window.AetherSpire || {};
 
       this.turnCount++;
       this.dom.statTurn.textContent = `${this.turnCount}`;
+      if (NS.onboarding && typeof NS.onboarding.syncBattleCoach === 'function') {
+        NS.onboarding.syncBattleCoach(this);
+      }
       this.busy = false;
       this.battleState = 'player_turn';
       this.board.inputEnabled = true;
@@ -10558,6 +10589,9 @@ window.AetherSpire = window.AetherSpire || {};
           clearedAt: Date.now()
         };
         this._saveProgress();
+        if (NS.onboarding && typeof NS.onboarding.onStageCleared === 'function') {
+          NS.onboarding.onStageCleared(this, st);
+        }
         const isBossWin = !!(st.isBossStage || this.specialStageId === 'special_hell_dragon');
         if (isBossWin && NS.sound && typeof NS.sound.bossVictoryFanfare === 'function') {
           NS.sound.bossVictoryFanfare();
