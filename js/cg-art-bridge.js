@@ -224,7 +224,7 @@ window.AetherSpire = window.AetherSpire || {};
     const m = clean.match(/^assets\/([^/]+)\.jpg$/i);
     if (!m) return portraitUrl;
     if (NS.ENEMY_PNG_SET && NS.ENEMY_PNG_SET.has(m[1])) {
-      return `assets/CG-cutout/${m[1]}.webp?v=20261228_217`;
+      return `assets/CG-cutout/${m[1]}.webp?v=20261228_218`;
     }
     return `assets/CG-cutout/${m[1]}.webp`;
   };
