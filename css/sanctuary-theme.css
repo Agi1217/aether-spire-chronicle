@@ -14790,6 +14790,61 @@ button, .csh-wing-btn, .csh-hex-btn, .tos-dock-btn {
 }
 
 /* =====================================================================
+   v=20261228_233: ZERO-LOSS SAVE VAULT BACKUP BAR & TOAST
+   ===================================================================== */
+.ss-vault-bar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin: 10px 0 4px;
+  flex-wrap: wrap;
+}
+.ss-vault-btn {
+  padding: 7px 16px !important;
+  font-size: 0.78rem !important;
+  font-weight: 700 !important;
+  border-radius: 999px !important;
+  border: 1px solid rgba(250, 204, 21, 0.65) !important;
+  background: linear-gradient(180deg, rgba(120, 76, 12, 0.85), rgba(54, 32, 6, 0.92)) !important;
+  color: #fef3c7 !important;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.55) !important;
+}
+.ss-vault-btn.is-import {
+  border-color: rgba(125, 211, 252, 0.65) !important;
+  background: linear-gradient(180deg, rgba(14, 74, 110, 0.85), rgba(10, 34, 58, 0.92)) !important;
+  color: #e0f2fe !important;
+}
+.save-vault-toast {
+  position: fixed;
+  left: 50%;
+  top: max(18px, env(safe-area-inset-top, 18px));
+  transform: translate(-50%, -22px);
+  max-width: min(92vw, 420px);
+  padding: 10px 18px;
+  border-radius: 999px;
+  border: 1px solid rgba(250, 204, 21, 0.78);
+  background: rgba(15, 23, 42, 0.94);
+  color: #fef9c3;
+  font-size: 0.82rem;
+  font-weight: 700;
+  text-align: center;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.72), 0 0 18px rgba(250, 204, 21, 0.35);
+  opacity: 0;
+  pointer-events: none;
+  z-index: 9999;
+  transition: opacity 0.25s ease, transform 0.25s ease;
+}
+.save-vault-toast.is-visible {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+.save-vault-toast.is-err {
+  border-color: rgba(251, 113, 133, 0.82);
+  color: #ffe4e6;
+}
+
+/* =====================================================================
    v=20261228_219: DRAMATIC ENEMY TELEGRAPH WINDUP & HEAVY BOSS LUNGE!
    Mobile-GPU safe (transform + opacity + brightness only, no blur)
    ===================================================================== */

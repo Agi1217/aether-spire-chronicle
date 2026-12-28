@@ -16,7 +16,7 @@
   <noscript><link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Noto+Sans+TC:wght@500;700;900&family=Noto+Serif+TC:wght@500;700;900&display=swap" rel="stylesheet" /></noscript>
   <link rel="stylesheet" href="css/tokens.css?v=20261206_6" />
   <link rel="stylesheet" href="css/style.css?v=20261227_159" />
-  <link rel="stylesheet" href="css/sanctuary-theme.css?v=20261228_231" />
+  <link rel="stylesheet" href="css/sanctuary-theme.css?v=20261228_233" />
   <link rel="stylesheet" href="css/holo-card-3d.css?v=20261226_82" />
 </head>
 <body class="theme-ch1">
@@ -1440,6 +1440,10 @@
       </div>
       <div class="ss-ornament-divider" aria-hidden="true"><span></span></div>
       <div id="save-slots-grid" class="save-slots-grid"></div>
+      <div class="ss-vault-bar">
+        <button id="btn-save-export-code" type="button" class="gothic-btn ss-vault-btn">匯出備份碼</button>
+        <button id="btn-save-import-code" type="button" class="gothic-btn ss-vault-btn is-import">匯入備份碼</button>
+      </div>
       <div class="ss-footer-tip">
         <img class="ss-tip-ico" src="assets/battle_ui/gear_duo.webp?v=20261226_78" alt="" draggable="false" loading="lazy" decoding="async" />
         <span>遊戲進行中隨時可點擊右上角 <b>「設置」</b></span>
@@ -1610,7 +1614,8 @@
     </div>
   </div>
 
-  <script defer src="js/game.js?v=20261228_231"></script>
+  <script defer src="js/save-vault.js?v=20261228_233"></script>
+  <script defer src="js/game.js?v=20261228_233"></script>
   <script defer src="js/meta-hub-integration.js?v=20261228_211"></script>
   <script defer src="js/holo-card-3d.js?v=20261227_191"></script>
 </body>

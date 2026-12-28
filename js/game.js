@@ -221,11 +221,26 @@ window.AetherSpire = window.AetherSpire || {};
       };
     }
 
-    _writeSaveSlot(slotIdx = this.activeSaveSlot) {
+    _writeSaveSlot(slotIdx = this.activeSaveSlot, forceOverwrite = false) {
       if (!slotIdx || slotIdx < 1 || slotIdx > SAVE_SLOT_COUNT) return;
       try {
         const snap = this._buildCurrentSaveSnapshot();
+        // Anti-wipe safety guard: refuse to silently overwrite rich progress with a blank fresh state!
+        if (!forceOverwrite) {
+          const existing = this._readSaveSlot(slotIdx);
+          if (existing && typeof NS.computeSaveScore === 'function') {
+            const prevScore = NS.computeSaveScore({ [`${SAVE_SLOT_PREFIX}${slotIdx}`]: existing });
+            const nextScore = NS.computeSaveScore({ [`${SAVE_SLOT_PREFIX}${slotIdx}`]: snap });
+            if (prevScore.score > 0 && nextScore.score === 0) {
+              console.warn('[SaveVault] Blocked accidental blank overwrite on slot', slotIdx);
+              return;
+            }
+          }
+        }
         localStorage.setItem(`${SAVE_SLOT_PREFIX}${slotIdx}`, JSON.stringify(snap));
+        if (NS.saveVault && typeof NS.saveVault.backupNow === 'function') {
+          NS.saveVault.backupNow(!!forceOverwrite);
+        }
       } catch {
         // Ignore storage write errors
       }
@@ -234,6 +249,9 @@ window.AetherSpire = window.AetherSpire || {};
     _deleteSaveSlot(slotIdx) {
       try {
         localStorage.removeItem(`${SAVE_SLOT_PREFIX}${slotIdx}`);
+        if (NS.saveVault && typeof NS.saveVault.backupNow === 'function') {
+          NS.saveVault.backupNow(true);
+        }
       } catch (_) {}
     }
 
@@ -357,7 +375,7 @@ window.AetherSpire = window.AetherSpire || {};
       this.fusionHeroId = this.teamIds[0] || 'arthur';
       this.fusionSelected = {};
 
-      this._writeSaveSlot(slotIdx);
+      this._writeSaveSlot(slotIdx, true);
       this._closeSaveSlotModal();
       this._updateBackpackBadges();
       this._renderStarSealPicker();
@@ -566,7 +584,7 @@ window.AetherSpire = window.AetherSpire || {};
               if (!ok) return;
             }
             this._setActiveSlotIndex(slot);
-            this._writeSaveSlot(slot);
+            this._writeSaveSlot(slot, true);
             NS.sound.fusionSuccess();
             this._renderSaveSlotCards();
             this.log(`💾 已手動將目前冒險進度儲存至【儲存槽 ${slot}】！`, 'gold');
