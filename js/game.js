@@ -7030,7 +7030,8 @@ window.AetherSpire = window.AetherSpire || {};
 
     _updateResonanceUi() {
       const pct = Math.min(100, Math.floor(this.resonanceCharge));
-      const circ = 2 * Math.PI * 36;
+      const rAttr = Number(this.dom.resonanceRingFill && this.dom.resonanceRingFill.getAttribute('r')) || 39;
+      const circ = 2 * Math.PI * rAttr;
       this.dom.resonanceRingFill.style.strokeDasharray = `${circ}`;
       this.dom.resonanceRingFill.style.strokeDashoffset = `${circ * (1 - pct / 100)}`;
       this.dom.resonancePct.textContent = `${pct}%`;
