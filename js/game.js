@@ -3695,6 +3695,13 @@ window.AetherSpire = window.AetherSpire || {};
         this._gachaVfxResize = null;
       }
       this._gachaVfxState = null;
+      const gcvs = this.dom && this.dom.gachaVfxCanvas;
+      if (gcvs) {
+        const ctx = gcvs.getContext('2d');
+        if (ctx) ctx.clearRect(0, 0, gcvs.width, gcvs.height);
+        gcvs.width = 1;
+        gcvs.height = 1;
+      }
     }
 
     async _playGachaCinematic(pulls, bestTier) {
@@ -3707,7 +3714,9 @@ window.AetherSpire = window.AetherSpire || {};
         let autoFlipCancelled = false;
         const flippedFlags = pulls.map(() => false);
         const cardEls = [];
-        const useThreeGacha = !!(this.threeGachaCine && this.threeGachaCine.enabled);
+        // Always use the crisp 2D Spinning Glowing Magic Crystal + Clockwork Gears ritual (zero WebGL crash risk!)
+        const useThreeGacha = false;
+        const isGoldCrystal = pulls.length >= 5 || bestTier === 'blackgold' || bestTier === 'ssr';
 
         const flipTipEl = document.getElementById('gacha-reveal-flip-tip');
         const countBar5 = document.getElementById('gacha-reveal-count-5');
@@ -3735,13 +3744,16 @@ window.AetherSpire = window.AetherSpire || {};
         if (bestTier === 'blackgold') overlay.classList.add('tier-blackgold');
         if (useThreeGacha) overlay.classList.add('is-three-gacha-mode');
         this.dom.gachaFlashCurtain.classList.remove('is-flashing', 'is-bg-flash');
-        this.dom.gachaSwordScene.classList.remove('hidden', 'is-charging', 'is-drawing');
+        this.dom.gachaSwordScene.classList.remove('hidden', 'is-charging', 'is-drawing', 'is-gold-crystal', 'is-violet-crystal');
+        this.dom.gachaSwordScene.classList.add(isGoldCrystal ? 'is-gold-crystal' : 'is-violet-crystal');
         this.dom.gachaCardsScene.classList.add('hidden');
         if (flipTipEl) flipTipEl.classList.add('hidden');
         if (countBar5) countBar5.classList.add('hidden');
         if (countBar1) countBar1.classList.add('hidden');
         this.dom.gachaCineBanner.classList.remove('is-blackgold-banner');
-        this.dom.gachaCineBanner.textContent = '🔮 3D 古神封印卡匣共鳴・準備抽出命運之卡 🔮';
+        this.dom.gachaCineBanner.textContent = pulls.length >= 5
+          ? '✦ 黃金魔法水晶共鳴加速・五連召喚啟動 ✦'
+          : '✦ 星穹魔法水晶共鳴・凝聚召喚之力 ✦';
         this.dom.btnGachaSkip.classList.remove('hidden');
         this.dom.btnGachaFlipAll.classList.add('hidden');
         this.dom.btnGachaCineClose.classList.add('hidden');
@@ -3961,10 +3973,10 @@ window.AetherSpire = window.AetherSpire || {};
           await sleep(420);
           if (closed || skippedSword) return;
 
-          // Phase 1B: Extract sealed cards straight out of the 3D Card-Box!
+          // Phase 1B: Turbo-speed spinning glowing magic crystal eruption!
           this.dom.gachaCineBanner.textContent = bestTier === 'blackgold'
-            ? '⚡ 卡匣共鳴暴走・黑金秘封卡破匣而出！！ ⚡'
-            : '✨ 命運之卡自 3D 封印卡匣抽出！！ ✨';
+            ? '✦ 魔法水晶耀眼暴走・黑金神卡降臨！！ ✦'
+            : '✦ 魔法水晶高速旋轉解放・召喚神靈！！ ✦';
           this.dom.gachaSwordScene.classList.remove('is-charging');
           this.dom.gachaSwordScene.classList.add('is-drawing');
           if (useThreeGacha) this.threeGachaCine.triggerSwordDraw();

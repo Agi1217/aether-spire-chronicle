@@ -15089,6 +15089,192 @@ button, .csh-wing-btn, .csh-hex-btn, .tos-dock-btn {
 }
 
 /* =====================================================================
+   v=20261228_238: SPINNING GLOWING MAGIC CRYSTAL GACHA RITUAL (1x & 5x)
+   Pure 2D GPU-safe CSS transform + opacity (replaces old sword-in-stone!)
+   ===================================================================== */
+.gacha-cine-overlay:not(.is-layered-reveal-mode) {
+  background:
+    radial-gradient(circle at 50% 48%, rgba(18, 12, 46, 0.35), rgba(4, 5, 16, 0.82) 72%),
+    url('../assets/gacha_box/gacha_altar_bg.jpg?v=20261226_77') center / cover no-repeat !important;
+}
+.gacha-sword-scene.is-crystal-ritual {
+  position: relative;
+  width: min(92vw, 380px);
+  height: min(64vh, 420px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  perspective: 900px;
+}
+.gcr-aura-halo {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 260px;
+  height: 260px;
+  transform: translate(-50%, -50%) scale(0.7);
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 251, 235, 0.92) 0%, rgba(192, 132, 252, 0.65) 36%, rgba(107, 33, 168, 0.2) 68%, transparent 100%);
+  opacity: 0.72;
+  pointer-events: none;
+  z-index: 1;
+  transition: transform 0.6s ease, opacity 0.4s ease;
+}
+.gacha-sword-scene.is-gold-crystal .gcr-aura-halo {
+  background: radial-gradient(circle, rgba(255, 255, 240, 0.96) 0%, rgba(250, 204, 21, 0.78) 34%, rgba(245, 158, 11, 0.28) 66%, transparent 100%);
+}
+.gacha-sword-scene.is-charging .gcr-aura-halo {
+  transform: translate(-50%, -50%) scale(1.05);
+  opacity: 0.88;
+}
+.gacha-sword-scene.is-drawing .gcr-aura-halo {
+  transform: translate(-50%, -50%) scale(1.75);
+  opacity: 1;
+}
+.gcr-starburst-rays {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 340px;
+  height: 340px;
+  transform: translate(-50%, -50%);
+  background: repeating-conic-gradient(from 0deg, rgba(254, 240, 138, 0.34) 0deg 8deg, transparent 8deg 24deg);
+  border-radius: 50%;
+  mask-image: radial-gradient(circle, #000 18%, transparent 72%);
+  -webkit-mask-image: radial-gradient(circle, #000 18%, transparent 72%);
+  opacity: 0.45;
+  pointer-events: none;
+  z-index: 2;
+  animation: gcrRaysSpin 6s linear infinite;
+}
+.gacha-sword-scene.is-drawing .gcr-starburst-rays {
+  opacity: 0.95;
+  animation: gcrRaysSpinFast 1.4s linear infinite;
+}
+@keyframes gcrRaysSpin {
+  from { transform: translate(-50%, -50%) rotate(0deg) scale(0.95); }
+  to   { transform: translate(-50%, -50%) rotate(360deg) scale(1.05); }
+}
+@keyframes gcrRaysSpinFast {
+  from { transform: translate(-50%, -50%) rotate(0deg) scale(1.15); }
+  to   { transform: translate(-50%, -50%) rotate(360deg) scale(1.38); }
+}
+.gcr-gears-wrap {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 280px;
+  height: 280px;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  z-index: 3;
+}
+.gcr-gear {
+  position: absolute;
+  object-fit: contain;
+  opacity: 0.86;
+}
+.gcr-gear-main {
+  left: 50%;
+  top: 50%;
+  width: 244px;
+  height: 244px;
+  margin-left: -122px;
+  margin-top: -122px;
+  animation: gcrGearCW 8s linear infinite;
+}
+.gcr-gear-s1 {
+  left: 8px;
+  top: 22px;
+  width: 96px;
+  height: 96px;
+  animation: gcrGearCCW 5s linear infinite;
+}
+.gcr-gear-s2 {
+  right: 8px;
+  bottom: 22px;
+  width: 88px;
+  height: 88px;
+  animation: gcrGearCCW 4.4s linear infinite;
+}
+.gacha-sword-scene.is-drawing .gcr-gear-main {
+  animation-duration: 1.1s !important;
+}
+.gacha-sword-scene.is-drawing .gcr-gear-s1,
+.gacha-sword-scene.is-drawing .gcr-gear-s2 {
+  animation-duration: 0.72s !important;
+}
+@keyframes gcrGearCW {
+  from { transform: rotate(0deg); }
+  to   { transform: rotate(360deg); }
+}
+@keyframes gcrGearCCW {
+  from { transform: rotate(360deg); }
+  to   { transform: rotate(0deg); }
+}
+.gacha-cine-crystal {
+  position: relative;
+  z-index: 6;
+  width: 176px;
+  height: 214px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transform-style: preserve-3d;
+}
+.gacha-cine-crystal .gcc-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+.gacha-sword-scene.is-violet-crystal .gacha-cine-crystal .gcc-violet {
+  opacity: 1;
+}
+.gacha-sword-scene.is-gold-crystal .gacha-cine-crystal .gcc-gold {
+  opacity: 1;
+}
+.gacha-sword-scene.is-charging .gacha-cine-crystal {
+  animation: gccChargeSpin 0.45s cubic-bezier(0.32, 0, 0.2, 1) forwards;
+}
+.gacha-sword-scene.is-drawing .gacha-cine-crystal {
+  animation: gccTurboSpinGlow 1.05s cubic-bezier(0.22, 0.65, 0.25, 1) forwards;
+}
+@keyframes gccChargeSpin {
+  0%   { transform: scale(0.88) rotateY(0deg); }
+  100% { transform: scale(1.06) rotateY(180deg); }
+}
+@keyframes gccTurboSpinGlow {
+  0%   { transform: scale(1.06) rotateY(180deg); filter: brightness(1.1); }
+  45%  { transform: scale(1.22) rotateY(900deg); filter: brightness(1.55); }
+  82%  { transform: scale(1.36) rotateY(1440deg); filter: brightness(2.1); }
+  100% { transform: scale(1.55) rotateY(1800deg); filter: brightness(2.6); }
+}
+.gcc-core-flare {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 120px;
+  height: 120px;
+  transform: translate(-50%, -50%) scale(0.35);
+  border-radius: 50%;
+  background: radial-gradient(circle, #ffffff 0%, rgba(254, 240, 138, 0.85) 35%, rgba(250, 204, 21, 0) 75%);
+  opacity: 0;
+  pointer-events: none;
+}
+.gacha-sword-scene.is-drawing .gcc-core-flare {
+  animation: gccCoreFlareBurst 1.05s ease-in forwards;
+}
+@keyframes gccCoreFlareBurst {
+  0%   { opacity: 0.15; transform: translate(-50%, -50%) scale(0.4); }
+  65%  { opacity: 0.85; transform: translate(-50%, -50%) scale(1.55); }
+  100% { opacity: 1; transform: translate(-50%, -50%) scale(2.8); }
+}
+
+/* =====================================================================
    v=20261228_219: DRAMATIC ENEMY TELEGRAPH WINDUP & HEAVY BOSS LUNGE!
    Mobile-GPU safe (transform + opacity + brightness only, no blur)
    ===================================================================== */
