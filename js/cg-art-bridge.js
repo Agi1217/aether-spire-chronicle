@@ -226,7 +226,7 @@ window.AetherSpire = window.AetherSpire || {};
     if (NS.ENEMY_PNG_SET && NS.ENEMY_PNG_SET.has(m[1])) {
       return `assets/CG-cutout/${m[1]}.webp?v=20261228_218`;
     }
-    return `assets/CG-cutout/${m[1]}.webp`;
+    return `assets/CG-cutout/${m[1]}.webp?v=20261228_239`;
   };
 
   // 4. Zero-Cost Compatibility Shim for expansion-100.js (resolves directly to synced Gemini CGs!)
