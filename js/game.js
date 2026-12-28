@@ -8651,28 +8651,28 @@ window.AetherSpire = window.AetherSpire || {};
       if (cvs.width !== W) cvs.width = W;
       if (cvs.height !== H) cvs.height = H;
 
-      // Intensity scales continuously with Combo count! (Matches uploaded ToS blazing screenshot at 7C+)
-      const intensity = comboNum <= 2 ? 0.18
-        : comboNum <= 4 ? 0.42
-        : comboNum <= 6 ? 0.72
-        : comboNum <= 9 ? 1.05
-        : 1.42;
+      // Continuous per-combo fire intensity curve (1C tiny spark -> 7C blazing -> 10C+ towering inferno!)
+      const intensity = comboNum <= 1
+        ? 0.06
+        : Math.min(1.65, 0.06 + Math.pow(comboNum - 1, 1.18) * 0.105);
       this._comboFireIntensity = intensity;
       this._comboFireTarget = comboNum;
 
       if (!Array.isArray(this._comboFireParticles)) this._comboFireParticles = [];
-      // Instant flare burst on every +1 Combo!
-      const burst = comboNum >= 7 ? 14 : comboNum >= 4 ? 8 : 3;
+      // Smoothly escalating burst on every +1 Combo!
+      const burst = Math.min(20, comboNum <= 1 ? 2 : Math.round(2 + comboNum * 1.65));
+      const spreadX = 48 + Math.min(150, comboNum * 14);
+      const startX = W - 26 - spreadX;
       for (let i = 0; i < burst; i++) {
         this._comboFireParticles.push({
           kind: i % 3 === 0 ? 'spark' : 'flame',
-          x: 70 + Math.random() * 175,
-          y: H - 22 - Math.random() * 26,
-          vx: (Math.random() - 0.5) * (1.8 + intensity * 1.4),
-          vy: -(1.8 + Math.random() * (3.2 + intensity * 2.6)),
-          r: (i % 3 === 0) ? (2 + Math.random() * 3.5) : (16 + Math.random() * (22 + intensity * 18)),
+          x: startX + Math.random() * spreadX,
+          y: H - 14 - Math.random() * (10 + intensity * 18),
+          vx: (Math.random() - 0.5) * (0.9 + intensity * 1.5),
+          vy: -(1.0 + Math.random() * (1.4 + intensity * 3.1)),
+          r: (i % 3 === 0) ? (1.4 + Math.random() * (1.5 + intensity * 2.0)) : (8 + Math.random() * (10 + intensity * 22)),
           life: 1.0,
-          decay: (i % 3 === 0) ? (0.02 + Math.random() * 0.025) : (0.032 + Math.random() * 0.026)
+          decay: (i % 3 === 0) ? (0.022 + Math.random() * 0.025) : (0.032 + Math.random() * 0.026)
         });
       }
 
@@ -8689,35 +8689,37 @@ window.AetherSpire = window.AetherSpire || {};
         ctx.save();
         ctx.globalCompositeOperation = 'lighter';
 
-        // Continuous rising tongues of golden/amber/white-hot flame behind the combo readout
-        const spawnChance = Math.min(3, Math.ceil(int * 2.2));
-        if (this._comboFireParticles.length < (cNum >= 7 ? 88 : 52)) {
+        // Continuous rising tongues of golden flame scaling directly with combo count!
+        const spawnChance = Math.max(1, Math.min(4, Math.ceil(int * 2.3)));
+        const maxParts = Math.min(110, 12 + cNum * 9);
+        const sW = 48 + Math.min(150, cNum * 14);
+        const sLeft = W - 26 - sW;
+        if (this._comboFireParticles.length < maxParts) {
           for (let s = 0; s < spawnChance; s++) {
-            const isSpark = Math.random() < 0.28;
+            const isSpark = Math.random() < (cNum <= 2 ? 0.45 : 0.28);
             this._comboFireParticles.push({
               kind: isSpark ? 'spark' : 'flame',
-              x: 68 + Math.random() * 172,
-              y: H - 20 - Math.random() * 22,
-              vx: (Math.random() - 0.5) * (1.5 + int),
-              vy: -(1.6 + Math.random() * (2.6 + int * 2.4)),
-              r: isSpark ? (2 + Math.random() * 3) : (14 + Math.random() * (20 + int * 16)),
+              x: sLeft + Math.random() * sW,
+              y: H - 14 - Math.random() * (8 + int * 16),
+              vx: (Math.random() - 0.5) * (0.8 + int * 1.1),
+              vy: -(0.9 + Math.random() * (1.4 + int * 2.9)),
+              r: isSpark ? (1.3 + Math.random() * (1.4 + int * 1.8)) : (7 + Math.random() * (9 + int * 20)),
               life: 1.0,
-              decay: isSpark ? (0.022 + Math.random() * 0.025) : (0.034 + Math.random() * 0.026)
+              decay: isSpark ? (0.024 + Math.random() * 0.025) : (0.034 + Math.random() * 0.026)
             });
           }
         }
 
-        // Base incandescent glow pool directly behind "7 Combo!!"
-        if (int >= 0.35) {
-          const glowR = 72 + int * 58;
-          const rg = ctx.createRadialGradient(168, H - 56, 8, 168, H - 56, glowR);
-          rg.addColorStop(0.0, `rgba(255, 255, 224, ${Math.min(0.85, int * 0.58)})`);
-          rg.addColorStop(0.35, `rgba(255, 200, 40, ${Math.min(0.75, int * 0.52)})`);
-          rg.addColorStop(0.7, `rgba(249, 100, 18, ${Math.min(0.55, int * 0.38)})`);
-          rg.addColorStop(1.0, 'rgba(220, 38, 38, 0)');
-          ctx.fillStyle = rg;
-          ctx.fillRect(0, 0, W, H);
-        }
+        // Base incandescent glow pool scaling smoothly from tiny ember (1C) -> blazing inferno (10C+)
+        const glowR = 26 + int * 68;
+        const glowCenterX = W - 56 - Math.min(48, cNum * 4);
+        const rg = ctx.createRadialGradient(glowCenterX, H - 36 - int * 18, 4, glowCenterX, H - 36 - int * 18, glowR);
+        rg.addColorStop(0.0, `rgba(255, 255, 224, ${Math.min(0.88, 0.14 + int * 0.52)})`);
+        rg.addColorStop(0.35, `rgba(255, 200, 40, ${Math.min(0.78, 0.10 + int * 0.46)})`);
+        rg.addColorStop(0.7, `rgba(249, 100, 18, ${Math.min(0.55, int * 0.34)})`);
+        rg.addColorStop(1.0, 'rgba(220, 38, 38, 0)');
+        ctx.fillStyle = rg;
+        ctx.fillRect(0, 0, W, H);
 
         for (let i = this._comboFireParticles.length - 1; i >= 0; i--) {
           const p = this._comboFireParticles[i];
@@ -8781,6 +8783,15 @@ window.AetherSpire = window.AetherSpire || {};
       const bonusPct = Math.max(0, (comboNum - 1) * 25);
       const exclaim = comboNum >= 5 ? '!!' : comboNum >= 2 ? '!' : '';
       banner.className = `live-global-combo is-visible is-tos-corner-fire ${tier} el-${elementType || 'light'}`;
+
+      // Continuous per-combo typography & fire canvas scaling (small at 1C -> massive blaze at 12C+!)
+      const cStep = Math.max(0, Math.min(13, comboNum - 1));
+      const numScale = 1.0 + cStep * 0.115;       // 1C=1.00, 3C=1.23, 5C=1.46, 7C=1.69, 10C=2.03, 12C+=2.26..2.50
+      const labelScale = 0.78 + cStep * 0.05;     // 1C=0.78, 5C=0.98, 7C=1.08, 10C=1.23, 12C+=1.33..1.43
+      const fireScale = 0.44 + Math.min(1.16, cStep * 0.095); // 1C=0.44, 4C=0.72, 7C=1.01, 10C=1.30, 13C+=1.60
+      banner.style.setProperty('--combo-num-scale', numScale.toFixed(3));
+      banner.style.setProperty('--combo-label-scale', labelScale.toFixed(3));
+      banner.style.setProperty('--combo-fire-scale', fireScale.toFixed(3));
 
       let fireCvs = document.getElementById('lgc-fire-canvas');
       if (!fireCvs) {
