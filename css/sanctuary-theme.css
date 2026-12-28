@@ -14599,6 +14599,118 @@ button, .csh-wing-btn, .csh-hex-btn, .tos-dock-btn {
 }
 
 /* =====================================================================
+   v=20261228_224: BESPOKE ARMED DRAGON CRAFT MEDALLION (IDLE & 100% READY)
+   Exact aspect 612:658 = 0.9301, built-in bronze pill centered at (50%, 87.6%)
+   ===================================================================== */
+.tos-seal-orb-btn.is-tos-dragon-orb,
+.tos-seal-orb-btn.is-tos-dragon-orb:disabled,
+.tos-seal-orb-btn.is-tos-dragon-orb.ready {
+  width: 72px !important;
+  height: 77px !important;
+  padding: 0 !important;
+  border: none !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  right: 6px !important;
+  bottom: 10px !important;
+  opacity: 1 !important;
+  filter: none !important;
+  overflow: visible !important;
+}
+.tos-seal-orb-btn.is-tos-dragon-orb .tos-dc-img {
+  position: absolute !important;
+  inset: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: contain !important;
+  transition: opacity 0.28s ease !important;
+  pointer-events: none !important;
+}
+.tos-seal-orb-btn.is-tos-dragon-orb .tos-dc-img.is-dc-idle,
+.tos-seal-orb-btn.is-tos-dragon-orb:disabled .tos-dc-img.is-dc-idle {
+  opacity: 1 !important;
+  filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.9)) !important;
+}
+.tos-seal-orb-btn.is-tos-dragon-orb .tos-dc-img.is-dc-ready,
+.tos-seal-orb-btn.is-tos-dragon-orb:disabled .tos-dc-img.is-dc-ready {
+  opacity: 0 !important;
+  filter: drop-shadow(0 0 12px rgba(255, 224, 102, 0.92)) drop-shadow(0 4px 8px rgba(0, 0, 0, 0.9)) !important;
+}
+.tos-seal-orb-btn.is-tos-dragon-orb:not(:disabled) .tos-dc-img.is-dc-idle,
+.tos-seal-orb-btn.is-tos-dragon-orb.ready .tos-dc-img.is-dc-idle {
+  opacity: 0 !important;
+}
+.tos-seal-orb-btn.is-tos-dragon-orb:not(:disabled) .tos-dc-img.is-dc-ready,
+.tos-seal-orb-btn.is-tos-dragon-orb.ready .tos-dc-img.is-dc-ready {
+  opacity: 1 !important;
+  animation: dcReadyPulse 1.5s ease-in-out infinite alternate !important;
+}
+@keyframes dcReadyPulse {
+  0%   { filter: brightness(1.0) drop-shadow(0 0 8px rgba(244, 114, 182, 0.72)) drop-shadow(0 0 14px rgba(250, 204, 21, 0.68)); transform: scale(1); }
+  100% { filter: brightness(1.14) drop-shadow(0 0 14px rgba(255, 234, 128, 0.98)) drop-shadow(0 0 22px rgba(232, 121, 249, 0.85)); transform: scale(1.045); }
+}
+/* Align SVG charge arc strictly around the upper bronze dragon circle */
+.tos-seal-orb-btn.is-tos-dragon-orb .tos-seal-svg {
+  position: absolute !important;
+  left: -3px !important;
+  top: -5px !important;
+  right: auto !important;
+  bottom: auto !important;
+  width: calc(100% + 6px) !important;
+  height: auto !important;
+  aspect-ratio: 1 / 1 !important;
+  pointer-events: none !important;
+  clip-path: polygon(0 0, 100% 0, 100% 78%, 0 78%) !important;
+  z-index: 3 !important;
+}
+.tos-seal-orb-btn.is-tos-dragon-orb .res-track {
+  stroke: rgba(255, 232, 168, 0.14) !important;
+  stroke-width: 2.6 !important;
+}
+.tos-seal-orb-btn.is-tos-dragon-orb .res-fill {
+  stroke: #ffd54f !important;
+  stroke-width: 3.2 !important;
+}
+.tos-seal-orb-btn.is-tos-dragon-orb:not(:disabled) .res-fill,
+.tos-seal-orb-btn.is-tos-dragon-orb.ready .res-fill {
+  stroke: #fff176 !important;
+}
+/* Position percentage text dead-center inside the artwork's built-in dark bronze pill! */
+.tos-seal-orb-btn.is-tos-dragon-orb .tos-seal-orb-core {
+  position: absolute !important;
+  left: 50% !important;
+  top: 87.6% !important;
+  bottom: auto !important;
+  transform: translate(-50%, -50%) !important;
+  width: 58% !important;
+  height: 18% !important;
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  pointer-events: none !important;
+  z-index: 4 !important;
+}
+.tos-seal-orb-btn.is-tos-dragon-orb .tos-seal-orb-core b {
+  font-family: 'Cinzel', 'Noto Serif TC', Georgia, serif !important;
+  font-size: 0.62rem !important;
+  font-weight: 700 !important;
+  line-height: 1 !important;
+  letter-spacing: 0.02em !important;
+  color: #fde68a !important;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.95) !important;
+  white-space: nowrap !important;
+}
+.tos-seal-orb-btn.is-tos-dragon-orb:not(:disabled) .tos-seal-orb-core b,
+.tos-seal-orb-btn.is-tos-dragon-orb.ready .tos-seal-orb-core b {
+  color: #fffdf0 !important;
+  text-shadow: 0 0 8px rgba(255, 224, 71, 1), 0 1px 3px rgba(24, 10, 0, 0.95) !important;
+}
+
+/* =====================================================================
    v=20261228_219: DRAMATIC ENEMY TELEGRAPH WINDUP & HEAVY BOSS LUNGE!
    Mobile-GPU safe (transform + opacity + brightness only, no blur)
    ===================================================================== */
