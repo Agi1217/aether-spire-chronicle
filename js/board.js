@@ -1243,6 +1243,23 @@ window.AetherSpire = window.AetherSpire || {};
           }
         }
 
+        // Check ToS Single-Element Clear-All Shield BEFORE spawning new 5+ enhanced orbs
+        // (CRITICAL FIX: previously enhancedSpawns put 1 orb back onto this.grid BEFORE afterCounts,
+        // causing 5+ orb full clears — normal or enhanced — to report afterCounts === 1 and fail!)
+        // Also run across all cascade passes (before gravity refill) so skyfall clears count too!
+        const afterCounts = { water: 0, fire: 0, wood: 0, light: 0, dark: 0, heart: 0 };
+        for (let r = 0; r < this.rows; r++) {
+          for (let c = 0; c < this.cols; c++) {
+            const o = this.grid[r][c];
+            if (o && o.type in afterCounts) afterCounts[o.type]++;
+          }
+        }
+        for (const elKey of Object.keys(afterCounts)) {
+          if (afterCounts[elKey] === 0 && (initialElCounts[elKey] > 0 || summary.matchedElements.has(elKey))) {
+            summary.clearedAllBoardElements.add(elKey);
+          }
+        }
+
         // Spawn enhanced orbs earned from 5+ matches
         for (const sp of enhancedSpawns) {
           if (!this.grid[sp.r][sp.c]) {
@@ -1254,22 +1271,6 @@ window.AetherSpire = window.AetherSpire || {};
             this.boardEl.appendChild(el);
             this.orbElements.set(newOrb.id, el);
             this._positionOrbEl(el, sp.r, sp.c, false);
-          }
-        }
-
-        // Check ToS Single-Element Clear-All Shield right after first-pass clear (before skyfall refills!)
-        if (cascadePass === 0) {
-          const afterCounts = { water: 0, fire: 0, wood: 0, light: 0, dark: 0, heart: 0 };
-          for (let r = 0; r < this.rows; r++) {
-            for (let c = 0; c < this.cols; c++) {
-              const o = this.grid[r][c];
-              if (o && o.type in afterCounts) afterCounts[o.type]++;
-            }
-          }
-          for (const elKey of Object.keys(afterCounts)) {
-            if (afterCounts[elKey] === 0 && (initialElCounts[elKey] > 0 || summary.matchedElements.has(elKey))) {
-              summary.clearedAllBoardElements.add(elKey);
-            }
           }
         }
 
