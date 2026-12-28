@@ -4080,11 +4080,39 @@ window.AetherSpire = window.AetherSpire || {};
 
     _getCurrentFrontierTarget() {
       const chapters = NS.CHAPTERS || [];
+      const cleared = this.clearedChapters || {};
+
+      // 1. Prefer the stage immediately AFTER the most recently cleared main-story stage (e.g. cleared 1-2 -> show 1-3!)
+      let latest = null;
       for (let ci = 0; ci < chapters.length; ci++) {
         const stages = chapters[ci].stages || [];
         for (let si = 0; si < stages.length; si++) {
-          const key = `${ci}-${si}`;
-          if (!this.clearedStages || !this.clearedStages.has(key)) {
+          const st = stages[si];
+          const rec = st && cleared[st.id];
+          if (!rec) continue;
+          const ts = typeof rec.clearedAt === 'number' ? rec.clearedAt : 0;
+          if (!latest || ts > latest.ts || (ts === latest.ts && (ci > latest.ci || (ci === latest.ci && si > latest.si)))) {
+            latest = { ci, si, ts };
+          }
+        }
+      }
+      if (latest) {
+        const curChStages = (chapters[latest.ci] && chapters[latest.ci].stages) || [];
+        if (latest.si + 1 < curChStages.length) {
+          return { chIdx: latest.ci, stIdx: latest.si + 1, label: `${latest.ci + 1}-${latest.si + 2}` };
+        }
+        if (latest.ci + 1 < chapters.length && ((chapters[latest.ci + 1] && chapters[latest.ci + 1].stages) || []).length > 0) {
+          return { chIdx: latest.ci + 1, stIdx: 0, label: `${latest.ci + 2}-1` };
+        }
+        return { chIdx: latest.ci, stIdx: latest.si, label: `${latest.ci + 1}-${latest.si + 1}` };
+      }
+
+      // 2. Fallback: first uncleared stage (fresh save -> 1-1)
+      for (let ci = 0; ci < chapters.length; ci++) {
+        const stages = chapters[ci].stages || [];
+        for (let si = 0; si < stages.length; si++) {
+          const st = stages[si];
+          if (!st || !cleared[st.id]) {
             return { chIdx: ci, stIdx: si, label: `${ci + 1}-${si + 1}` };
           }
         }
@@ -4093,7 +4121,7 @@ window.AetherSpire = window.AetherSpire || {};
     }
 
     _getDailyQuestsList() {
-      const clearedCount = this.clearedStages ? this.clearedStages.size : 0;
+      const clearedCount = this.clearedChapters ? Object.keys(this.clearedChapters).length : 0;
       const ownedCount = this.unlockedCards ? this.unlockedCards.size : 0;
       const bestTower = this.towerBestFloor || 0;
       const maxC = this.maxComboRecord || 0;
@@ -4142,7 +4170,8 @@ window.AetherSpire = window.AetherSpire || {};
         const stages = ch.stages || [];
         let chCleared = 0;
         for (let si = 0; si < stages.length; si++) {
-          if (this.clearedStages && this.clearedStages.has(`${i}-${si}`)) chCleared++;
+          const st = stages[si];
+          if (st && this.clearedChapters && this.clearedChapters[st.id]) chCleared++;
         }
         const isCleared = stages.length > 0 && chCleared >= stages.length;
         const isCurrent = i === frontier.chIdx;
@@ -4214,7 +4243,7 @@ window.AetherSpire = window.AetherSpire || {};
         });
       } else if (mode === 'leaderboard') {
         title.textContent = '👑 星穹殿堂排行榜・戰績總覽';
-        const clearedCount = this.clearedStages ? this.clearedStages.size : 0;
+        const clearedCount = this.clearedChapters ? Object.keys(this.clearedChapters).length : 0;
         const ownedCount = this.unlockedCards ? this.unlockedCards.size : 0;
         const myScore = clearedCount * 1200 + (this.towerBestFloor || 0) * 1800 + (this.maxComboRecord || 0) * 450 + ownedCount * 120;
         const rows = [
