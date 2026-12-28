@@ -11375,14 +11375,34 @@ window.AetherSpire = window.AetherSpire || {};
         }
       }
 
+      const stageRect = this.dom.fxLayer.getBoundingClientRect();
+      const areaRect = (this.dom.enemiesArea || this.dom.fxLayer).getBoundingClientRect();
+      const leftEdge = Math.max(10, areaRect.left - stageRect.left + 10);
+      let topPos = this._lastTotalDmgAnchor ? this._lastTotalDmgAnchor.top : 0;
+      if (!topPos) {
+        const liveTrack = this.dom.enemiesArea && this.dom.enemiesArea.querySelector('.enemy-slim-hp-track');
+        if (liveTrack) {
+          topPos = Math.max(46, liveTrack.getBoundingClientRect().top - stageRect.top - 8);
+        } else {
+          topPos = Math.max(58, areaRect.bottom - stageRect.top - 16);
+        }
+      }
+
+      // 5 escalating damage tiers to reward chasing higher burst scores!
+      let dmgTier = 1;
+      if (total >= 5000000) dmgTier = 5;
+      else if (total >= 1000000) dmgTier = 4;
+      else if (total >= 200000) dmgTier = 3;
+      else if (total >= 50000) dmgTier = 2;
+
       const el = document.createElement('div');
-      el.className = 'tos-total-dmg-banner';
-      el.style.left = `${Math.round(anchor.left)}px`;
-      el.style.top = `${Math.round(anchor.top)}px`;
+      el.className = `tos-total-dmg-banner dmg-tier-${dmgTier}`;
+      el.style.left = `${Math.round(leftEdge)}px`;
+      el.style.top = `${Math.round(topPos)}px`;
       el.innerHTML = `<span class="ttd-kicker">TOTAL DAMAGE</span><b class="ttd-num">${this._formatTosDamage(total)}</b>`;
       this.dom.fxLayer.appendChild(el);
       this._lastTotalDmgAnchor = null;
-      setTimeout(() => el.remove(), 980);
+      setTimeout(() => el.remove(), dmgTier >= 4 ? 1140 : 980);
     }
 
     _triggerKoFlash() {
