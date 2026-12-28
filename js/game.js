@@ -9487,6 +9487,7 @@ window.AetherSpire = window.AetherSpire || {};
         let atkSeqIdx = 0;
         let phase2TriggeredDuringHits = false;
         this._turnTotalDmg = 0;
+        this._lastTotalDmgAnchor = null;
         for (const atkEntry of attackingHeroes) {
           const livingEnemies = this.enemies.filter((e) => e.alive);
           if (livingEnemies.length === 0) break;
@@ -11353,11 +11354,34 @@ window.AetherSpire = window.AetherSpire || {};
       if (!this.dom || !this.dom.fxLayer || !total || total <= 0) return;
       const prev = this.dom.fxLayer.querySelector('.tos-total-dmg-banner');
       if (prev) prev.remove();
+
+      let anchor = this._lastTotalDmgAnchor;
+      if (!anchor) {
+        const stageRect = this.dom.fxLayer.getBoundingClientRect();
+        const liveTrack = this.dom.enemiesArea && this.dom.enemiesArea.querySelector('.enemy-slim-hp-track');
+        if (liveTrack) {
+          const r = liveTrack.getBoundingClientRect();
+          anchor = {
+            left: Math.max(10, Math.min(stageRect.width - 140, r.left - stageRect.left)),
+            top: Math.max(38, r.top - stageRect.top - 8)
+          };
+        } else {
+          const areaRect = (this.dom.enemiesArea || this.dom.fxLayer).getBoundingClientRect();
+          anchor = {
+            left: Math.max(10, areaRect.left - stageRect.left + 8),
+            top: Math.max(46, areaRect.bottom - stageRect.top - 14)
+          };
+        }
+      }
+
       const el = document.createElement('div');
       el.className = 'tos-total-dmg-banner';
+      el.style.left = `${Math.round(anchor.left)}px`;
+      el.style.top = `${Math.round(anchor.top)}px`;
       el.innerHTML = `<span class="ttd-kicker">TOTAL DAMAGE</span><b class="ttd-num">${this._formatTosDamage(total)}</b>`;
       this.dom.fxLayer.appendChild(el);
-      setTimeout(() => el.remove(), 860);
+      this._lastTotalDmgAnchor = null;
+      setTimeout(() => el.remove(), 980);
     }
 
     _triggerKoFlash() {
@@ -11380,6 +11404,16 @@ window.AetherSpire = window.AetherSpire || {};
       // Tower of Saviors signature element-colored embossed floating damage numbers!
       const stageRect = this.dom.fxLayer.getBoundingClientRect();
       const aRect = targetEl.getBoundingClientRect();
+      // Capture enemy HP bar top-left anchor BEFORE _renderEnemies() clears killed enemies!
+      if (!isBlocked && (isKill || !this._lastTotalDmgAnchor || !this._lastTotalDmgAnchor.fromKill)) {
+        const hpBarEl = targetEl.querySelector('.enemy-slim-hp-track') || targetEl;
+        const hpRect = hpBarEl.getBoundingClientRect();
+        this._lastTotalDmgAnchor = {
+          left: Math.max(10, Math.min(stageRect.width - 140, hpRect.left - stageRect.left)),
+          top: Math.max(38, hpRect.top - stageRect.top - 8),
+          fromKill: !!isKill
+        };
+      }
       this._dmgPopCycle = ((this._dmgPopCycle || 0) + 1) % 6;
       const spreadPattern = [
         { dx: 0, dy: -12, rot: -3 },

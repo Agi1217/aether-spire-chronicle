@@ -14391,48 +14391,55 @@ button, .csh-wing-btn, .csh-hex-btn, .tos-dock-btn {
   100% { transform: translate3d(0, 0, 0) scale(1, 1); filter: brightness(1); }
 }
 
-/* Grand Total Turn Damage Banner */
+/* Grand Total Turn Damage Banner — anchored top-left above enemy HP bar, exact Combo serif typography! */
 .tos-total-dmg-banner {
   position: absolute;
-  left: 50%;
-  top: 22%;
-  transform: translate(-50%, -50%);
+  left: 14px;
+  top: 28%;
+  transform: translate(0, -100%);
+  transform-origin: left bottom;
   display: flex;
   flex-direction: column;
-  align-items: center;
+  align-items: flex-start;
   pointer-events: none;
   z-index: 95;
-  animation: tosTotalSlam 0.84s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation: tosTotalSlam 0.94s cubic-bezier(0.18, 0.89, 0.32, 1.28) forwards;
 }
 .tos-total-dmg-banner .ttd-kicker {
-  font-family: 'Cinzel', sans-serif;
-  font-size: 0.68rem;
-  font-weight: 900;
-  letter-spacing: 0.24em;
-  color: #fde68a;
-  text-shadow: 0 2px 5px #000;
-  margin-bottom: -4px;
+  font-family: 'Cinzel', 'Noto Serif TC', Georgia, serif !important;
+  font-size: clamp(0.62rem, 2.4vw, 0.74rem) !important;
+  font-weight: 600 !important;
+  font-style: normal !important;
+  letter-spacing: 0.14em !important;
+  color: #fef9c3 !important;
+  -webkit-text-stroke: 0.65px #3b2006 !important;
+  paint-order: stroke fill !important;
+  text-shadow: 0 1px 4px rgba(15, 7, 2, 0.9), 0 0 12px rgba(254, 240, 138, 0.85) !important;
+  margin-bottom: -2px;
+  line-height: 1;
 }
 .tos-total-dmg-banner .ttd-num {
-  font-family: 'Impact', 'Arial Black', 'Cinzel', sans-serif;
-  font-size: clamp(2.1rem, 9vw, 2.95rem);
-  font-weight: 900;
-  font-style: italic;
-  letter-spacing: 0.01em;
-  background: linear-gradient(180deg, #ffffff 0%, #fef08a 42%, #f59e0b 78%, #b45309 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
-  -webkit-text-stroke: 2.8px #261202;
-  paint-order: stroke fill;
-  text-shadow: 0 4px 0 #090401, 0 8px 20px rgba(0, 0, 0, 0.92);
+  font-family: 'Cinzel', 'Noto Serif TC', Georgia, serif !important;
+  font-size: clamp(1.9rem, 7.6vw, 2.55rem) !important;
+  font-weight: 700 !important;
+  font-style: normal !important;
+  line-height: 0.96 !important;
+  letter-spacing: 0.02em !important;
+  background: linear-gradient(180deg, #ffffff 0%, #fffbeb 34%, #fde68a 64%, #d99b26 100%) !important;
+  -webkit-background-clip: text !important;
+  background-clip: text !important;
+  -webkit-text-fill-color: transparent !important;
+  -webkit-text-stroke: 1.1px #2f1a06 !important;
+  paint-order: stroke fill !important;
+  text-shadow: 0 2px 6px rgba(15, 7, 2, 0.85), 0 0 14px rgba(254, 240, 138, 0.78), 0 0 26px rgba(251, 146, 60, 0.45) !important;
+  padding-right: 4px;
 }
 @keyframes tosTotalSlam {
-  0%   { opacity: 0; transform: translate(-50%, -44%) scale(2.2); }
-  14%  { opacity: 1; transform: translate(-50%, -50%) scale(0.94); }
-  26%  { opacity: 1; transform: translate(-50%, -50%) scale(1.04); }
-  74%  { opacity: 1; transform: translate(-50%, -52%) scale(1.00); }
-  100% { opacity: 0; transform: translate(-50%, -64%) scale(0.92); }
+  0%   { opacity: 0; transform: translate(0, -82%) scale(1.65); }
+  14%  { opacity: 1; transform: translate(0, -100%) scale(0.95); }
+  26%  { opacity: 1; transform: translate(0, -100%) scale(1.04); }
+  74%  { opacity: 1; transform: translate(0, -104%) scale(1.00); }
+  100% { opacity: 0; transform: translate(0, -124%) scale(0.92); }
 }
 
 /* Full-Stage 1-Frame KO White Impact Flash */
