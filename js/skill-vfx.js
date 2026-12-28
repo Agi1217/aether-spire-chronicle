@@ -659,7 +659,191 @@ window.AetherSpire = window.AetherSpire || {};
          'flame'        (🔥 烈焰隕石爆擊)
          'claw'         (🐉 魔龍巨爪撕裂)
        ========================================================================= */
-    playAttackHit({ style = 'sword_swing', element = 'light', x0, y0, x1, y1, isCrit = false, isAoE = false }) {
+    // Deterministic per-hero visual signature so EVERY character has distinct attack flair!
+    _buildHeroSignature(heroId = '', element = 'light', heroRace = '', heroName = '') {
+      const str = `${heroId}|${heroRace}|${heroName}`;
+      let h = 2166136261;
+      for (let i = 0; i < str.length; i++) {
+        h ^= str.charCodeAt(i);
+        h = Math.imul(h, 16777619);
+      }
+      h = h >>> 0;
+      const EL_VARIANTS = {
+        water: [
+          { core: '#f0f9ff', main: '#38bdf8', deep: '#0369a1', spark: '#bae6fd', accent: '#67e8f9' },
+          { core: '#ecfeff', main: '#06b6d4', deep: '#155e75', spark: '#a5f3fc', accent: '#e0f2fe' },
+          { core: '#eff6ff', main: '#60a5fa', deep: '#1d4ed8', spark: '#c4b5fd', accent: '#7dd3fc' }
+        ],
+        fire: [
+          { core: '#fffbeb', main: '#fb923c', deep: '#b91c1c', spark: '#fde047', accent: '#f87171' },
+          { core: '#fff1f2', main: '#f43f5e', deep: '#9f1239', spark: '#fdba74', accent: '#fde047' },
+          { core: '#fefce8', main: '#f59e0b', deep: '#9a3412', spark: '#fef08a', accent: '#fb7185' }
+        ],
+        wood: [
+          { core: '#f0fdf4', main: '#4ade80', deep: '#15803d', spark: '#bef264', accent: '#a7f3d0' },
+          { core: '#ecfdf5', main: '#10b981', deep: '#047857', spark: '#6ee7b7', accent: '#fde047' },
+          { core: '#f7fee7', main: '#84cc16', deep: '#3f6212', spark: '#fbcfe8', accent: '#4ade80' }
+        ],
+        light: [
+          { core: '#ffffff', main: '#facc15', deep: '#b45309', spark: '#fef08a', accent: '#7dd3fc' },
+          { core: '#fffbeb', main: '#fbbf24', deep: '#92400e', spark: '#fff7ed', accent: '#f9a8d4' },
+          { core: '#f0f9ff', main: '#fde047', deep: '#a16207', spark: '#e0f2fe', accent: '#fef08a' }
+        ],
+        dark: [
+          { core: '#fdf4ff', main: '#c084fc', deep: '#6b21a8', spark: '#f0abfc', accent: '#fb7185' },
+          { core: '#eef2ff', main: '#818cf8', deep: '#3730a3', spark: '#c4b5fd', accent: '#e879f9' },
+          { core: '#fdf2f8', main: '#e879f9', deep: '#701a75', spark: '#fbcfe8', accent: '#a78bfa' }
+        ]
+      };
+      const variants = EL_VARIANTS[element] || EL_VARIANTS.light;
+      const pal = variants[h % variants.length];
+      return {
+        hash: h,
+        pal,
+        flip: (h & 4) ? -1 : 1,
+        angleTilt: (((h >> 3) % 15) - 7) * 0.055,
+        crestSides: [4, 5, 6, 8][(h >> 7) % 4],
+        strokeCount: 2 + ((h >> 9) % 2), // 2 or 3
+        sparkKind: ['diamond', 'shard', 'star', 'petal', 'bolt'][(h >> 11) % 5],
+        curveSign: ((h >> 14) & 1) ? 1 : -1,
+        scaleVar: 0.94 + (((h >> 15) % 9) * 0.025)
+      };
+    }
+
+    // Crisp tapered curved Bezier blade ribbon (zero shadowBlur -> silky 60fps!)
+    _drawTaperedSlashRibbon(cx, cy, radius, startA, endA, maxThick, pal, alpha, flip = 1) {
+      const ctx = this.ctx;
+      const steps = 16;
+      const outer = [];
+      const inner = [];
+      for (let i = 0; i <= steps; i++) {
+        const u = i / steps;
+        const a = startA + (endA - startA) * u;
+        const taper = Math.sin(u * Math.PI);
+        const w = maxThick * Math.pow(taper, 0.72);
+        const rOut = radius + w * 0.55;
+        const rIn = radius - w * 0.45;
+        outer.push([cx + Math.cos(a) * rOut * flip, cy + Math.sin(a) * rOut]);
+        inner.push([cx + Math.cos(a) * rIn * flip, cy + Math.sin(a) * rIn]);
+      }
+      const drawPoly = (scaleW, color, op) => {
+        ctx.save();
+        ctx.globalCompositeOperation = 'lighter';
+        ctx.globalAlpha = alpha * op;
+        ctx.fillStyle = color;
+        ctx.beginPath();
+        for (let i = 0; i <= steps; i++) {
+          const u = i / steps;
+          const a = startA + (endA - startA) * u;
+          const w = maxThick * scaleW * Math.pow(Math.sin(u * Math.PI), 0.78);
+          const x = cx + Math.cos(a) * (radius + w * 0.55) * flip;
+          const y = cy + Math.sin(a) * (radius + w * 0.55);
+          if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        }
+        for (let i = steps; i >= 0; i--) {
+          const u = i / steps;
+          const a = startA + (endA - startA) * u;
+          const w = maxThick * scaleW * Math.pow(Math.sin(u * Math.PI), 0.78);
+          const x = cx + Math.cos(a) * (radius - w * 0.45) * flip;
+          const y = cy + Math.sin(a) * (radius - w * 0.45);
+          ctx.lineTo(x, y);
+        }
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+      };
+      drawPoly(1.55, pal.deep, 0.35);
+      drawPoly(1.05, pal.main, 0.72);
+      drawPoly(0.42, '#ffffff', 0.98);
+      void outer; void inner;
+    }
+
+    // Crisp multi-point arcane crest (4/5/6/8 points, unique per hero!)
+    _drawArcaneCrest(cx, cy, radius, sides, rot, pal, alpha) {
+      const ctx = this.ctx;
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate(rot);
+      ctx.globalCompositeOperation = 'lighter';
+      ctx.globalAlpha = alpha;
+      ctx.strokeStyle = pal.spark;
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.arc(0, 0, radius, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.strokeStyle = pal.main;
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.arc(0, 0, radius * 0.76, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.beginPath();
+      for (let i = 0; i < sides; i++) {
+        const a = (i / sides) * Math.PI * 2;
+        const a2 = ((i + (sides >= 6 ? 2 : 1)) % sides) / sides * Math.PI * 2;
+        ctx.moveTo(Math.cos(a) * radius, Math.sin(a) * radius);
+        ctx.lineTo(Math.cos(a2) * radius, Math.sin(a2) * radius);
+      }
+      ctx.strokeStyle = '#ffffff';
+      ctx.globalAlpha = alpha * 0.68;
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // Fast glowing line helper (3-pass additive beam, ZERO shadowBlur!)
+    _drawGlowLine(x1, y1, x2, y2, width, pal, alpha = 1) {
+      const ctx = this.ctx;
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+      ctx.lineCap = 'round';
+      ctx.globalAlpha = alpha * 0.34;
+      ctx.strokeStyle = pal.deep;
+      ctx.lineWidth = width * 2.1;
+      ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+      ctx.globalAlpha = alpha * 0.72;
+      ctx.strokeStyle = pal.main;
+      ctx.lineWidth = width;
+      ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+      ctx.globalAlpha = alpha * 0.96;
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = Math.max(1.2, width * 0.36);
+      ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+      ctx.restore();
+    }
+
+    // Jagged lightning arc helper (zero shadowBlur!)
+    _drawLightningArc(x1, y1, x2, y2, jitter, pal, alpha, seed) {
+      const ctx = this.ctx;
+      const segs = 7;
+      const pts = [[x1, y1]];
+      const dx = x2 - x1;
+      const dy = y2 - y1;
+      const len = Math.max(1, Math.hypot(dx, dy));
+      const nx = -dy / len;
+      const ny = dx / len;
+      for (let i = 1; i < segs; i++) {
+        const u = i / segs;
+        const j = Math.sin(seed * 17.3 + i * 9.7) * jitter * Math.sin(u * Math.PI);
+        pts.push([x1 + dx * u + nx * j, y1 + dy * u + ny * j]);
+      }
+      pts.push([x2, y2]);
+      const strokePath = (color, lw, op) => {
+        ctx.save();
+        ctx.globalCompositeOperation = 'lighter';
+        ctx.globalAlpha = alpha * op;
+        ctx.strokeStyle = color;
+        ctx.lineWidth = lw;
+        ctx.lineJoin = 'round';
+        ctx.beginPath();
+        pts.forEach((p, idx) => idx === 0 ? ctx.moveTo(p[0], p[1]) : ctx.lineTo(p[0], p[1]));
+        ctx.stroke();
+        ctx.restore();
+      };
+      strokePath(pal.main, 5.2, 0.55);
+      strokePath(pal.spark, 2.8, 0.8);
+      strokePath('#ffffff', 1.4, 0.98);
+    }
+
+    playAttackHit({ style = 'sword_swing', element = 'light', x0, y0, x1, y1, isCrit = false, isAoE = false, heroId = '', heroRace = '', heroName = '' }) {
       if (!this.canvas || !this.ctx || this.rafId) return;
       if (!this.w || !this.h) this._resize();
       this.canvas.classList.add('active');
@@ -667,103 +851,110 @@ window.AetherSpire = window.AetherSpire || {};
       // Normalize legacy aliases
       const aliasMap = { slash: 'sword_swing', beam: 'laser_cannon', magic: 'clock_gear' };
       const resolvedStyle = aliasMap[style] || style;
+      const elKey = ['water', 'fire', 'wood', 'light', 'dark'].includes(element) ? element : 'light';
+      const sig = this._buildHeroSignature(heroId, elKey, heroRace, heroName);
+      const pal = sig.pal;
 
-      const EL_PAL = {
-        water: { core: '#e0f2fe', main: '#38bdf8', deep: '#0284c7', spark: '#bae6fd' },
-        fire:  { core: '#fff7ed', main: '#fb923c', deep: '#dc2626', spark: '#fde047' },
-        wood:  { core: '#ecfdf5', main: '#4ade80', deep: '#15803d', spark: '#bef264' },
-        light: { core: '#fffbeb', main: '#facc15', deep: '#d97706', spark: '#fef08a' },
-        dark:  { core: '#faf5ff', main: '#c084fc', deep: '#6b21a8', spark: '#f0abfc' }
-      };
-      const pal = EL_PAL[element] || EL_PAL.light;
       const durMap = {
-        sword_swing: 580,
-        sword_qi: 610,
-        laser_cannon: 620,
-        laser_gun: 600,
-        magic_bubble: 650,
-        pierce: 560,
-        clock_gear: 620,
-        petal_arrow: 600,
-        flame: 590,
-        claw: 560
+        sword_swing: 680,
+        sword_qi: 720,
+        laser_cannon: 720,
+        laser_gun: 680,
+        magic_bubble: 760,
+        pierce: 660,
+        clock_gear: 740,
+        petal_arrow: 720,
+        flame: 700,
+        claw: 660,
+        bite: 680
       };
-      const dur = durMap[resolvedStyle] || 580;
+      const dur = durMap[resolvedStyle] || 680;
 
-      const sparks = Array.from({ length: isCrit ? 30 : 22 }, () => {
+      const sparkCount = isCrit ? 46 : 34;
+      const sparks = Array.from({ length: sparkCount }, () => {
         const ang = Math.random() * Math.PI * 2;
-        const spd = 34 + Math.random() * 58; // compact crisp burst radius (never bloated!)
+        const spd = 42 + Math.random() * (isCrit ? 86 : 68);
         return {
           ang,
           spd,
-          size: 1.1 + Math.random() * 2.1,
-          len: 7 + Math.random() * 12,
-          delay: Math.random() * 0.14,
-          bright: Math.random() > 0.45
+          size: 1.2 + Math.random() * 2.5,
+          len: 9 + Math.random() * 16,
+          delay: Math.random() * 0.16,
+          bright: Math.random() > 0.35
         };
       });
 
-      // Fine elemental trail micro-particles flowing smoothly from hero -> target
-      const trailMotes = Array.from({ length: isCrit ? 28 : 22 }, (_, i) => ({
-        tOff: (i / 26) * 0.55 + Math.random() * 0.04,
-        side: (Math.random() - 0.5) * 28,
-        driftX: (Math.random() - 0.5) * 18,
-        driftY: element === 'fire' ? -(14 + Math.random() * 22) : element === 'water' ? (8 + Math.random() * 16) : (Math.random() - 0.5) * 16,
-        size: 1.6 + Math.random() * 3.0,
+      // Rich high-density elemental trail motes flowing hero -> target
+      const trailCount = isCrit ? 44 : 36;
+      const trailMotes = Array.from({ length: trailCount }, (_, i) => ({
+        tOff: (i / trailCount) * 0.52 + Math.random() * 0.04,
+        side: (Math.random() - 0.5) * 38,
+        driftX: (Math.random() - 0.5) * 24,
+        driftY: elKey === 'fire' ? -(18 + Math.random() * 28) : elKey === 'water' ? (10 + Math.random() * 20) : (Math.random() - 0.5) * 20,
+        size: 1.6 + Math.random() * 3.4,
         phase: Math.random() * Math.PI * 2,
-        spin: (Math.random() - 0.5) * 8
+        spin: (Math.random() - 0.5) * 9
       }));
 
-      // Bespoke per-element compact impact micro-particles (36~44 fine particles within tight target area!)
-      const elParticles = Array.from({ length: isCrit ? 44 : 34 }, (_, i) => {
-        const ang = (i / (isCrit ? 44 : 34)) * Math.PI * 2 + (Math.random() - 0.5) * 0.42;
-        const dist = 22 + Math.random() * (isCrit ? 58 : 48);
+      // Bespoke per-element impact micro-particles (52~68 crisp particles!)
+      const impCount = isCrit ? 68 : 52;
+      const elParticles = Array.from({ length: impCount }, (_, i) => {
+        const ang = (i / impCount) * Math.PI * 2 + (Math.random() - 0.5) * 0.45;
+        const dist = 24 + Math.random() * (isCrit ? 82 : 64);
         return {
           ang,
           dist,
-          size: 1.5 + Math.random() * 3.1,
-          delay: Math.random() * 0.18,
-          spin: (Math.random() > 0.5 ? 1 : -1) * (3 + Math.random() * 6),
-          wobble: (Math.random() - 0.5) * 14,
+          size: 1.5 + Math.random() * 3.5,
+          delay: Math.random() * 0.2,
+          spin: (Math.random() > 0.5 ? 1 : -1) * (3 + Math.random() * 7),
+          wobble: (Math.random() - 0.5) * 18,
           phase: Math.random() * Math.PI * 2,
-          kind: i % 3 // 0: primary shaped particle, 1: fine glowing dust, 2: pinpoint diamond glint
+          kind: i % 3
         };
       });
 
-      // Extra deterministic per-strike visual seeds (bubbles / gun spread / petals)
       const bubbles = resolvedStyle === 'magic_bubble'
-        ? Array.from({ length: 9 }, (_, i) => ({
-            delay: i * 0.055,
-            sway: (i % 2 === 0 ? 1 : -1) * (24 + (i * 11) % 36),
-            endOffX: ((i % 3) - 1) * 32 + (Math.random() - 0.5) * 16,
-            endOffY: (Math.floor(i / 3) - 1) * 24 + (Math.random() - 0.5) * 14,
-            radius: 11 + (i % 4) * 3.8,
+        ? Array.from({ length: 13 }, (_, i) => ({
+            delay: i * 0.04,
+            sway: (i % 2 === 0 ? 1 : -1) * (22 + (i * 13) % 42),
+            endOffX: ((i % 4) - 1.5) * 28 + (Math.random() - 0.5) * 18,
+            endOffY: (Math.floor(i / 4) - 1) * 26 + (Math.random() - 0.5) * 16,
+            radius: 10 + (i % 4) * 4.2,
             hueShift: i % 3
           }))
         : null;
 
       const gunShots = resolvedStyle === 'laser_gun'
-        ? Array.from({ length: 4 }, (_, i) => ({
-            delay: i * 0.115,
-            offX: ((i % 2 === 0 ? -1 : 1) * (18 + i * 7)),
-            offY: ((i - 1.5) * 16)
+        ? Array.from({ length: 5 }, (_, i) => ({
+            delay: i * 0.095,
+            offX: ((i % 2 === 0 ? -1 : 1) * (16 + i * 6) * sig.flip),
+            offY: ((i - 2) * 14)
           }))
         : null;
 
       const petals = resolvedStyle === 'petal_arrow'
-        ? Array.from({ length: 14 }, (_, i) => ({
-            delay: (i % 5) * 0.04,
-            curve: (i % 2 === 0 ? 1 : -1) * (34 + (i * 13) % 58),
-            size: 6 + (i % 4) * 2.5,
-            spin: (i % 2 === 0 ? 1 : -1) * (4 + (i % 3) * 2),
+        ? Array.from({ length: 20 }, (_, i) => ({
+            delay: (i % 6) * 0.035,
+            curve: (i % 2 === 0 ? 1 : -1) * (28 + (i * 15) % 68) * sig.curveSign,
+            size: 6 + (i % 4) * 2.8,
+            spin: (i % 2 === 0 ? 1 : -1) * (4 + (i % 3) * 2.4),
             pink: i % 3 === 0
+          }))
+        : null;
+
+      const biteDrops = resolvedStyle === 'bite'
+        ? Array.from({ length: 18 }, (_, i) => ({
+            ang: (i / 18) * Math.PI * 2 + (Math.random() - 0.5) * 0.25,
+            spd: 38 + Math.random() * 68,
+            size: 2.2 + Math.random() * 3.8
           }))
         : null;
 
       this.activeStrikes.push({
         style: resolvedStyle,
-        element: EL_PAL[element] ? element : 'light',
+        element: elKey,
         pal,
+        sig,
         x0,
         y0,
         x1,
@@ -776,6 +967,7 @@ window.AetherSpire = window.AetherSpire || {};
         bubbles,
         gunShots,
         petals,
+        biteDrops,
         angle: Math.atan2(y1 - y0, x1 - x0),
         startTs: performance.now(),
         duration: dur
@@ -1066,11 +1258,12 @@ window.AetherSpire = window.AetherSpire || {};
         case 'petal_arrow':  this._drawPetalArrowStrike(st, t); break;
         case 'flame':        this._drawFlameStrike(st, t); break;
         case 'claw':         this._drawClawStrike(st, t); break;
+        case 'bite':         this._drawBiteStrike(st, t); break;
         default:             this._drawSwordSwingStrike(st, t);
       }
 
       // Layer 3: Bespoke per-element jewel-fine impact particle burst (compact, luminous, never bloated!)
-      const impStart = st.style === 'sword_swing' || st.style === 'claw' ? 0.24 : 0.34;
+      const impStart = (st.style === 'sword_swing' || st.style === 'claw' || st.style === 'bite') ? 0.20 : 0.30;
       if (t >= impStart) {
         const impT = Math.min(1, (t - impStart) / (1 - impStart));
         this._drawElementalImpactBurst(st, impT);
@@ -1358,11 +1551,12 @@ window.AetherSpire = window.AetherSpire || {};
       ctx.rotate(rotAngle);
       ctx.scale(scale, scale);
       ctx.globalAlpha = alpha;
-      ctx.shadowColor = pal.main;
-      ctx.shadowBlur = 18;
+
+      // Soft additive blade halo (zero shadowBlur!)
+      this._stampGlow('white', 34, 0, 32, alpha * 0.36);
 
       // Pommel & Hilt
-      ctx.fillStyle = '#78350f';
+      ctx.fillStyle = '#451a03';
       ctx.fillRect(-58, -4, 24, 8);
       ctx.fillStyle = '#fde047';
       ctx.beginPath();
@@ -1372,201 +1566,161 @@ window.AetherSpire = window.AetherSpire || {};
       // Ornate Crossguard
       ctx.fillStyle = '#facc15';
       ctx.beginPath();
-      ctx.moveTo(-36, -18);
-      ctx.lineTo(-28, -14);
-      ctx.lineTo(-28, 14);
-      ctx.lineTo(-36, 18);
-      ctx.lineTo(-32, 0);
+      ctx.moveTo(-36, -19);
+      ctx.lineTo(-27, -14);
+      ctx.lineTo(-27, 14);
+      ctx.lineTo(-36, 19);
+      ctx.lineTo(-31, 0);
       ctx.closePath();
       ctx.fill();
 
       // Broad Metallic Katana / Knight Blade with glowing edge
-      const bladeGrad = ctx.createLinearGradient(-30, -8, 96, 8);
-      bladeGrad.addColorStop(0, '#e2e8f0');
+      const bladeGrad = ctx.createLinearGradient(-30, -8, 102, 8);
+      bladeGrad.addColorStop(0, '#cbd5e1');
       bladeGrad.addColorStop(0.5, '#ffffff');
       bladeGrad.addColorStop(1, pal.spark);
       ctx.fillStyle = bladeGrad;
       ctx.beginPath();
-      ctx.moveTo(-30, -7);
-      ctx.lineTo(74, -8);
-      ctx.lineTo(100, 0);
-      ctx.lineTo(72, 6);
-      ctx.lineTo(-30, 6);
+      ctx.moveTo(-30, -7.5);
+      ctx.lineTo(74, -8.5);
+      ctx.lineTo(104, 0);
+      ctx.lineTo(72, 6.5);
+      ctx.lineTo(-30, 6.5);
       ctx.closePath();
       ctx.fill();
 
-      // Elemental energy fuller running along blade center
       ctx.strokeStyle = pal.main;
       ctx.lineWidth = 2.6;
       ctx.beginPath();
       ctx.moveTo(-22, -1);
-      ctx.lineTo(80, -1);
+      ctx.lineTo(84, -1);
       ctx.stroke();
 
       ctx.restore();
     }
 
-    // 1. 🗡 PHYSICAL SWORD / KATANA TWIN SWING CLEAVE (刀劍揮舞連砍)
+    // 1. 🗡 PHYSICAL SWORD / KATANA TRIPLE TAPERED RIBBON CLEAVE (刀劍揮舞連砍)
     _drawSwordSwingStrike(st, t) {
       const ctx = this.ctx;
-      const { x1, y1, pal, isCrit } = st;
+      const { x1, y1, pal, isCrit, sig } = st;
+      const flip = sig ? sig.flip : 1;
+      const tilt = sig ? sig.angleTilt : 0;
+      const sc = sig ? sig.scaleVar : 1;
+      const strokes = (sig && sig.strokeCount === 3) ? 3 : 2;
 
-      // Stroke 1: Overhead diagonal sword swing (0.0 -> 0.56)
+      // Stroke 1: Tapered blazing diagonal crescent slash + afterimage ghost!
       if (t < 0.62) {
-        const s1 = Math.min(1, t / 0.52);
-        const fade1 = s1 < 0.2 ? s1 / 0.2 : Math.max(0, 1 - (s1 - 0.25) / 0.75);
-        const swingAngle = -2.35 + s1 * 2.55;
-        const pivotX = x1 - 48;
-        const pivotY = y1 + 36;
-        const bx = pivotX + Math.cos(swingAngle) * 58;
-        const by = pivotY + Math.sin(swingAngle) * 58;
-
-        // Crisp fine blazing curved slash arc trail (tight & razor-sharp!)
-        ctx.save();
-        ctx.globalAlpha = fade1 * 0.92;
-        ctx.strokeStyle = pal.main;
-        ctx.shadowColor = pal.main;
-        ctx.shadowBlur = 14;
-        ctx.lineWidth = (isCrit ? 15 : 11.5) * fade1;
-        ctx.lineCap = 'round';
-        ctx.beginPath();
-        ctx.arc(pivotX, pivotY, 84, -2.25, swingAngle);
-        ctx.stroke();
-
-        ctx.strokeStyle = pal.core;
-        ctx.lineWidth = 4.2 * fade1;
-        ctx.beginPath();
-        ctx.arc(pivotX, pivotY, 86, Math.max(-2.25, swingAngle - 1.15), swingAngle);
-        ctx.stroke();
-        ctx.restore();
-
-        // Drawn physical metallic sword swinging through the arc!
-        if (s1 < 0.85) {
-          this._drawSwordSilhouette(bx, by, swingAngle + 0.15, isCrit ? 1.18 : 1.04, pal, Math.min(1, fade1 * 1.3));
+        const s1 = Math.min(1, t / 0.46);
+        const fade1 = s1 < 0.16 ? s1 / 0.16 : Math.max(0, 1 - (s1 - 0.22) / 0.78);
+        const startA = -2.35 + tilt;
+        const curA = startA + Math.pow(s1, 0.72) * 2.65;
+        const px = x1 - 44 * flip;
+        const py = y1 + 32;
+        this._drawTaperedSlashRibbon(px, py, 86 * sc, startA, curA, (isCrit ? 22 : 17), pal, fade1, flip);
+        if (s1 > 0.16 && s1 < 0.78) {
+          this._drawTaperedSlashRibbon(px + 8 * flip, py - 6, 74 * sc, Math.max(startA, curA - 1.5), curA - 0.18, 9, { deep: pal.main, main: pal.accent || pal.spark }, fade1 * 0.55, flip);
+        }
+        if (s1 < 0.82) {
+          this._drawSwordSilhouette(px + Math.cos(curA) * 58 * flip, py + Math.sin(curA) * 58, curA * flip + 0.15, (isCrit ? 1.18 : 1.05) * sc, pal, Math.min(1, fade1 * 1.25));
         }
       }
 
-      // Stroke 2: Fierce reverse cross-slash cut + X-scar (0.26 -> 1.0)
-      if (t >= 0.26) {
-        const s2 = (t - 0.26) / 0.74;
-        const fade2 = s2 < 0.18 ? s2 / 0.18 : Math.max(0, 1 - (s2 - 0.22) / 0.78);
-        const revAngle = -0.82 - s2 * 2.35;
-        const pivotX2 = x1 + 48;
-        const pivotY2 = y1 + 32;
-        const bx2 = pivotX2 + Math.cos(revAngle) * 56;
-        const by2 = pivotY2 + Math.sin(revAngle) * 56;
-
-        ctx.save();
-        ctx.globalAlpha = fade2;
-        ctx.strokeStyle = pal.main;
-        ctx.shadowColor = pal.spark;
-        ctx.shadowBlur = 14;
-        ctx.lineWidth = (isCrit ? 14 : 10.5) * fade2;
-        ctx.lineCap = 'round';
-        ctx.beginPath();
-        ctx.arc(pivotX2, pivotY2, 80, revAngle, -0.82);
-        ctx.stroke();
-
-        ctx.strokeStyle = '#ffffff';
-        ctx.lineWidth = 3.8 * fade2;
-        ctx.stroke();
-        ctx.restore();
-
-        if (s2 < 0.68) {
-          this._drawSwordSilhouette(bx2, by2, revAngle - 0.12, isCrit ? 1.12 : 1.0, pal, Math.min(1, fade2 * 1.25));
+      // Stroke 2: Fierce reverse cross-slash cut!
+      if (t >= 0.20 && t < 0.88) {
+        const s2 = Math.min(1, (t - 0.20) / 0.58);
+        const fade2 = s2 < 0.15 ? s2 / 0.15 : Math.max(0, 1 - (s2 - 0.22) / 0.78);
+        const endA = -0.68 - tilt;
+        const curA = endA - Math.pow(s2, 0.7) * 2.55;
+        const px2 = x1 + 46 * flip;
+        const py2 = y1 + 28;
+        this._drawTaperedSlashRibbon(px2, py2, 82 * sc, curA, endA, (isCrit ? 21 : 16), pal, fade2, -flip);
+        if (s2 < 0.65) {
+          this._drawSwordSilhouette(px2 + Math.cos(curA) * 56 * (-flip), py2 + Math.sin(curA) * 56, -curA * flip, (isCrit ? 1.12 : 1.0) * sc, pal, Math.min(1, fade2 * 1.2));
         }
+      }
 
-        // Cross-slash metallic scar flash on enemy center
-        if (s2 >= 0.15) {
-          const ct = (s2 - 0.15) / 0.85;
-          this._drawFourPointStar(x1, y1, (44 + (isCrit ? 16 : 0)) * (1 - ct * 0.65), '#ffffff');
-          this._drawImpactSparks(st, ct, x1, y1);
-        }
+      // Stroke 3 (for 3-stroke heroes!): Horizontal execution bisect!
+      if (strokes >= 3 && t >= 0.36) {
+        const s3 = (t - 0.36) / 0.64;
+        const f3 = s3 < 0.18 ? s3 / 0.18 : Math.max(0, 1 - (s3 - 0.18) / 0.82);
+        const len = (isCrit ? 112 : 96) * Math.min(1, s3 * 3.4);
+        this._drawGlowLine(x1 - len * flip, y1 - 8, x1 + len * flip, y1 + 10, (isCrit ? 13 : 9.5) * f3, pal, f3);
+      }
+
+      // Impact Crest & Cross Flare
+      if (t >= 0.28) {
+        const ct = (t - 0.28) / 0.72;
+        this._drawArcaneCrest(x1, y1, (26 + ct * 38) * sc, sig ? sig.crestSides : 4, ct * 1.6 * flip, pal, (1 - ct) * 0.65);
+        this._stampGlow(st.element, x1, y1, 46 * (1 - ct * 0.45), (1 - ct) * 0.78);
+        this._drawFourPointStar(x1, y1, (54 + (isCrit ? 18 : 0)) * (1 - ct * 0.65), '#ffffff');
+        this._drawImpactSparks(st, ct, x1, y1);
       }
     }
 
     // 2. ⚔ UNSHEATH & LAUNCH FLYING SWORD QI CRESCENT WAVE (拔劍揮出劍氣)
     _drawSwordQiStrike(st, t) {
       const ctx = this.ctx;
-      const { x0, y0, x1, y1, pal, angle, isCrit } = st;
+      const { x0, y0, x1, y1, pal, angle, isCrit, sig } = st;
+      const sc = sig ? sig.scaleVar : 1;
 
-      // Phase A: Dramatic Unsheath Blade Glint at Hero Card (0.0 -> 0.34)
-      if (t < 0.38) {
-        const ut = t / 0.38;
-        const uFade = ut < 0.35 ? ut / 0.35 : Math.max(0, 1 - (ut - 0.35) / 0.65);
-        // Sword drawing diagonally out of scabbard right above hero card!
-        this._drawSwordSilhouette(
-          x0 - 26 + ut * 48,
-          y0 + 12 - ut * 24,
-          angle - 0.55 + ut * 0.9,
-          0.95,
-          pal,
-          uFade
-        );
-        // Blinding horizontal anime "SHING!" unsheath star glint
-        this._drawFourPointStar(x0 + 14, y0 - 12, 46 * Math.sin(ut * Math.PI), '#ffffff');
+      // Phase A: Dramatic Unsheath Blade Glint at Hero Card
+      if (t < 0.36) {
+        const ut = t / 0.36;
+        const uFade = ut < 0.32 ? ut / 0.32 : Math.max(0, 1 - (ut - 0.32) / 0.68);
+        this._drawSwordSilhouette(x0 - 26 + ut * 50, y0 + 14 - ut * 26, angle - 0.52 + ut * 0.88, 0.96, pal, uFade);
+        this._stampGlow(st.element, x0 + 14, y0 - 12, 34 * Math.sin(ut * Math.PI), uFade * 0.9);
+        this._drawFourPointStar(x0 + 14, y0 - 12, 52 * Math.sin(ut * Math.PI), '#ffffff');
       }
 
-      // Phase B: Giant Curved Crescent Sword Qi Wave roaring from Hero -> Enemy (0.14 -> 0.78)
-      if (t >= 0.14) {
-        const wt = Math.min(1, (t - 0.14) / 0.52);
-        const overshoot = Math.max(0, (t - 0.66) / 0.34);
-        const qx = x0 + (x1 - x0) * wt + Math.cos(angle) * overshoot * 58;
-        const qy = y0 + (y1 - y0) * wt + Math.sin(angle) * overshoot * 58;
-        const qFade = t < 0.62 ? 1 : Math.max(0, 1 - overshoot);
-        const waveScale = (0.58 + wt * 0.78) * (isCrit ? 1.18 : 1.0);
+      // Phase B: 4-Layer Crescent Sword Qi Wave roaring Hero -> Enemy
+      if (t >= 0.12) {
+        const wt = Math.min(1, (t - 0.12) / 0.46);
+        const ease = 1 - Math.pow(1 - wt, 2);
+        const overshoot = Math.max(0, (t - 0.58) / 0.42);
+        const qx = x0 + (x1 - x0) * ease + Math.cos(angle) * overshoot * 68;
+        const qy = y0 + (y1 - y0) * ease + Math.sin(angle) * overshoot * 68;
+        const qFade = t < 0.58 ? 1 : Math.max(0, 1 - overshoot);
+        const waveScale = (0.58 + ease * 0.84) * (isCrit ? 1.2 : 1.0) * sc;
 
         ctx.save();
         ctx.translate(qx, qy);
         ctx.rotate(angle);
-        ctx.globalAlpha = qFade;
-        ctx.shadowColor = pal.main;
-        ctx.shadowBlur = 28;
+        ctx.globalCompositeOperation = 'lighter';
 
-        // 3 Layered Flying Crescent Sword Qi Blades
-        [0, -16, -32].forEach((backX, idx) => {
-          const wR = (72 - idx * 14) * waveScale;
-          const thick = (24 - idx * 5) * waveScale;
-          ctx.fillStyle = idx === 0 ? pal.core : idx === 1 ? pal.main : pal.deep;
-          ctx.globalAlpha = qFade * (1 - idx * 0.25);
+        [0, -14, -28, -42].forEach((backX, idx) => {
+          const wR = (80 - idx * 14) * waveScale;
+          const thick = (28 - idx * 5) * waveScale;
+          ctx.fillStyle = idx === 0 ? '#ffffff' : idx === 1 ? pal.core : idx === 2 ? pal.main : pal.deep;
+          ctx.globalAlpha = qFade * (1 - idx * 0.22);
           ctx.beginPath();
-          ctx.moveTo(backX - thick * 0.4, -wR);
-          ctx.quadraticCurveTo(backX + thick * 1.45, 0, backX - thick * 0.4, wR);
-          ctx.quadraticCurveTo(backX + thick * 0.25, 0, backX - thick * 0.4, -wR);
+          ctx.moveTo(backX - thick * 0.45, -wR);
+          ctx.quadraticCurveTo(backX + thick * 1.55, 0, backX - thick * 0.45, wR);
+          ctx.quadraticCurveTo(backX + thick * 0.22, 0, backX - thick * 0.45, -wR);
           ctx.closePath();
           ctx.fill();
         });
 
-        // Trailing wind-cut speed lines behind Sword Qi
         ctx.strokeStyle = pal.spark;
         ctx.lineWidth = 2.4;
-        ctx.globalAlpha = qFade * 0.72;
-        [-38, -16, 16, 38].forEach((ly) => {
+        ctx.globalAlpha = qFade * 0.78;
+        [-42, -22, 0, 22, 42].forEach((ly) => {
           ctx.beginPath();
-          ctx.moveTo(-24, ly * waveScale * 0.85);
-          ctx.lineTo(-96 * waveScale, ly * waveScale * 0.85);
+          ctx.moveTo(-22, ly * waveScale * 0.82);
+          ctx.lineTo(-108 * waveScale, ly * waveScale * 0.82);
           ctx.stroke();
         });
         ctx.restore();
+        this._stampGlow(st.element, qx, qy, 44 * waveScale, qFade * 0.52);
       }
 
-      // Phase C: Sword Qi Impact Cleave Scar on Enemy Card (0.50 -> 1.0)
-      if (t >= 0.5) {
-        const it = (t - 0.5) / 0.5;
+      // Phase C: Bisect Cleave Scar + Expanding Ring on Enemy
+      if (t >= 0.44) {
+        const it = (t - 0.44) / 0.56;
         const iFade = Math.max(0, 1 - it);
-        ctx.save();
-        ctx.translate(x1, y1);
-        ctx.rotate(angle + Math.PI * 0.5);
-        ctx.globalAlpha = iFade;
-        ctx.strokeStyle = '#ffffff';
-        ctx.shadowColor = pal.main;
-        ctx.shadowBlur = 22;
-        ctx.lineWidth = 8 * iFade;
-        ctx.beginPath();
-        ctx.moveTo(-88 * (0.4 + it * 0.8), 0);
-        ctx.lineTo(88 * (0.4 + it * 0.8), 0);
-        ctx.stroke();
-        ctx.restore();
+        const half = (84 + it * 52) * sc;
+        const perp = angle + Math.PI * 0.5 + (sig ? sig.angleTilt : 0);
+        this._drawGlowLine(x1 - Math.cos(perp) * half, y1 - Math.sin(perp) * half, x1 + Math.cos(perp) * half, y1 + Math.sin(perp) * half, 12 * iFade, pal, iFade);
+        this._drawArcaneCrest(x1, y1, 22 + it * 46, sig ? sig.crestSides : 4, it * 1.8, pal, iFade * 0.72);
         this._drawImpactSparks(st, it, x1, y1);
       }
     }
@@ -1574,133 +1728,85 @@ window.AetherSpire = window.AetherSpire || {};
     // 3. ☄ HEAVY SCI-FI PLASMA LASER CANNON (重型星穹激光炮)
     _drawLaserCannonStrike(st, t) {
       const ctx = this.ctx;
-      const { x0, y0, x1, y1, pal, angle, isCrit } = st;
-
-      // Phase A: Cannon Barrel Materialize + Spinning Charge Reticle (0.0 -> 0.3)
-      const chargeT = Math.min(1, t / 0.24);
+      const { x0, y0, x1, y1, pal, angle, isCrit, sig } = st;
+      const chargeT = Math.min(1, t / 0.22);
       const cannonFade = t < 0.78 ? 1 : Math.max(0, (1 - t) / 0.22);
 
-      // Draw futuristic heavy laser cannon barrel at hero card!
+      // Sleek Plasma Railgun Barrel
       ctx.save();
       ctx.translate(x0, y0);
       ctx.rotate(angle);
       ctx.globalAlpha = cannonFade;
-      const recoil = t >= 0.22 && t < 0.45 ? -Math.sin(((t - 0.22) / 0.23) * Math.PI) * 14 : 0;
+      const recoil = t >= 0.2 && t < 0.46 ? -Math.sin(((t - 0.2) / 0.26) * Math.PI) * 16 : 0;
       ctx.translate(recoil, 0);
-      // Outer dark alloy chassis
-      ctx.fillStyle = '#1e293b';
+      ctx.fillStyle = '#0f172a';
       ctx.strokeStyle = pal.main;
       ctx.lineWidth = 2.2;
       ctx.beginPath();
-      ctx.roundRect(-16, -15, 58, 30, 6);
+      ctx.roundRect(-18, -15, 62, 30, 6);
       ctx.fill();
       ctx.stroke();
-      // Glowing plasma rail slits
       ctx.fillStyle = pal.spark;
-      ctx.fillRect(-4, -9, 36, 4);
-      ctx.fillRect(-4, 5, 36, 4);
-      // Muzzle emitter ring
-      ctx.fillStyle = pal.core;
-      ctx.shadowColor = pal.main;
-      ctx.shadowBlur = 20;
-      ctx.beginPath();
-      ctx.arc(44, 0, 8 + chargeT * 8 * cannonFade, 0, Math.PI * 2);
-      ctx.fill();
+      ctx.fillRect(-6, -9, 40, 3.8);
+      ctx.fillRect(-6, 5.2, 40, 3.8);
       ctx.restore();
+      this._stampGlow(st.element, x0 + Math.cos(angle) * 44, y0 + Math.sin(angle) * 44, 24 + chargeT * 20, cannonFade * 0.85);
 
-      // Target Lock-On Sci-Fi Reticle over Enemy Card
-      if (t < 0.75) {
-        const retFade = t < 0.2 ? t / 0.2 : Math.max(0, 1 - (t - 0.2) / 0.55);
-        ctx.save();
-        ctx.translate(x1, y1);
-        ctx.rotate(t * 4.2);
-        ctx.globalAlpha = retFade * 0.85;
-        ctx.strokeStyle = pal.spark;
-        ctx.lineWidth = 2.4;
-        const r = 46 - Math.min(1, t * 3) * 14;
-        ctx.beginPath();
-        ctx.arc(0, 0, r, 0, Math.PI * 2);
-        ctx.stroke();
-        for (let k = 0; k < 4; k++) {
-          const a = (k * Math.PI) / 2;
-          ctx.beginPath();
-          ctx.moveTo(Math.cos(a) * (r - 9), Math.sin(a) * (r - 9));
-          ctx.lineTo(Math.cos(a) * (r + 11), Math.sin(a) * (r + 11));
-          ctx.stroke();
-        }
-        ctx.restore();
+      // Locking Reticle
+      if (t < 0.74) {
+        const retFade = t < 0.18 ? t / 0.18 : Math.max(0, 1 - (t - 0.18) / 0.56);
+        this._drawArcaneCrest(x1, y1, 50 - Math.min(1, t * 3.2) * 14, sig ? sig.crestSides : 6, t * 4.4, pal, retFade * 0.9);
       }
 
-      // Phase B: Massive Pulsing Laser Cannon Beam + Concentric Recoil Rings (0.20 -> 1.0)
-      if (t >= 0.2) {
-        const bt = (t - 0.2) / 0.8;
-        const extend = Math.min(1, bt / 0.16);
-        const fade = bt < 0.35 ? 1 : Math.max(0, 1 - (bt - 0.35) / 0.65);
-        const muzzleX = x0 + Math.cos(angle) * 44;
-        const muzzleY = y0 + Math.sin(angle) * 44;
-        const bx = muzzleX + (x1 - muzzleX) * extend;
-        const by = muzzleY + (y1 - muzzleY) * extend;
-        const beamW = (isCrit ? 26 : 20) * (0.28 + 0.72 * fade) * (0.9 + 0.14 * Math.sin(bt * 45));
+      // Massive Pulsing Multi-Core Plasma Beam + Traveling Rings
+      if (t >= 0.18) {
+        const bt = (t - 0.18) / 0.82;
+        const extend = Math.min(1, bt / 0.14);
+        const fade = bt < 0.34 ? 1 : Math.max(0, 1 - (bt - 0.34) / 0.66);
+        const mx = x0 + Math.cos(angle) * 44;
+        const my = y0 + Math.sin(angle) * 44;
+        const bx = mx + (x1 - mx) * extend;
+        const by = my + (y1 - my) * extend;
+        const beamW = (isCrit ? 28 : 22) * (0.28 + 0.72 * fade) * (0.9 + 0.16 * Math.sin(bt * 48));
+
+        this._drawGlowLine(mx, my, bx, by, beamW, pal, fade);
 
         ctx.save();
-        ctx.globalAlpha = fade;
-        ctx.lineCap = 'round';
-        ctx.strokeStyle = pal.deep;
-        ctx.shadowColor = pal.main;
-        ctx.shadowBlur = 18;
-        ctx.lineWidth = beamW * 1.35;
-        ctx.beginPath(); ctx.moveTo(muzzleX, muzzleY); ctx.lineTo(bx, by); ctx.stroke();
-
-        ctx.strokeStyle = pal.main;
-        ctx.lineWidth = beamW * 0.92;
-        ctx.beginPath(); ctx.moveTo(muzzleX, muzzleY); ctx.lineTo(bx, by); ctx.stroke();
-
-        ctx.strokeStyle = '#ffffff';
-        ctx.lineWidth = beamW * 0.38;
-        ctx.beginPath(); ctx.moveTo(muzzleX, muzzleY); ctx.lineTo(bx, by); ctx.stroke();
-
-        // 3 Concentric Accelerator Shockwave Rings racing down the laser barrel!
-        for (let r = 0; r < 3; r++) {
-          const rf = (bt * 2.2 + r * 0.32) % 1;
-          const rx = muzzleX + (x1 - muzzleX) * rf;
-          const ry = muzzleY + (y1 - muzzleY) * rf;
+        ctx.globalCompositeOperation = 'lighter';
+        for (let r = 0; r < 4; r++) {
+          const rf = (bt * 2.4 + r * 0.25) % 1;
+          const rx = mx + (x1 - mx) * rf;
+          const ry = my + (y1 - my) * rf;
           ctx.save();
           ctx.translate(rx, ry);
           ctx.rotate(angle);
-          ctx.strokeStyle = pal.core;
-          ctx.lineWidth = 2.2 * fade;
+          ctx.globalAlpha = fade * 0.92;
+          ctx.strokeStyle = r % 2 === 0 ? '#ffffff' : pal.spark;
+          ctx.lineWidth = 2.4 * fade;
           ctx.beginPath();
-          ctx.ellipse(0, 0, 6, beamW * 0.85, 0, 0, Math.PI * 2);
+          ctx.ellipse(0, 0, 7, beamW * 0.92, 0, 0, Math.PI * 2);
           ctx.stroke();
           ctx.restore();
         }
+        ctx.restore();
 
-        // Crisp Compact Cannon Impact Flash on Enemy Card
-        if (bt >= 0.14) {
-          const impT = (bt - 0.14) / 0.86;
-          const rad = 18 + impT * 46;
-          const fg = ctx.createRadialGradient(x1, y1, 3, x1, y1, rad);
-          fg.addColorStop(0, '#ffffff');
-          fg.addColorStop(0.35, pal.core);
-          fg.addColorStop(0.68, pal.main);
-          fg.addColorStop(1, 'transparent');
-          ctx.fillStyle = fg;
-          ctx.beginPath(); ctx.arc(x1, y1, rad, 0, Math.PI * 2); ctx.fill();
+        if (bt >= 0.12) {
+          const impT = (bt - 0.12) / 0.88;
+          this._stampGlow(st.element, x1, y1, 34 + impT * 52, Math.max(0, 1 - impT) * 0.92);
+          this._stampGlow('white', x1, y1, 20 + impT * 24, Math.max(0, 1 - impT));
           this._drawImpactSparks(st, impT, x1, y1);
         }
-        ctx.restore();
       }
     }
 
-    // 4. 🔫 RAPID-FIRE 4-ROUND BURST LASER GUN (高速連發雷射槍)
+    // 4. 🔫 RAPID-FIRE 5-ROUND LASER GUN (高速連發雷射槍)
     _drawLaserGunStrike(st, t) {
       const ctx = this.ctx;
       const { x0, y0, x1, y1, pal, angle, gunShots } = st;
-      const shots = gunShots || [{ delay: 0, offX: -16, offY: -10 }, { delay: 0.12, offX: 16, offY: 6 }, { delay: 0.24, offX: -10, offY: 14 }];
+      const shots = gunShots || [];
 
-      // Draw sleek energy pistol silhouette pulsing recoil at Hero Card
       const gunFade = t < 0.72 ? 1 : Math.max(0, (1 - t) / 0.28);
-      const kick = Math.abs(Math.sin(t * Math.PI * 8)) * -7;
+      const kick = Math.abs(Math.sin(t * Math.PI * 10)) * -7;
       ctx.save();
       ctx.translate(x0, y0);
       ctx.rotate(angle);
@@ -1710,68 +1816,48 @@ window.AetherSpire = window.AetherSpire || {};
       ctx.strokeStyle = pal.spark;
       ctx.lineWidth = 2;
       ctx.beginPath();
-      ctx.roundRect(-8, -7, 36, 13, 4);
+      ctx.roundRect(-8, -7, 38, 13, 4);
       ctx.fill();
       ctx.stroke();
       ctx.fillStyle = pal.main;
-      ctx.fillRect(0, -3, 24, 5);
+      ctx.fillRect(0, -3, 26, 5);
       ctx.restore();
 
-      // Fire 4 crisp high-speed neon laser bolts with staggered muzzle flashes & hit bursts!
       shots.forEach((sh) => {
-        const lt = (t - sh.delay) / 0.44;
+        const lt = (t - sh.delay) / 0.42;
         if (lt <= 0 || lt >= 1) return;
-
         const tx = x1 + sh.offX;
         const ty = y1 + sh.offY;
-        const shotAng = Math.atan2(ty - y0, tx - x0);
-        const mx = x0 + Math.cos(shotAng) * 30;
-        const my = y0 + Math.sin(shotAng) * 30;
+        const sa = Math.atan2(ty - y0, tx - x0);
+        const mx = x0 + Math.cos(sa) * 32;
+        const my = y0 + Math.sin(sa) * 32;
 
-        // Crisp Muzzle Flash
-        if (lt < 0.28) {
-          const mf = 1 - lt / 0.28;
-          this._drawFourPointStar(mx, my, 24 * mf, pal.core);
+        if (lt < 0.26) {
+          const mf = 1 - lt / 0.26;
+          this._stampGlow(st.element, mx, my, 20 * mf, mf * 0.85);
+          this._drawFourPointStar(mx, my, 26 * mf, '#ffffff');
         }
-
-        // Fast Laser Pulse Bolt flying from muzzle -> enemy hit point (0.0 -> 0.52)
         if (lt < 0.56) {
           const bt = Math.min(1, lt / 0.52);
-          const headX = mx + (tx - mx) * bt;
-          const headY = my + (ty - my) * bt;
-          const tailF = Math.max(0, bt - 0.34);
-          const tailX = mx + (tx - mx) * tailF;
-          const tailY = my + (ty - my) * tailF;
-
-          ctx.save();
-          ctx.lineCap = 'round';
-          ctx.shadowColor = pal.main;
-          ctx.shadowBlur = 18;
-          ctx.strokeStyle = pal.main;
-          ctx.lineWidth = 9;
-          ctx.beginPath(); ctx.moveTo(tailX, tailY); ctx.lineTo(headX, headY); ctx.stroke();
-
-          ctx.strokeStyle = '#ffffff';
-          ctx.lineWidth = 3.6;
-          ctx.beginPath(); ctx.moveTo(tailX, tailY); ctx.lineTo(headX, headY); ctx.stroke();
-          ctx.restore();
+          const hx = mx + (tx - mx) * bt;
+          const hy = my + (ty - my) * bt;
+          const tf = Math.max(0, bt - 0.36);
+          this._drawGlowLine(mx + (tx - mx) * tf, my + (ty - my) * tf, hx, hy, 8.5, pal, 1);
         }
-
-        // Crisp Sci-Fi Hit Flash + Expanding Ring on Enemy Card (0.45 -> 1.0)
-        if (lt >= 0.44) {
-          const ht = (lt - 0.44) / 0.56;
-          const hFade = Math.max(0, 1 - ht);
+        if (lt >= 0.42) {
+          const ht = (lt - 0.42) / 0.58;
+          const hf = Math.max(0, 1 - ht);
           ctx.save();
-          ctx.globalAlpha = hFade;
+          ctx.globalCompositeOperation = 'lighter';
+          ctx.globalAlpha = hf;
           ctx.strokeStyle = pal.spark;
-          ctx.shadowColor = pal.main;
-          ctx.shadowBlur = 14;
-          ctx.lineWidth = 3 * hFade;
+          ctx.lineWidth = 2.6 * hf;
           ctx.beginPath();
-          ctx.arc(tx, ty, 6 + ht * 32, 0, Math.PI * 2);
+          ctx.arc(tx, ty, 6 + ht * 34, 0, Math.PI * 2);
           ctx.stroke();
           ctx.restore();
-          this._drawFourPointStar(tx, ty, 28 * hFade, '#ffffff');
+          this._stampGlow(st.element, tx, ty, 24 * hf, hf * 0.85);
+          this._drawFourPointStar(tx, ty, 30 * hf, '#ffffff');
         }
       });
     }
@@ -1780,75 +1866,52 @@ window.AetherSpire = window.AetherSpire || {};
     _drawMagicBubbleStrike(st, t) {
       const ctx = this.ctx;
       const { x0, y0, x1, y1, pal, bubbles } = st;
-      const list = bubbles || [];
-
-      list.forEach((b) => {
-        const lt = (t - b.delay) / 0.56;
+      (bubbles || []).forEach((b) => {
+        const lt = (t - b.delay) / 0.54;
         if (lt <= 0 || lt >= 1) return;
-
         const tx = x1 + b.endOffX;
         const ty = y1 + b.endOffY;
-
-        // Phase 1: Bouncy glowing iridescent bubble floating up from hero -> enemy (0.0 -> 0.68)
-        if (lt < 0.68) {
-          const ft = lt / 0.68;
-          const wobble = Math.sin(ft * Math.PI * 2.5) * b.sway * (1 - ft * 0.55);
+        if (lt < 0.66) {
+          const ft = lt / 0.66;
+          const wobble = Math.sin(ft * Math.PI * 2.8) * b.sway * (1 - ft * 0.55);
           const bx = x0 + (tx - x0) * ft + wobble;
-          const by = y0 + (ty - y0) * ft - Math.sin(ft * Math.PI) * 26;
-          const squash = 1 + Math.sin(ft * Math.PI * 5) * 0.1;
-          const r = b.radius * (0.45 + Math.min(1, ft * 2.5) * 0.65);
+          const by = y0 + (ty - y0) * ft - Math.sin(ft * Math.PI) * 28;
+          const squash = 1 + Math.sin(ft * Math.PI * 5.2) * 0.11;
+          const r = b.radius * (0.48 + Math.min(1, ft * 2.5) * 0.62);
 
+          this._stampGlow(st.element, bx, by, r * 1.9, 0.42);
           ctx.save();
           ctx.translate(bx, by);
           ctx.scale(squash, 2 - squash);
-
-          // Glossy translucent soap/magic bubble body
-          const bg = ctx.createRadialGradient(-r * 0.28, -r * 0.28, r * 0.1, 0, 0, r);
-          bg.addColorStop(0, 'rgba(255, 255, 255, 0.85)');
-          bg.addColorStop(0.35, b.hueShift === 0 ? 'rgba(186, 230, 253, 0.35)' : b.hueShift === 1 ? 'rgba(249, 168, 212, 0.36)' : 'rgba(167, 243, 208, 0.36)');
-          bg.addColorStop(0.82, pal.main + '99');
+          const bg = ctx.createRadialGradient(-r * 0.28, -r * 0.28, r * 0.08, 0, 0, r);
+          bg.addColorStop(0, 'rgba(255,255,255,0.88)');
+          bg.addColorStop(0.38, b.hueShift === 0 ? 'rgba(186,230,253,0.34)' : b.hueShift === 1 ? 'rgba(249,168,212,0.38)' : 'rgba(167,243,208,0.36)');
+          bg.addColorStop(0.84, pal.main + '99');
           bg.addColorStop(1, '#ffffff');
           ctx.fillStyle = bg;
-          ctx.shadowColor = pal.main;
-          ctx.shadowBlur = 14;
-          ctx.beginPath();
-          ctx.arc(0, 0, r, 0, Math.PI * 2);
-          ctx.fill();
-
-          // Iridescent outer rim
+          ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.fill();
           ctx.strokeStyle = b.hueShift === 1 ? '#f9a8d4' : pal.spark;
-          ctx.lineWidth = 2;
+          ctx.lineWidth = 1.8;
           ctx.stroke();
-
-          // Crisp glossy white crescent specular highlight!
           ctx.fillStyle = '#ffffff';
-          ctx.beginPath();
-          ctx.ellipse(-r * 0.34, -r * 0.34, r * 0.28, r * 0.14, -0.7, 0, Math.PI * 2);
-          ctx.fill();
+          ctx.beginPath(); ctx.ellipse(-r * 0.34, -r * 0.34, r * 0.3, r * 0.14, -0.7, 0, Math.PI * 2); ctx.fill();
           ctx.restore();
         } else {
-          // Phase 2: Playful POP! ring + splashing sparkle droplets on enemy card! (0.68 -> 1.0)
-          const pt = (lt - 0.68) / 0.32;
+          const pt = (lt - 0.66) / 0.34;
           const pFade = Math.max(0, 1 - pt);
-          const popR = b.radius * (1.1 + pt * 1.9);
-
+          const popR = b.radius * (1.1 + pt * 2.1);
           ctx.save();
+          ctx.globalCompositeOperation = 'lighter';
           ctx.globalAlpha = pFade;
           ctx.strokeStyle = '#ffffff';
-          ctx.shadowColor = pal.main;
-          ctx.shadowBlur = 12;
-          ctx.lineWidth = 2.6 * pFade;
-          ctx.beginPath();
-          ctx.arc(tx, ty, popR, 0, Math.PI * 2);
-          ctx.stroke();
-
-          // 6 splashing liquid/magic droplets flying out of the popped bubble
-          for (let d = 0; d < 6; d++) {
-            const da = (d / 6) * Math.PI * 2 + b.radius;
-            const dd = popR * 1.15;
+          ctx.lineWidth = 2.4 * pFade;
+          ctx.beginPath(); ctx.arc(tx, ty, popR, 0, Math.PI * 2); ctx.stroke();
+          for (let d = 0; d < 8; d++) {
+            const da = (d / 8) * Math.PI * 2 + b.radius;
+            const dd = popR * 1.18;
             ctx.fillStyle = d % 2 === 0 ? '#ffffff' : pal.spark;
             ctx.beginPath();
-            ctx.arc(tx + Math.cos(da) * dd, ty + Math.sin(da) * dd, 3.2 * pFade, 0, Math.PI * 2);
+            ctx.arc(tx + Math.cos(da) * dd, ty + Math.sin(da) * dd, 3.0 * pFade, 0, Math.PI * 2);
             ctx.fill();
           }
           ctx.restore();
@@ -1856,75 +1919,55 @@ window.AetherSpire = window.AetherSpire || {};
       });
     }
 
-    // 6. 🔱 WINGED SPEAR / LANCE THRUST & SONIC RING (雷霆戰槍突刺)
+    // 6. 🔱 WINGED LIGHTNING SPEAR THRUST & FORKED ARC (雷霆戰槍突刺)
     _drawPierceStrike(st, t) {
       const ctx = this.ctx;
-      const { x0, y0, x1, y1, pal, angle, isCrit } = st;
-      const travelT = Math.min(1, t / 0.38);
-      const tipX = x0 + (x1 - x0) * travelT + Math.cos(angle) * Math.max(0, t - 0.38) * 64;
-      const tipY = y0 + (y1 - y0) * travelT + Math.sin(angle) * Math.max(0, t - 0.38) * 64;
-      const fade = t < 0.4 ? 1 : Math.max(0, 1 - (t - 0.4) / 0.6);
+      const { x0, y0, x1, y1, pal, angle, isCrit, sig } = st;
+      const travelT = Math.min(1, t / 0.34);
+      const ease = 1 - Math.pow(1 - travelT, 2);
+      const tipX = x0 + (x1 - x0) * ease + Math.cos(angle) * Math.max(0, t - 0.34) * 72;
+      const tipY = y0 + (y1 - y0) * ease + Math.sin(angle) * Math.max(0, t - 0.34) * 72;
+      const fade = t < 0.42 ? 1 : Math.max(0, 1 - (t - 0.42) / 0.58);
+      const lanceLen = (isCrit ? 196 : 168) * (sig ? sig.scaleVar : 1);
 
-      // Ornate Winged Spear Head & Shaft
+      this._drawGlowLine(tipX - Math.cos(angle) * lanceLen, tipY - Math.sin(angle) * lanceLen, tipX, tipY, 9, pal, fade);
+      if (t < 0.72) {
+        this._drawLightningArc(x0, y0, tipX, tipY, 22, pal, fade * 0.9, t * 24 + (sig ? sig.hash % 13 : 1));
+      }
+
       ctx.save();
       ctx.translate(tipX, tipY);
       ctx.rotate(angle);
       ctx.globalAlpha = fade;
-      ctx.shadowColor = pal.main;
-      ctx.shadowBlur = 22;
-
-      const lanceLen = isCrit ? 185 : 158;
-      // Glowing shaft
-      ctx.strokeStyle = pal.main;
-      ctx.lineWidth = 6;
-      ctx.beginPath();
-      ctx.moveTo(-lanceLen, 0);
-      ctx.lineTo(-14, 0);
-      ctx.stroke();
-      // Winged golden spear cross-bar
       ctx.fillStyle = '#fde047';
       ctx.beginPath();
-      ctx.moveTo(-18, -18);
-      ctx.lineTo(-8, 0);
-      ctx.lineTo(-18, 18);
-      ctx.lineTo(-28, 0);
-      ctx.closePath();
-      ctx.fill();
-      // Gleaming steel spearhead
-      const g = ctx.createLinearGradient(-16, 0, 32, 0);
-      g.addColorStop(0, pal.main);
-      g.addColorStop(0.55, '#ffffff');
-      g.addColorStop(1, pal.core);
+      ctx.moveTo(-18, -22); ctx.lineTo(-6, 0); ctx.lineTo(-18, 22); ctx.lineTo(-30, 0); ctx.closePath(); ctx.fill();
+      const g = ctx.createLinearGradient(-16, 0, 38, 0);
+      g.addColorStop(0, pal.main); g.addColorStop(0.5, '#ffffff'); g.addColorStop(1, pal.core);
       ctx.fillStyle = g;
       ctx.beginPath();
-      ctx.moveTo(32, 0);
-      ctx.lineTo(-14, -12);
-      ctx.lineTo(-6, 0);
-      ctx.lineTo(-14, 12);
-      ctx.closePath();
-      ctx.fill();
+      ctx.moveTo(38, 0); ctx.lineTo(-14, -13); ctx.lineTo(-6, 0); ctx.lineTo(-14, 13); ctx.closePath(); ctx.fill();
       ctx.restore();
 
-      // Supersonic Piercing Shockwave Rings on Impact!
-      if (t >= 0.32) {
-        const impT = (t - 0.32) / 0.68;
-        for (let r = 0; r < 3; r++) {
-          const rt = Math.max(0, impT - r * 0.1);
+      if (t >= 0.28) {
+        const impT = (t - 0.28) / 0.72;
+        for (let r = 0; r < 4; r++) {
+          const rt = Math.max(0, impT - r * 0.08);
           if (rt <= 0) continue;
           ctx.save();
           ctx.translate(x1, y1);
           ctx.rotate(angle);
+          ctx.globalCompositeOperation = 'lighter';
           ctx.globalAlpha = Math.max(0, 1 - rt);
           ctx.strokeStyle = r === 0 ? '#ffffff' : pal.main;
-          ctx.shadowColor = pal.main;
-          ctx.shadowBlur = 16;
-          ctx.lineWidth = (4.5 - r) * (1 - rt) + 1;
+          ctx.lineWidth = (4.2 - r * 0.8) * (1 - rt) + 0.8;
           ctx.beginPath();
-          ctx.ellipse(r * 16 - 10, 0, 10 + rt * 18, 22 + rt * 64, 0, 0, Math.PI * 2);
+          ctx.ellipse(r * 16 - 10, 0, 10 + rt * 18, 22 + rt * 68, 0, 0, Math.PI * 2);
           ctx.stroke();
           ctx.restore();
         }
-        this._drawFourPointStar(x1, y1, (44 + (isCrit ? 16 : 0)) * (1 - impT * 0.65), '#ffffff');
+        this._stampGlow(st.element, x1, y1, 48 * (1 - impT * 0.45), (1 - impT) * 0.9);
+        this._drawFourPointStar(x1, y1, (54 + (isCrit ? 18 : 0)) * (1 - impT * 0.65), '#ffffff');
         this._drawImpactSparks(st, impT, x1, y1);
       }
     }
@@ -1932,219 +1975,172 @@ window.AetherSpire = window.AetherSpire || {};
     // 7. ⚙ ARCANE CLOCKWORK GEARS & STARLIGHT SIGIL (時空齒輪星彈)
     _drawClockGearStrike(st, t) {
       const ctx = this.ctx;
-      const { x0, y0, x1, y1, pal, isCrit } = st;
-
+      const { x0, y0, x1, y1, pal, isCrit, sig } = st;
       const drawGear = (gx, gy, outerR, teeth, rot, color, alpha) => {
         ctx.save();
         ctx.translate(gx, gy);
         ctx.rotate(rot);
+        ctx.globalCompositeOperation = 'lighter';
         ctx.globalAlpha = alpha;
         ctx.strokeStyle = color;
-        ctx.shadowColor = pal.main;
-        ctx.shadowBlur = 16;
         ctx.lineWidth = 2.6;
         const innerR = outerR * 0.78;
         ctx.beginPath();
         for (let i = 0; i < teeth * 2; i++) {
           const a = (i / (teeth * 2)) * Math.PI * 2;
           const r = i % 2 === 0 ? outerR : innerR;
-          const px = Math.cos(a) * r;
-          const py = Math.sin(a) * r;
-          if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+          if (i === 0) ctx.moveTo(Math.cos(a) * r, Math.sin(a) * r); else ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r);
         }
         ctx.closePath();
         ctx.stroke();
-        ctx.beginPath();
-        ctx.arc(0, 0, outerR * 0.42, 0, Math.PI * 2);
-        ctx.stroke();
+        ctx.beginPath(); ctx.arc(0, 0, outerR * 0.44, 0, Math.PI * 2); ctx.stroke();
+        for (let s = 0; s < 4; s++) {
+          const a = (s / 4) * Math.PI * 2;
+          ctx.beginPath(); ctx.moveTo(Math.cos(a) * outerR * 0.16, Math.sin(a) * outerR * 0.16); ctx.lineTo(Math.cos(a) * outerR * 0.74, Math.sin(a) * outerR * 0.74); ctx.stroke();
+        }
         ctx.restore();
       };
 
-      // 3 Spinning Golden Gears flying along curved paths from Hero -> Enemy (0.0 -> 0.56)
-      if (t < 0.58) {
-        const ft = Math.min(1, t / 0.52);
-        [-58, 0, 58].forEach((curve, idx) => {
+      if (t < 0.56) {
+        const ft = Math.min(1, t / 0.50);
+        [-62, 0, 62].forEach((curve, idx) => {
           const lt = Math.max(0, Math.min(1, (ft - idx * 0.06) / 0.88));
           if (lt <= 0) return;
-          const mx = (x0 + x1) * 0.5 + curve;
+          const mx = (x0 + x1) * 0.5 + curve * (sig ? sig.flip : 1);
           const my = (y0 + y1) * 0.5 - 22;
           const inv = 1 - lt;
           const px = inv * inv * x0 + 2 * inv * lt * mx + lt * lt * x1;
           const py = inv * inv * y0 + 2 * inv * lt * my + lt * lt * y1;
-          drawGear(px, py, 16 + idx * 2, 8, lt * 8 * (idx % 2 === 0 ? 1 : -1), idx === 1 ? '#ffffff' : pal.spark, 0.95);
+          drawGear(px, py, 16 + idx * 2, 8, lt * 9 * (idx % 2 === 0 ? 1 : -1), idx === 1 ? '#ffffff' : pal.spark, 0.95);
         });
       }
 
-      // Giant Arcane Clock Dial & Interlocking Gears on Enemy Card (0.16 -> 1.0)
-      if (t >= 0.16) {
-        const ct = (t - 0.16) / 0.84;
-        const fade = ct < 0.22 ? ct / 0.22 : Math.max(0, 1 - (ct - 0.28) / 0.72);
-        const rad = (isCrit ? 68 : 58) * (0.45 + 0.55 * Math.min(1, ct * 2.5));
-
-        drawGear(x1, y1, rad, 12, ct * 2.4, pal.main, fade);
-        drawGear(x1 + rad * 0.48, y1 - rad * 0.36, rad * 0.42, 8, -ct * 4.2, pal.spark, fade * 0.85);
-
-        // Sweeping Clock Hands snapping at Midnight!
+      if (t >= 0.14) {
+        const ct = (t - 0.14) / 0.86;
+        const fade = ct < 0.2 ? ct / 0.2 : Math.max(0, 1 - (ct - 0.26) / 0.74);
+        const rad = (isCrit ? 74 : 62) * (0.45 + 0.55 * Math.min(1, ct * 2.5));
+        this._drawArcaneCrest(x1, y1, rad * 1.08, sig ? sig.crestSides : 6, -ct * 1.8, pal, fade * 0.75);
+        drawGear(x1, y1, rad, 12, ct * 2.6, pal.main, fade);
+        drawGear(x1 + rad * 0.48, y1 - rad * 0.36, rad * 0.44, 8, -ct * 4.4, pal.spark, fade * 0.88);
         ctx.save();
         ctx.translate(x1, y1);
+        ctx.globalCompositeOperation = 'lighter';
         ctx.globalAlpha = fade;
         ctx.strokeStyle = '#ffffff';
-        ctx.shadowColor = pal.main;
-        ctx.shadowBlur = 16;
         ctx.lineCap = 'round';
         ctx.lineWidth = 3.2;
-        const hAng = -Math.PI * 0.5 + (1 - Math.min(1, ct * 2)) * 1.4;
-        const mAng = -Math.PI * 0.5 - (1 - Math.min(1, ct * 2)) * 2.8;
-        ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(Math.cos(hAng) * rad * 0.52, Math.sin(hAng) * rad * 0.52); ctx.stroke();
+        const hAng = -Math.PI * 0.5 + (1 - Math.min(1, ct * 2.2)) * 1.4;
+        const mAng = -Math.PI * 0.5 - (1 - Math.min(1, ct * 2.2)) * 2.8;
+        ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(Math.cos(hAng) * rad * 0.54, Math.sin(hAng) * rad * 0.54); ctx.stroke();
         ctx.lineWidth = 2.2;
-        ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(Math.cos(mAng) * rad * 0.72, Math.sin(mAng) * rad * 0.72); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(Math.cos(mAng) * rad * 0.76, Math.sin(mAng) * rad * 0.76); ctx.stroke();
         ctx.restore();
-
-        if (ct >= 0.34) {
-          const bt = (ct - 0.34) / 0.66;
-          this._drawFourPointStar(x1, y1, (54 + (isCrit ? 16 : 0)) * (1 - bt * 0.6), '#ffffff');
+        if (ct >= 0.30) {
+          const bt = (ct - 0.30) / 0.70;
+          this._stampGlow(st.element, x1, y1, 48 * (1 - bt * 0.4), (1 - bt) * 0.85);
+          this._drawFourPointStar(x1, y1, (60 + (isCrit ? 18 : 0)) * (1 - bt * 0.6), '#ffffff');
           this._drawImpactSparks(st, bt, x1, y1);
         }
       }
     }
 
-    // 8. 🌸 ELVEN SPIRIT BOW & FLUTTERING PETAL ARROWS (飛花靈箭連射)
+    // 8. 🌸 ELVEN SPIRIT BOW & 20 FLUTTERING PETAL ARROWS (飛花靈箭連射)
     _drawPetalArrowStrike(st, t) {
       const ctx = this.ctx;
       const { x0, y0, x1, y1, pal, angle, petals } = st;
 
-      // Glowing Elven Bow Arc at Hero Card (0.0 -> 0.42)
-      if (t < 0.45) {
-        const bf = t < 0.2 ? t / 0.2 : Math.max(0, 1 - (t - 0.2) / 0.25);
+      if (t < 0.42) {
+        const bf = t < 0.18 ? t / 0.18 : Math.max(0, 1 - (t - 0.18) / 0.24);
         ctx.save();
         ctx.translate(x0, y0);
         ctx.rotate(angle);
+        ctx.globalCompositeOperation = 'lighter';
         ctx.globalAlpha = bf;
         ctx.strokeStyle = pal.spark;
-        ctx.shadowColor = pal.main;
-        ctx.shadowBlur = 18;
         ctx.lineWidth = 4;
-        ctx.beginPath();
-        ctx.arc(-8, 0, 34, -Math.PI * 0.44, Math.PI * 0.44);
-        ctx.stroke();
+        ctx.beginPath(); ctx.arc(-8, 0, 36, -Math.PI * 0.45, Math.PI * 0.45); ctx.stroke();
         ctx.strokeStyle = '#ffffff';
         ctx.lineWidth = 1.6;
-        ctx.beginPath();
-        ctx.moveTo(0, -32);
-        ctx.lineTo(-14 * (1 - t * 2), 0);
-        ctx.lineTo(0, 32);
-        ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(0, -34); ctx.lineTo(-16 * (1 - t * 2), 0); ctx.lineTo(0, 34); ctx.stroke();
         ctx.restore();
       }
 
-      // 3 Feathered Spirit Arrows shooting straight into Enemy Card!
-      [-26, 0, 26].forEach((off, idx) => {
-        const lt = (t - idx * 0.08) / 0.56;
+      [-28, 0, 28].forEach((off, idx) => {
+        const lt = (t - idx * 0.075) / 0.52;
         if (lt <= 0 || lt >= 1) return;
         const tx = x1 + off;
         const ty = y1 + (idx === 1 ? -8 : 8);
         const aAng = Math.atan2(ty - y0, tx - x0);
-        const ft = Math.min(1, lt / 0.55);
+        const ft = Math.min(1, lt / 0.54);
         const ax = x0 + (tx - x0) * ft;
         const ay = y0 + (ty - y0) * ft;
-        const aFade = lt < 0.55 ? 1 : Math.max(0, 1 - (lt - 0.55) / 0.45);
-
+        const aFade = lt < 0.54 ? 1 : Math.max(0, 1 - (lt - 0.54) / 0.46);
+        this._drawGlowLine(ax - Math.cos(aAng) * 58, ay - Math.sin(aAng) * 58, ax + Math.cos(aAng) * 14, ay + Math.sin(aAng) * 14, 5.2, pal, aFade);
         ctx.save();
         ctx.translate(ax, ay);
         ctx.rotate(aAng);
         ctx.globalAlpha = aFade;
-        ctx.shadowColor = pal.main;
-        ctx.shadowBlur = 16;
-        // Arrow shaft
-        ctx.strokeStyle = '#ffffff';
-        ctx.lineWidth = 3.2;
-        ctx.beginPath(); ctx.moveTo(-48, 0); ctx.lineTo(14, 0); ctx.stroke();
-        // Glowing arrowhead
         ctx.fillStyle = pal.spark;
-        ctx.beginPath(); ctx.moveTo(22, 0); ctx.lineTo(4, -7); ctx.lineTo(8, 0); ctx.lineTo(4, 7); ctx.closePath(); ctx.fill();
-        // Fletching feathers
-        ctx.strokeStyle = pal.main;
-        ctx.lineWidth = 2.4;
-        ctx.beginPath(); ctx.moveTo(-36, 0); ctx.lineTo(-48, -8); ctx.moveTo(-36, 0); ctx.lineTo(-48, 8); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(24, 0); ctx.lineTo(4, -8); ctx.lineTo(8, 0); ctx.lineTo(4, 8); ctx.closePath(); ctx.fill();
         ctx.restore();
-
-        if (lt >= 0.48) {
-          const ht = (lt - 0.48) / 0.52;
-          this._drawFourPointStar(tx, ty, 32 * (1 - ht), '#ffffff');
+        if (lt >= 0.46) {
+          const ht = (lt - 0.46) / 0.54;
+          this._stampGlow(st.element, tx, ty, 28 * (1 - ht * 0.5), (1 - ht) * 0.8);
+          this._drawFourPointStar(tx, ty, 36 * (1 - ht), '#ffffff');
         }
       });
 
-      // 14 Swirling Sakura / Emerald Petals fluttering around the arrow volley!
       if (petals) {
+        ctx.save();
+        ctx.globalCompositeOperation = 'lighter';
         petals.forEach((p) => {
           const pt = (t - p.delay) / 0.82;
           if (pt <= 0 || pt >= 1) return;
           const mx = (x0 + x1) * 0.5 + p.curve;
-          const my = (y0 + y1) * 0.5 - 24;
+          const my = (y0 + y1) * 0.5 - 26;
           const inv = 1 - pt;
-          const px = inv * inv * x0 + 2 * inv * pt * mx + pt * pt * (x1 + p.curve * 0.55);
+          const px = inv * inv * x0 + 2 * inv * pt * mx + pt * pt * (x1 + p.curve * 0.58);
           const py = inv * inv * y0 + 2 * inv * pt * my + pt * pt * (y1 - 12);
           ctx.save();
           ctx.translate(px, py);
           ctx.rotate(pt * p.spin);
-          ctx.globalAlpha = Math.sin(pt * Math.PI);
+          ctx.globalAlpha = Math.sin(pt * Math.PI) * 0.94;
           ctx.fillStyle = p.pink ? '#fbcfe8' : pal.spark;
-          ctx.shadowColor = pal.main;
-          ctx.shadowBlur = 8;
-          ctx.beginPath();
-          ctx.ellipse(0, 0, p.size, p.size * 0.48, 0, 0, Math.PI * 2);
-          ctx.fill();
+          ctx.beginPath(); ctx.ellipse(0, 0, p.size, p.size * 0.46, 0, 0, Math.PI * 2); ctx.fill();
           ctx.restore();
         });
+        ctx.restore();
       }
-      if (t >= 0.4) {
-        this._drawImpactSparks(st, (t - 0.4) / 0.6, x1, y1);
+      if (t >= 0.36) {
+        this._drawImpactSparks(st, (t - 0.36) / 0.64, x1, y1);
       }
     }
 
-    // 9. 🔥 BLAZING FIREBALL & MAGMA DETONATION (烈焰隕石爆擊)
+    // 9. 🔥 TWIN SPIRALING FLAME METEORS & SUPERNOVA DETONATION (烈焰隕石爆擊)
     _drawFlameStrike(st, t) {
       const ctx = this.ctx;
-      const { x0, y0, x1, y1, isCrit } = st;
+      const { x0, y0, x1, y1, pal, isCrit, sig } = st;
 
-      // Twin Spiraling Meteor Fireballs (0.0 -> 0.46)
-      if (t < 0.48) {
-        const ft = t / 0.46;
+      if (t < 0.46) {
+        const ft = t / 0.44;
         [-1, 1].forEach((side) => {
-          const arcOff = Math.sin(ft * Math.PI) * 34 * side;
+          const s = side * (sig ? sig.flip : 1);
+          const arcOff = Math.sin(ft * Math.PI) * 38 * s;
           const fx = x0 + (x1 - x0) * ft + arcOff;
-          const fy = y0 + (y1 - y0) * ft - Math.sin(ft * Math.PI) * 24;
-
-          ctx.save();
-          const tg = ctx.createLinearGradient(x0, y0, fx, fy);
-          tg.addColorStop(0, 'transparent');
-          tg.addColorStop(0.55, '#dc2626');
-          tg.addColorStop(1, '#fde047');
-          ctx.strokeStyle = tg;
-          ctx.lineWidth = (side === 1 ? 18 : 13) * (0.6 + ft * 0.5);
-          ctx.lineCap = 'round';
-          ctx.shadowColor = '#f97316';
-          ctx.shadowBlur = 22;
-          ctx.beginPath();
-          ctx.moveTo(x0 + (fx - x0) * Math.max(0, ft - 0.5), y0 + (fy - y0) * Math.max(0, ft - 0.5));
-          ctx.lineTo(fx, fy);
-          ctx.stroke();
-
-          const bg = ctx.createRadialGradient(fx, fy, 3, fx, fy, 26);
-          bg.addColorStop(0, '#fffbeb');
-          bg.addColorStop(0.45, '#fb923c');
-          bg.addColorStop(1, 'rgba(220, 38, 38, 0)');
-          ctx.fillStyle = bg;
-          ctx.beginPath(); ctx.arc(fx, fy, 26, 0, Math.PI * 2); ctx.fill();
-          ctx.restore();
+          const fy = y0 + (y1 - y0) * ft - Math.sin(ft * Math.PI) * 26;
+          const tf = Math.max(0, ft - 0.45);
+          const tx = x0 + (x1 - x0) * tf + Math.sin(tf * Math.PI) * 38 * s;
+          const ty = y0 + (y1 - y0) * tf - Math.sin(tf * Math.PI) * 26;
+          this._drawGlowLine(tx, ty, fx, fy, side === 1 ? 14 : 10, pal, 0.95);
+          this._stampGlow(st.element, fx, fy, side === 1 ? 30 : 24, 0.96);
+          this._stampGlow('white', fx, fy, 11, 0.92);
         });
       }
 
-      // Compact Fiery Ember Detonation on Target (0.36 -> 1.0, razor-fine & never bloated!)
-      if (t >= 0.36) {
-        const exT = (t - 0.36) / 0.64;
+      if (t >= 0.32) {
+        const exT = (t - 0.32) / 0.68;
         const fade = Math.max(0, 1 - exT);
-        const maxR = (isCrit ? 64 : 52) * Math.pow(exT, 0.5);
+        const maxR = (isCrit ? 76 : 60) * Math.pow(exT, 0.5);
 
         ctx.save();
         ctx.globalCompositeOperation = 'lighter';
@@ -2152,98 +2148,178 @@ window.AetherSpire = window.AetherSpire || {};
         const eg = ctx.createRadialGradient(x1, y1, 3, x1, y1, Math.max(8, maxR));
         eg.addColorStop(0, '#fffbeb');
         eg.addColorStop(0.32, '#fde047');
-        eg.addColorStop(0.65, '#f97316');
-        eg.addColorStop(0.88, '#dc2626');
+        eg.addColorStop(0.65, pal.main);
+        eg.addColorStop(0.9, pal.deep);
         eg.addColorStop(1, 'transparent');
         ctx.fillStyle = eg;
         ctx.beginPath(); ctx.arc(x1, y1, Math.max(8, maxR), 0, Math.PI * 2); ctx.fill();
 
         ctx.strokeStyle = '#fef08a';
-        ctx.lineWidth = 3 * fade;
-        ctx.beginPath(); ctx.arc(x1, y1, 12 + exT * 48, 0, Math.PI * 2); ctx.stroke();
+        ctx.lineWidth = 3.2 * fade;
+        ctx.beginPath(); ctx.arc(x1, y1, 12 + exT * 58, 0, Math.PI * 2); ctx.stroke();
 
-        // Fine curling flame tongues instead of chunky blobs
-        for (let k = 0; k < 10; k++) {
-          const a = (k / 10) * Math.PI * 2 + exT * 2.6;
-          const r = 14 + exT * 42;
+        // Swirling ember vortex tongues
+        for (let k = 0; k < 14; k++) {
+          const a = (k / 14) * Math.PI * 2 + exT * 2.8;
+          const r = 14 + exT * 52;
           const ex = x1 + Math.cos(a) * r;
-          const ey = y1 + Math.sin(a) * r - exT * 24;
-          this._stampGlow('fire', ex, ey, 8.5 * fade, fade * 0.9);
+          const ey = y1 + Math.sin(a) * r - exT * 30;
+          this._stampGlow('fire', ex, ey, 10 * fade, fade * 0.92);
           ctx.fillStyle = k % 2 === 0 ? '#fffbeb' : '#fde047';
-          ctx.beginPath();
-          ctx.arc(ex, ey, Math.max(0.8, 3.2 * fade), 0, Math.PI * 2);
-          ctx.fill();
+          ctx.beginPath(); ctx.arc(ex, ey, Math.max(0.8, 3.0 * fade), 0, Math.PI * 2); ctx.fill();
         }
         ctx.restore();
         this._drawImpactSparks(st, exT, x1, y1);
       }
     }
 
-    // 10. 🐉 SAVAGE 4-CLAW DRAGON RIP + FANG CRUNCH (魔龍巨爪撕裂)
+    // 10. 🐉 STAGGERED 5-CLAW SAVAGE DRAGON RIP (魔龍巨爪撕裂)
     _drawClawStrike(st, t) {
       const ctx = this.ctx;
-      const { x1, y1, pal, isCrit } = st;
-      const fade = t < 0.22 ? t / 0.22 : Math.max(0, 1 - (t - 0.24) / 0.76);
-      const len = (isCrit ? 102 : 88) * Math.min(1, t * 3.1);
+      const { x1, y1, pal, isCrit, sig } = st;
+      const flip = sig ? sig.flip : 1;
+      const baseAngle = -0.58 * flip + (sig ? sig.angleTilt : 0);
 
-      // 4 Curved Fierce Dragon Claws slashing diagonally across enemy
-      ctx.save();
-      ctx.translate(x1, y1);
-      ctx.rotate(-0.62);
-      ctx.globalAlpha = fade;
-      ctx.shadowColor = pal.main;
-      ctx.shadowBlur = 24;
+      // 5 sequential curved razor claw-marks tearing across the enemy!
+      const offsets = [-40, -20, 0, 20, 40];
+      offsets.forEach((offY, idx) => {
+        const lt = (t - idx * 0.045) / 0.72;
+        if (lt <= 0 || lt >= 1) return;
+        const fade = lt < 0.16 ? lt / 0.16 : Math.max(0, 1 - (lt - 0.18) / 0.82);
+        const reach = Math.min(1, lt * 3.8);
+        const halfL = ((idx === 2 ? 108 : (idx === 1 || idx === 3 ? 96 : 78)) * (isCrit ? 1.15 : 1.0)) * reach;
 
-      [-33, -11, 11, 33].forEach((offsetY, idx) => {
-        const stretch = (idx === 1 || idx === 2) ? 1.16 : 0.9;
-        const l = len * stretch;
+        ctx.save();
+        ctx.translate(x1, y1);
+        ctx.rotate(baseAngle);
+        ctx.globalCompositeOperation = 'lighter';
+        ctx.globalAlpha = fade;
+
+        // Outer elemental tear glow
+        ctx.fillStyle = pal.deep;
+        ctx.beginPath();
+        ctx.moveTo(-halfL, offY);
+        ctx.quadraticCurveTo(0, offY - 19, halfL, offY + 6);
+        ctx.quadraticCurveTo(0, offY + 7, -halfL, offY);
+        ctx.closePath();
+        ctx.fill();
+
+        // Mid claw energy blade
         ctx.fillStyle = pal.main;
         ctx.beginPath();
-        ctx.moveTo(-l, offsetY - 4);
-        ctx.quadraticCurveTo(0, offsetY - 15, l, offsetY + 5);
-        ctx.quadraticCurveTo(0, offsetY + 5, -l, offsetY - 4);
+        ctx.moveTo(-halfL * 0.94, offY);
+        ctx.quadraticCurveTo(0, offY - 13, halfL * 0.96, offY + 4);
+        ctx.quadraticCurveTo(0, offY + 3, -halfL * 0.94, offY);
         ctx.closePath();
         ctx.fill();
 
+        // White razor edge core
         ctx.fillStyle = '#ffffff';
         ctx.beginPath();
-        ctx.moveTo(-l * 0.85, offsetY - 2);
-        ctx.quadraticCurveTo(0, offsetY - 8, l * 0.85, offsetY + 3);
-        ctx.quadraticCurveTo(0, offsetY + 1, -l * 0.85, offsetY - 2);
+        ctx.moveTo(-halfL * 0.84, offY);
+        ctx.quadraticCurveTo(0, offY - 6, halfL * 0.86, offY + 2);
+        ctx.quadraticCurveTo(0, offY - 1, -halfL * 0.84, offY);
         ctx.closePath();
         ctx.fill();
+        ctx.restore();
       });
-      ctx.restore();
-
-      // Clamping Dragon Fang Bite Overlay (upper & lower gleaming fangs!)
-      const jawClose = Math.min(1, t * 3.4);
-      const jawGap = 44 * (1 - jawClose) + 4;
-      ctx.save();
-      ctx.globalAlpha = fade * 0.92;
-      ctx.fillStyle = '#ffffff';
-      ctx.shadowColor = pal.main;
-      ctx.shadowBlur = 16;
-      [-32, -12, 12, 32].forEach((fx, idx) => {
-        const fangH = (idx === 0 || idx === 3) ? 26 : 18;
-        // Upper fangs biting downward
-        ctx.beginPath();
-        ctx.moveTo(x1 + fx - 7, y1 - jawGap - fangH);
-        ctx.lineTo(x1 + fx + 7, y1 - jawGap - fangH);
-        ctx.lineTo(x1 + fx, y1 - jawGap);
-        ctx.closePath();
-        ctx.fill();
-        // Lower fangs biting upward
-        ctx.beginPath();
-        ctx.moveTo(x1 + fx - 7, y1 + jawGap + fangH);
-        ctx.lineTo(x1 + fx + 7, y1 + jawGap + fangH);
-        ctx.lineTo(x1 + fx, y1 + jawGap);
-        ctx.closePath();
-        ctx.fill();
-      });
-      ctx.restore();
 
       if (t >= 0.14) {
-        this._drawImpactSparks(st, (t - 0.14) / 0.86, x1, y1);
+        const it = (t - 0.14) / 0.86;
+        this._stampGlow(st.element, x1, y1, 52 * (1 - it * 0.45), (1 - it) * 0.82);
+        this._drawImpactSparks(st, it, x1, y1);
+      }
+    }
+
+    // 11. 🐺 NEW! SAVAGE FANG JAW BITE CRUNCH (狂獸獠牙撕咬)
+    _drawBiteStrike(st, t) {
+      const ctx = this.ctx;
+      const { x1, y1, pal, isCrit, sig, biteDrops } = st;
+      const sc = (isCrit ? 1.18 : 1.0) * (sig ? sig.scaleVar : 1);
+      const tilt = (sig ? sig.angleTilt : 0) * 1.6;
+      // Phase: Open wide (0->0.26) -> SNAP violently shut (0.26->0.44) -> Hold & dissipate (0.44->1.0)
+      const openFrac = t < 0.24 ? Math.sin((t / 0.24) * Math.PI * 0.5)
+        : t < 0.40 ? 1 - Math.pow((t - 0.24) / 0.16, 2.2)
+        : 0.04;
+      const gap = 58 * openFrac * sc;
+      const fade = t < 0.22 ? t / 0.22 : Math.max(0, 1 - (t - 0.42) / 0.58);
+
+      const drawJaw = (dir) => {
+        ctx.save();
+        ctx.translate(x1, y1);
+        ctx.rotate(tilt);
+        ctx.scale(sc, sc * dir);
+        ctx.globalCompositeOperation = 'lighter';
+        ctx.globalAlpha = fade;
+
+        // Luminous jaw aura arch
+        ctx.strokeStyle = pal.main;
+        ctx.lineWidth = 10;
+        ctx.beginPath();
+        ctx.arc(0, -gap - 24, 58, 0.28 * Math.PI, 0.72 * Math.PI);
+        ctx.stroke();
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 3;
+        ctx.stroke();
+
+        // 5 curved razor saber-tooth fangs!
+        const xs = [-42, -21, 0, 21, 42];
+        const hs = [22, 42, 18, 42, 22];
+        xs.forEach((fx, i) => {
+          const fh = hs[i];
+          const w = (i === 1 || i === 3) ? 10 : 7.5;
+          const curve = (fx >= 0 ? -1 : 1) * 4;
+          const baseY = -gap - 8;
+          // Elemental fang aura
+          ctx.fillStyle = pal.main;
+          ctx.beginPath();
+          ctx.moveTo(fx - w * 1.25, baseY);
+          ctx.quadraticCurveTo(fx + curve, baseY + fh * 0.6, fx + curve * 0.7, baseY + fh * 1.15);
+          ctx.quadraticCurveTo(fx + w * 0.4, baseY + fh * 0.55, fx + w * 1.25, baseY);
+          ctx.closePath();
+          ctx.fill();
+          // Bone-white sharp inner fang
+          ctx.fillStyle = '#ffffff';
+          ctx.beginPath();
+          ctx.moveTo(fx - w * 0.7, baseY);
+          ctx.quadraticCurveTo(fx + curve, baseY + fh * 0.55, fx + curve * 0.65, baseY + fh);
+          ctx.quadraticCurveTo(fx + w * 0.25, baseY + fh * 0.5, fx + w * 0.7, baseY);
+          ctx.closePath();
+          ctx.fill();
+        });
+        ctx.restore();
+      };
+
+      drawJaw(1);  // Upper jaw biting down
+      drawJaw(-1); // Lower jaw biting up
+
+      // Snap impact shockwave + elemental spray droplets!
+      if (t >= 0.36) {
+        const ct = (t - 0.36) / 0.64;
+        const cf = Math.max(0, 1 - ct);
+        this._stampGlow(st.element, x1, y1, 56 * (0.6 + ct * 0.6), cf * 0.92);
+        this._stampGlow('white', x1, y1, 28 * cf, cf * 0.95);
+        ctx.save();
+        ctx.globalCompositeOperation = 'lighter';
+        ctx.globalAlpha = cf;
+        ctx.strokeStyle = pal.spark;
+        ctx.lineWidth = 4 * cf;
+        ctx.beginPath();
+        ctx.ellipse(x1, y1, 18 + ct * 72, 10 + ct * 38, tilt, 0, Math.PI * 2);
+        ctx.stroke();
+
+        // Spraying energy/fang impact droplets!
+        (biteDrops || []).forEach((d) => {
+          const dist = d.spd * Math.pow(ct, 0.7);
+          const dx = x1 + Math.cos(d.ang) * dist;
+          const dy = y1 + Math.sin(d.ang) * dist + ct * ct * 28;
+          ctx.fillStyle = Math.random() > 0.4 ? pal.spark : '#ffffff';
+          ctx.beginPath();
+          ctx.arc(dx, dy, Math.max(0.8, d.size * cf), 0, Math.PI * 2);
+          ctx.fill();
+        });
+        ctx.restore();
+        this._drawImpactSparks(st, ct, x1, y1);
       }
     }
 

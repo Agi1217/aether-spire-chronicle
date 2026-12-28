@@ -9824,6 +9824,11 @@ window.AetherSpire = window.AetherSpire || {};
       if (this.dom.body) {
         this.dom.body.classList.toggle('in-boss-encounter', !!hasBoss);
       }
+      if (NS.battleAmbient && typeof NS.battleAmbient.setElement === 'function') {
+        const refEnemy = (this.enemies && this.enemies.find((e) => e.alive && (e.isBoss || e.isHellBoss))) || (this.enemies && this.enemies.find((e) => e.alive));
+        const stageEl = (refEnemy && refEnemy.element) || (this.currentChapter && this.currentChapter.element) || 'light';
+        NS.battleAmbient.setElement(stageEl, !!hasBoss);
+      }
     }
 
     _resolveBossAttackStyle(enemy, hitIndex = 0) {
@@ -11078,7 +11083,8 @@ window.AetherSpire = window.AetherSpire || {};
         clock_gear: '⚙ 時空齒輪星彈',
         petal_arrow: '🌸 飛花靈箭連射',
         flame: '🔥 烈焰隕石爆擊',
-        claw: '🐉 魔龍巨爪撕裂'
+        claw: '🐉 魔龍巨爪撕裂',
+        bite: '🐺 狂獸獠牙撕咬'
       };
       return labels[style] || '🗡 刀劍揮舞連砍';
     }
@@ -11134,13 +11140,19 @@ window.AetherSpire = window.AetherSpire || {};
         'card_mob_phoenix', 'card_mob_kyubi_fox', 'card_mob_ifrit_titan', 'card_mob_cerberus',
         'card_hellhound', 'card_flame_dragon', 'card_mob_garuda_fire', 'card_mob_magma_beetle'
       ]);
-      // 10. 🐉 魔龍巨爪撕裂 (4-Claw Dragon Rip + Fang Crunch)
+      // 10. 🐉 魔龍巨爪撕裂 (5-Claw Savage Dragon Rip)
       const clawIds = new Set([
-        'fafnir', 'card_hell_nidhogg', 'card_beast_fenrir', 'card_dragon_quetzal',
-        'card_bg_byakko', 'card_bg_seiryu', 'card_bg_hades', 'card_bg_nyarlathotep',
-        'card_bg_cocytus', 'card_boss_leviathan', 'card_boss_lucifer', 'card_mob_anubis',
-        'card_mob_skoll_wolf', 'card_mob_zephyr_lion', 'card_mob_dracolich', 'card_dragon_void',
-        'card_dragon_frost', 'card_emerald_dragon', 'card_kraken', 'card_griffin'
+        'fafnir', 'card_dragon_quetzal',
+        'card_bg_byakko', 'card_bg_seiryu', 'card_bg_cocytus',
+        'card_boss_lucifer', 'card_mob_zephyr_lion', 'card_dragon_frost',
+        'card_emerald_dragon', 'card_griffin'
+      ]);
+      // 11. 🐺 狂獸獠牙撕咬 (Savage Saber-Tooth Fang Jaw Crunch)
+      const biteIds = new Set([
+        'card_hell_nidhogg', 'card_beast_fenrir', 'card_bg_hades', 'card_bg_nyarlathotep',
+        'card_boss_leviathan', 'card_mob_anubis', 'card_mob_skoll_wolf',
+        'card_mob_dracolich', 'card_dragon_void', 'card_kraken', 'card_mob_cerberus',
+        'card_hellhound'
       ]);
 
       if (swordQiIds.has(id)) return 'sword_qi';
@@ -11152,6 +11164,7 @@ window.AetherSpire = window.AetherSpire || {};
       if (petalArrowIds.has(id)) return 'petal_arrow';
       if (clockGearIds.has(id)) return 'clock_gear';
       if (flameIds.has(id)) return 'flame';
+      if (biteIds.has(id)) return 'bite';
       if (clawIds.has(id)) return 'claw';
 
       // Keyword & Race smart mapping for full 90-card diversity
@@ -11224,8 +11237,14 @@ window.AetherSpire = window.AetherSpire || {};
           x1,
           y1,
           isCrit: isWeak || isAoE,
-          isAoE
+          isAoE,
+          heroId: hero ? (hero.id || '') : '',
+          heroRace: hero ? (hero.race || '') : '',
+          heroName: hero ? (hero.name || '') : ''
         });
+      }
+      if (NS.battleAmbient && typeof NS.battleAmbient.surge === 'function') {
+        NS.battleAmbient.surge((isWeak || isAoE) ? 0.95 : 0.45, hero ? hero.element : null);
       }
       if (this.threeVfx && this.threeVfx.enabled) {
         this.threeVfx.playHeroAttack3D({
@@ -11400,14 +11419,25 @@ window.AetherSpire = window.AetherSpire || {};
       } else {
         const safeEl = element || 'light';
         const formatted = typeof val === 'number' ? this._formatTosDamage(val) : String(val);
+        // Physical ballistic jump arc OUT of the monster's body -> apex bounce -> settle & fade!
+        const jumpDir = (this._dmgPopCycle % 2 === 0 ? -1 : 1);
+        const arcReach = (isKill ? 56 : isWeak ? 46 : 36) * (0.75 + Math.random() * 0.55) * jumpDir;
+        const arcHeight = isKill ? -82 : isWeak ? -68 : -54;
+        const bounceDrop = isKill ? -44 : isWeak ? -36 : -28;
         el.className = `fx-float tos-dmg-pop dmg-${safeEl} ${isWeak ? 'weak' : ''} ${isKill ? 'is-kill' : ''}`;
         el.style.setProperty('--pop-rot', `${slot.rot}deg`);
+        el.style.setProperty('--jump-x1', `${Math.round(arcReach * 0.48)}px`);
+        el.style.setProperty('--jump-y1', `${Math.round(arcHeight)}px`);
+        el.style.setProperty('--jump-x2', `${Math.round(arcReach * 0.85)}px`);
+        el.style.setProperty('--jump-y2', `${Math.round(bounceDrop)}px`);
+        el.style.setProperty('--jump-x3', `${Math.round(arcReach * 1.12)}px`);
+        el.style.setProperty('--jump-y3', `${Math.round(bounceDrop - 12)}px`);
         el.innerHTML = `${isWeak ? '<span class="tos-weak-tag">WEAK</span>' : ''}<span class="tos-dmg-val" data-txt="${formatted}">${formatted}</span>`;
       }
-      el.style.left = `${cx + jitterX}px`;
-      el.style.top = `${cy + jitterY}px`;
+      el.style.left = `${cx + jitterX * 0.45}px`;
+      el.style.top = `${cy + jitterY * 0.35}px`;
       this.dom.fxLayer.appendChild(el);
-      setTimeout(() => el.remove(), 820);
+      setTimeout(() => el.remove(), 920);
 
       // Tactile Enemy Pure-White Silhouette Flash + Squash & Stretch + Hitstop!
       if (!isBlocked) {
