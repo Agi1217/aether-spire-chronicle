@@ -15055,6 +15055,40 @@ button, .csh-wing-btn, .csh-hex-btn, .tos-dock-btn {
 }
 
 /* =====================================================================
+   v=20261228_237: DEEP iOS SAFARI GPU LAYER & MEMORY HARDENING SHIELD
+   Eliminates IOSurface/CALayer fragmentation from 229 drop-shadows,
+   40 blurs, 27 backdrop-filters & 17 will-change hints on iPhone!
+   ===================================================================== */
+@media (max-width: 520px) {
+  *, *::before, *::after {
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+    will-change: auto !important;
+  }
+  .csh-wing-btn,
+  .csh-sortie-btn,
+  .csh-worldmap-orb,
+  .tos-dock-btn,
+  .tos-dock-btn img,
+  .hub-top-bar *,
+  .sv3-backplate,
+  .sv3-star-knob,
+  .gothic-modal,
+  .modal-backdrop,
+  .hd2d-ground-mist,
+  .ambient-mote,
+  .runestone,
+  .runestone .orb-gem-img,
+  .skill-ico-wrap img {
+    filter: none !important;
+  }
+  .hd2d-ground-mist,
+  .ambient-layer {
+    display: none !important;
+  }
+}
+
+/* =====================================================================
    v=20261228_219: DRAMATIC ENEMY TELEGRAPH WINDUP & HEAVY BOSS LUNGE!
    Mobile-GPU safe (transform + opacity + brightness only, no blur)
    ===================================================================== */

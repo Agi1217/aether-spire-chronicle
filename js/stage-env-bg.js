@@ -475,6 +475,16 @@ window.AetherSpire = window.AetherSpire || {};
 
     _ensureLoop() {
       if (this.rafId || !this.ctx) return;
+      const isMobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent || '') || (window.innerWidth || 999) <= 520;
+      if (isMobile) {
+        // Avoid running a 2nd simultaneous ambient canvas loop on mobile (battle-ambient-vfx handles atmosphere!)
+        if (this.canvas) {
+          this.canvas.width = 1;
+          this.canvas.height = 1;
+          this.canvas.style.display = 'none';
+        }
+        return;
+      }
       this.lastTs = performance.now();
       const step = (now) => {
         if (!this.ctx || !this.rootEl) {

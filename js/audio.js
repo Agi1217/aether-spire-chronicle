@@ -242,21 +242,31 @@ window.AetherSpire = window.AetherSpire || {};
       });
     }
 
+    _getSharedNoiseBuffer() {
+      if (!this.ctx) return null;
+      if (this._sharedNoiseBuf) return this._sharedNoiseBuf;
+      const len = Math.max(1, Math.floor(this.ctx.sampleRate * 1.0));
+      const buf = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
+      const data = buf.getChannelData(0);
+      for (let i = 0; i < len; i++) {
+        data[i] = Math.random() * 2 - 1;
+      }
+      this._sharedNoiseBuf = buf;
+      return buf;
+    }
+
     _playNoiseBurst({ duration = 0.2, gain = 0.14, freq = 1200, filterType = 'bandpass', delay = 0 }) {
       if (this.muted) return;
       this.init();
       if (!this.ctx) return;
 
       const now = this.ctx.currentTime + delay;
-      const len = Math.max(1, Math.floor(this.ctx.sampleRate * duration));
-      const buf = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
-      const data = buf.getChannelData(0);
-      for (let i = 0; i < len; i++) {
-        data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 1.8);
-      }
+      const buf = this._getSharedNoiseBuffer();
+      if (!buf) return;
 
       const src = this.ctx.createBufferSource();
       src.buffer = buf;
+      src.loop = duration > 1.0;
       const filter = this.ctx.createBiquadFilter();
       filter.type = filterType;
       filter.frequency.setValueAtTime(freq, now);
@@ -268,6 +278,7 @@ window.AetherSpire = window.AetherSpire || {};
       filter.connect(g);
       g.connect(this._getOutputNode());
       src.start(now);
+      src.stop(now + duration + 0.02);
     }
 
     skillCutInDrama(element = 'light', isBlackGold = false) {
@@ -309,13 +320,9 @@ window.AetherSpire = window.AetherSpire || {};
       // Sub-seismic ancient seal rumble
       this._playTone({ freq: 102, endFreq: 32, type: 'sine', duration: 0.72, gain: 0.26, delay: 0 });
       this._playTone({ freq: 146.83, endFreq: 73.42, type: 'triangle', duration: 0.65, gain: 0.16, delay: 0.02 });
-      // Sweeping mystical magic-circle air expansion (bandpass filter sweep!)
-      const len = Math.max(1, Math.floor(this.ctx.sampleRate * 0.56));
-      const buf = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
-      const data = buf.getChannelData(0);
-      for (let i = 0; i < len; i++) {
-        data[i] = (Math.random() * 2 - 1) * Math.sin((i / len) * Math.PI);
-      }
+      // Sweeping mystical magic-circle air expansion (reuses cached noise buffer!)
+      const buf = this._getSharedNoiseBuffer();
+      if (!buf) return;
       const src = this.ctx.createBufferSource();
       src.buffer = buf;
       const filt = this.ctx.createBiquadFilter();
@@ -329,6 +336,7 @@ window.AetherSpire = window.AetherSpire || {};
       g.gain.exponentialRampToValueAtTime(0.0001, now + 0.56);
       src.connect(filt); filt.connect(g); g.connect(this._getOutputNode());
       src.start(now);
+      src.stop(now + 0.58);
       // Resonant ancient rune chime triad
       [293.66, 440.0, 587.33, 880.0].forEach((f, i) => {
         this._playTone({ freq: f, type: 'sine', duration: 0.58, gain: 0.09, delay: 0.04 + i * 0.038 });
@@ -717,28 +725,25 @@ window.AetherSpire = window.AetherSpire || {};
       this._playTone({ freq: 86, endFreq: 44, type: 'sawtooth', duration: 0.78, gain: 0.17, delay: 0 });
       this._playNoiseBurst({ duration: 0.42, gain: 0.15, freq: 380, filterType: 'lowpass', delay: 0.04 });
 
-      // Layer 2: True steel-on-stone sword unsheathing metallic scrape (bandpass upward sweep!)
+      // Layer 2: True steel-on-stone sword unsheathing metallic scrape (reuses cached noise buffer!)
       const scrapeDur = 0.62;
-      const len = Math.max(1, Math.floor(this.ctx.sampleRate * scrapeDur));
-      const buf = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
-      const data = buf.getChannelData(0);
-      for (let i = 0; i < len; i++) {
-        const env = Math.sin((i / len) * Math.PI);
-        data[i] = (Math.random() * 2 - 1) * env;
+      const buf = this._getSharedNoiseBuffer();
+      if (buf) {
+        const src = this.ctx.createBufferSource();
+        src.buffer = buf;
+        const bp = this.ctx.createBiquadFilter();
+        bp.type = 'bandpass';
+        bp.Q.value = 6.5;
+        bp.frequency.setValueAtTime(1150, now + 0.16);
+        bp.frequency.exponentialRampToValueAtTime(5400, now + 0.16 + scrapeDur);
+        const sg = this.ctx.createGain();
+        sg.gain.setValueAtTime(0.0001, now + 0.16);
+        sg.gain.linearRampToValueAtTime(0.22, now + 0.32);
+        sg.gain.exponentialRampToValueAtTime(0.0001, now + 0.16 + scrapeDur);
+        src.connect(bp); bp.connect(sg); sg.connect(this._getOutputNode());
+        src.start(now + 0.16);
+        src.stop(now + 0.18 + scrapeDur);
       }
-      const src = this.ctx.createBufferSource();
-      src.buffer = buf;
-      const bp = this.ctx.createBiquadFilter();
-      bp.type = 'bandpass';
-      bp.Q.value = 6.5;
-      bp.frequency.setValueAtTime(1150, now + 0.16);
-      bp.frequency.exponentialRampToValueAtTime(5400, now + 0.16 + scrapeDur);
-      const sg = this.ctx.createGain();
-      sg.gain.setValueAtTime(0.0001, now + 0.16);
-      sg.gain.linearRampToValueAtTime(0.22, now + 0.32);
-      sg.gain.exponentialRampToValueAtTime(0.0001, now + 0.16 + scrapeDur);
-      src.connect(bp); bp.connect(sg); sg.connect(this._getOutputNode());
-      src.start(now + 0.16);
 
       // Layer 3: Shimmering steel blade harmonics rising into radiant Excalibur ring!
       const steelRings = [

@@ -65,6 +65,16 @@ window.AetherSpire = window.AetherSpire || {};
       if (this.ctx) this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     }
 
+    _releaseBackingIfMobile() {
+      const isMobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent || '') || (window.innerWidth || 999) <= 520;
+      if (isMobile && this.canvas) {
+        this.canvas.width = 1;
+        this.canvas.height = 1;
+        this.w = 0;
+        this.h = 0;
+      }
+    }
+
     stop() {
       if (this.rafId) {
         cancelAnimationFrame(this.rafId);
@@ -81,6 +91,7 @@ window.AetherSpire = window.AetherSpire || {};
       if (this.canvas) {
         this.canvas.classList.remove('active');
       }
+      this._releaseBackingIfMobile();
     }
 
     play(skillType, durationMs = 1200) {
@@ -1008,6 +1019,7 @@ window.AetherSpire = window.AetherSpire || {};
           this.strikeRafId = null;
           this.ctx.clearRect(0, 0, this.w, this.h);
           this.canvas.classList.remove('active');
+          this._releaseBackingIfMobile();
         }
       };
       this.strikeRafId = requestAnimationFrame(loop);

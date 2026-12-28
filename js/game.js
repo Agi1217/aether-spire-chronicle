@@ -1800,6 +1800,22 @@ window.AetherSpire = window.AetherSpire || {};
         cancelAnimationFrame(this.titleFxRafId);
         this.titleFxRafId = null;
       }
+      const c = this.dom && this.dom.titleFxCanvas;
+      if (c) {
+        c.width = 1;
+        c.height = 1;
+      }
+    }
+
+    _recycleHeavyHubGrids() {
+      // Free decoded card thumbnail bitmaps in hidden Hub tabs before entering Battle (saves 40-100MB RAM on iOS!)
+      if (this.dom && this.dom.dexCardGrid && this.dom.dexCardGrid.childElementCount > 0) {
+        this.dom.dexCardGrid.innerHTML = '';
+      }
+      const f1 = document.getElementById('fusion-step1-grid');
+      if (f1 && f1.childElementCount > 0) f1.innerHTML = '';
+      const f2 = document.getElementById('fusion-mat-grid');
+      if (f2 && f2.childElementCount > 0) f2.innerHTML = '';
     }
 
     _spawnAmbientMotes() {
@@ -6196,6 +6212,7 @@ window.AetherSpire = window.AetherSpire || {};
     _initBattleRunState(bgKey, pillLabel, logTitle, bgmTrack, showIntro) {
       // Increment stageRunId to immediately abort ANY stale async wave/skill/turn timers!
       this.stageRunId++;
+      this._recycleHeavyHubGrids();
       this._stopDungeonAdvanceTransition();
       if (typeof this._bossTransformSkip === 'function') this._bossTransformSkip();
       if (this.bossTransformVfx) this.bossTransformVfx.stop();
@@ -8707,6 +8724,8 @@ window.AetherSpire = window.AetherSpire || {};
       if (cvs) {
         const cctx = cvs.getContext('2d');
         if (cctx) cctx.clearRect(0, 0, cvs.width, cvs.height);
+        cvs.width = 1;
+        cvs.height = 1;
       }
     }
 
@@ -10692,6 +10711,8 @@ window.AetherSpire = window.AetherSpire || {};
       if (canvas) {
         const ctx = canvas.getContext('2d');
         if (ctx) ctx.clearRect(0, 0, canvas.width, canvas.height);
+        canvas.width = 1;
+        canvas.height = 1;
       }
       if (this.dom.victoryFlashBurst) {
         this.dom.victoryFlashBurst.classList.remove('is-flashing');

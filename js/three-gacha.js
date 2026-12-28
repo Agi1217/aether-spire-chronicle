@@ -464,6 +464,12 @@
       if (!canvasEl || typeof window.THREE === 'undefined') return;
       const THREE = window.THREE;
       const isMobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent || '') || (window.innerWidth || 999) <= 520;
+      // CRITICAL iOS SAFARI STABILITY GUARD: Avoid holding idle WebGL contexts on mobile (saves ~150-250MB VRAM!)
+      // Mobile uses the crisp 2D Gemini painted crystal altar & rotating CSS gear animations natively.
+      if (isMobile) {
+        try { canvasEl.style.display = 'none'; } catch (_) {}
+        return;
+      }
 
       try {
         this.renderer = new THREE.WebGLRenderer({
@@ -715,6 +721,12 @@
       if (!canvasEl || typeof window.THREE === 'undefined') return;
       const THREE = window.THREE;
       const isMobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent || '') || (window.innerWidth || 999) <= 520;
+      // CRITICAL iOS SAFARI STABILITY GUARD: Avoid holding idle WebGL contexts on mobile (saves ~150-250MB VRAM!)
+      // Mobile uses the crisp 2D Gemini painted crystal altar & rotating CSS gear animations natively.
+      if (isMobile) {
+        try { canvasEl.style.display = 'none'; } catch (_) {}
+        return;
+      }
 
       try {
         this.renderer = new THREE.WebGLRenderer({

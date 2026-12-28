@@ -125,6 +125,9 @@ window.AetherSpire = window.AetherSpire || {};
 
     _ensureLoop() {
       if (this.rafId || document.hidden || !this.ctx) return;
+      if (!this.w || !this.h || (this.canvas && this.canvas.width <= 1)) {
+        this.resize();
+      }
       this.lastTs = performance.now();
       const tick = (now) => {
         const dt = Math.min(0.05, Math.max(0.008, (now - this.lastTs) / 1000));
@@ -135,6 +138,12 @@ window.AetherSpire = window.AetherSpire || {};
         } else {
           this.ctx.clearRect(0, 0, this.w, this.h);
           this.rafId = null;
+          if (IS_MOBILE && this.canvas) {
+            this.canvas.width = 1;
+            this.canvas.height = 1;
+            this.w = 0;
+            this.h = 0;
+          }
         }
       };
       this.rafId = requestAnimationFrame(tick);
