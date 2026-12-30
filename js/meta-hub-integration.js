@@ -113,41 +113,57 @@ window.AetherSpire = window.AetherSpire || {};
       window.addEventListener('pointercancel', endDrag, { passive: true });
     }
 
-    // B. Observe Combo readout -> Combo Heat Aura + Achievement tracking
+    // B. Lightweight Combo readout hook (throttled RAF — avoids DOM thrashing!)
     const comboEl = document.getElementById('combo-display') || document.getElementById('combo-num');
     if (comboEl && typeof MutationObserver !== 'undefined') {
+      let comboCheckPending = false;
       const obs = new MutationObserver(() => {
-        const txt = comboEl.textContent || '';
-        const n = parseInt(txt.replace(/[^\d]/g, ''), 10) || 0;
-        if (n >= 2) {
-          juice.setComboHeat(n);
-          if (NS.Achievements) NS.Achievements.bumpStat('bestCombo', n, 'max');
-        } else {
-          juice.clearComboHeat();
-        }
+        if (comboCheckPending) return;
+        comboCheckPending = true;
+        requestAnimationFrame(() => {
+          comboCheckPending = false;
+          const txt = comboEl.textContent || '';
+          const n = parseInt(txt.replace(/[^\d]/g, ''), 10) || 0;
+          if (n >= 2) {
+            juice.setComboHeat(n);
+            if (NS.Achievements) NS.Achievements.bumpStat('bestCombo', n, 'max');
+          } else {
+            juice.clearComboHeat();
+          }
+        });
       });
       obs.observe(comboEl, { childList: true, characterData: true, subtree: true });
     }
 
-    // C. Observe Enemy Row -> Shield Break Crystal Shatter + Low-HP Boss Ember
+    // C. Lightweight Enemy Row shield-break & low-HP hook (childList only + RAF throttle — NO expensive style attribute observation!)
     const enemyRow = document.getElementById('enemy-row');
     let prevShieldCount = 0;
+    const syncEnemyDangerStates = () => {
+      if (!enemyRow) return;
+      const shields = enemyRow.querySelectorAll('.tos-skill-ico-wrap').length;
+      if (prevShieldCount > 0 && shields < prevShieldCount) {
+        const fig = enemyRow.querySelector('.enemy-figure, .enemy-card');
+        juice.playShieldBreak(fig || enemyRow, 'gold');
+        if (NS.Achievements) NS.Achievements.bumpStat('shieldBreaks', 1, 'add');
+      }
+      prevShieldCount = shields;
+      enemyRow.querySelectorAll('.enemy-hp-fill').forEach((bar) => {
+        const w = parseFloat(bar.style.width || '100');
+        bar.classList.toggle('is-low-danger', !isNaN(w) && w > 0 && w <= 30);
+      });
+    };
+    NS._syncEnemyDangerStates = syncEnemyDangerStates;
     if (enemyRow && typeof MutationObserver !== 'undefined') {
+      let enemySyncPending = false;
       const obsEnemy = new MutationObserver(() => {
-        const shields = enemyRow.querySelectorAll('.tos-skill-ico-wrap').length;
-        if (prevShieldCount > 0 && shields < prevShieldCount) {
-          const fig = enemyRow.querySelector('.enemy-figure, .enemy-card');
-          juice.playShieldBreak(fig || enemyRow, 'gold');
-          if (NS.Achievements) NS.Achievements.bumpStat('shieldBreaks', 1, 'add');
-        }
-        prevShieldCount = shields;
-
-        enemyRow.querySelectorAll('.enemy-hp-fill').forEach((bar) => {
-          const w = parseFloat(bar.style.width || '100');
-          bar.classList.toggle('is-low-danger', !isNaN(w) && w > 0 && w <= 30);
+        if (enemySyncPending) return;
+        enemySyncPending = true;
+        requestAnimationFrame(() => {
+          enemySyncPending = false;
+          syncEnemyDangerStates();
         });
       });
-      obsEnemy.observe(enemyRow, { childList: true, subtree: true, attributes: true, attributeFilter: ['style'] });
+      obsEnemy.observe(enemyRow, { childList: true });
     }
 
     // D. Hook board.transformOrbs to emit Ripple Sparkles!
@@ -246,7 +262,7 @@ window.AetherSpire = window.AetherSpire || {};
                 NS._pendingTrialKind = null;
               }
               if (NS.Achievements) {
-                const clearedCnt = g.clearedStages ? g.clearedStages.size : 0;
+                const clearedCnt = g.clearedChapters ? Object.keys(g.clearedChapters).length : 0;
                 NS.Achievements.bumpStat('maxStage', clearedCnt, 'max');
                 if (g.towerBestFloor) NS.Achievements.bumpStat('towerBest', g.towerBestFloor, 'max');
               }
@@ -303,19 +319,44 @@ window.AetherSpire = window.AetherSpire || {};
     const stones = NS.CardAscension.getStones();
     const mats = NS.CardAscension.getCraftMats();
 
+    const raidRec = NS.BossRaidChallenge ? NS.BossRaidChallenge.getRecord() : null;
+    const towerBestF = (g && g.towerBestFloor) ? g.towerBestFloor : 0;
+    const maxTowerF = NS.TOWER_MAX_FLOORS || 30;
     const html = `
       <div class="meta-res-bar">
         <span><img src="assets/ui_common/sort_ascend.webp?v=${V}" alt="" />昇華魂石 <b>${stones}</b></span>
         <span><img src="assets/craft_icons/craft_dragonfang.webp?v=${V}" alt="" />龍刻熔石 <b>${mats}</b></span>
+      </div>
+      <div class="meta-card is-claimable">
+        <div class="meta-card-head">
+          <strong><img src="assets/ui_common/ico_sword.webp?v=${V}" alt="" />星穹創世魔像・5回合極限打樁</strong>
+          <span class="meta-badge">${raidRec && raidRec.bestTotal > 0 ? `最高 ${raidRec.bestTier.label}` : '終局試刀'}</span>
+        </div>
+        <small>不死木樁 5 回合全開爆發飆傷害！歷史最高：<b>${raidRec ? raidRec.bestTotal.toLocaleString() : '0'}</b>（單回合極限：${raidRec ? raidRec.bestTurn.toLocaleString() : '0'}）</small>
+        <div class="meta-card-foot">
+          <small>${raidRec && raidRec.weeklyClaimed ? '本週段位獎已領・可隨時刷新紀錄' : '每週首次達 EX 創世級最高 +8 魔法石＋5 魂石！'}</small>
+          <button type="button" class="gothic-btn gold-btn meta-act-btn" id="btn-launch-boss-raid">立即打樁</button>
+        </div>
+      </div>
+      <div class="meta-card is-claimable">
+        <div class="meta-card-head">
+          <strong><img src="assets/ui_common/ico_trophy.webp?v=${V}" alt="" />無盡星穹塔（Roguelike ${maxTowerF} 層）</strong>
+          <span class="meta-badge">最高 ${towerBestF}/${maxTowerF}F</span>
+        </div>
+        <small>每層通關三選一 24 種逆天神級聖遺物，打造無限開技／嗜血狂戰／十連星爆流派！</small>
+        <div class="meta-card-foot">
+          <small>每 5 層魔王關加贈大量魔法石、昇華魂石與龍刻熔石！</small>
+          <button type="button" class="gothic-btn gold-btn meta-act-btn" id="btn-launch-endless-tower">挑戰星穹塔</button>
+        </div>
       </div>
       <div class="meta-card ${t.clearedToday ? 'is-done' : 'is-claimable'}">
         <div class="meta-card-head">
           <strong><img src="assets/ui_common/ico_calendar.webp?v=${V}" alt="" />${t.title}</strong>
           <span class="meta-badge">${t.clearedToday ? '今日已通關' : '首通雙倍'}</span>
         </div>
-        <small>獎勵：${t.rewardDesc}</small>
+        <small>獎勵：${t.rewardDesc}（第 2 波 100% 出現黃金魂石史萊姆！）</small>
         <div class="meta-card-foot">
-          <small>推薦挑戰關卡：第 ${t.stageId} 關（屬性強化試煉）</small>
+          <small>推薦挑戰關卡：第 ${t.stageId} 關（屬性 +35% 攻特化）</small>
           <button type="button" class="gothic-btn gold-btn meta-act-btn" id="btn-launch-daily-trial">${t.clearedToday ? '再次挑戰' : '立即出戰'}</button>
         </div>
       </div>
@@ -324,17 +365,19 @@ window.AetherSpire = window.AetherSpire || {};
           <strong><img src="assets/ui_common/ico_warn.webp?v=${V}" alt="" />${r.title}</strong>
           <span class="meta-badge">${r.clearedThisWeek ? '本週已制霸' : '每週裂隙'}</span>
         </div>
-        <small>本週詞綴：${r.affixes.map((a) => `【${a.name}】${a.desc}`).join(' ／ ')}</small>
+        <small>本週實裝詞綴：${r.affixes.map((a) => `【${a.name}】${a.desc}`).join(' ／ ')}</small>
         <div class="meta-card-foot">
           <small>獎勵：魔法石 +${r.rewards.magicStones}・魂石 +${r.rewards.stones}・熔石 +${r.rewards.craftMats}</small>
           <button type="button" class="gothic-btn gold-btn meta-act-btn" id="btn-launch-weekly-rift">${r.clearedThisWeek ? '重溫挑戰' : '挑戰裂隙'}</button>
         </div>
       </div>
     `;
-    renderUtilityFrame(`<img class="ui-btn-ai-ico" src="assets/ui_common/ico_calendar.webp?v=${V}" alt="" />每日試煉與每週裂隙`, html);
+    renderUtilityFrame(`<img class="ui-btn-ai-ico" src="assets/ui_common/ico_calendar.webp?v=${V}" alt="" />試煉・裂隙・30層塔・打樁`, html);
 
     const launch = (kind, stageId) => {
       NS._pendingTrialKind = kind;
+      NS._activeDailyTrial = kind === 'daily' ? t : null;
+      NS._activeRiftAffixes = kind === 'rift' ? (r.affixes || []) : null;
       const modal = document.getElementById('hub-utility-modal');
       if (modal) modal.classList.add('hidden');
       const hub = document.getElementById('chapter-modal');
@@ -346,8 +389,28 @@ window.AetherSpire = window.AetherSpire || {};
         g.startStage(chIdx, stIdx, false);
       }
     };
+    const bRaid = document.getElementById('btn-launch-boss-raid');
+    const bTower = document.getElementById('btn-launch-endless-tower');
     const b1 = document.getElementById('btn-launch-daily-trial');
     const b2 = document.getElementById('btn-launch-weekly-rift');
+    if (bRaid) {
+      bRaid.addEventListener('click', () => {
+        const modal = document.getElementById('hub-utility-modal');
+        if (modal) modal.classList.add('hidden');
+        const hub = document.getElementById('chapter-modal');
+        if (hub) hub.classList.add('hidden');
+        if (g && typeof g.startBossRaidChallenge === 'function') g.startBossRaidChallenge();
+      });
+    }
+    if (bTower) {
+      bTower.addEventListener('click', () => {
+        const modal = document.getElementById('hub-utility-modal');
+        if (modal) modal.classList.add('hidden');
+        const hub = document.getElementById('chapter-modal');
+        if (hub) hub.classList.add('hidden');
+        if (g && typeof g.startEndlessTower === 'function') g.startEndlessTower();
+      });
+    }
     if (b1) b1.addEventListener('click', () => launch('daily', t.stageId));
     if (b2) b2.addEventListener('click', () => launch('rift', r.stageId));
   }
@@ -401,7 +464,7 @@ window.AetherSpire = window.AetherSpire || {};
         const countProxy = { [cid]: getBackpackOwnedCount(g, cid) };
         const res = NS.CardAscension.tryAscend(cid, countProxy);
         if (!res.ok) {
-          alert(res.reason || '無法昇華突破');
+          if (NS.showToast) NS.showToast(res.reason || '無法昇華突破', 'warn');
           return;
         }
         if (res.dupUsed > 0 && g && Array.isArray(g.backpack)) {
@@ -456,7 +519,7 @@ window.AetherSpire = window.AetherSpire || {};
       btn.addEventListener('click', () => {
         const res = NS.CardAscension.upgradeCraft(btn.dataset.upgradeCraft);
         if (!res.ok) {
-          alert(res.reason || '升級失敗');
+          if (NS.showToast) NS.showToast(res.reason || '升級失敗', 'warn');
           return;
         }
         if (NS.sound && NS.sound.fusionSuccess) NS.sound.fusionSuccess();

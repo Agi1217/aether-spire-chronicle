@@ -27,7 +27,10 @@ window.AetherSpire = window.AetherSpire || {};
     { id: 'craft_lv3', group: '龍刻', title: '神匠龍刻師', desc: '任一武裝龍刻升至 Lv.3',      target: 3,   stat: 'maxCraftLv',   magic: 6, stones: 3, craftMats: 3 },
     { id: 'trial_3',   group: '試煉', title: '聖域常客',   desc: '完成每日試煉累計 3 次',      target: 3,   stat: 'trialWins',    magic: 3, stones: 3, craftMats: 2 },
     { id: 'tower_5',   group: '爬塔', title: '登塔挑戰者', desc: '無盡星穹塔最高到達第 5 層',  target: 5,   stat: 'towerBest',    magic: 4, stones: 3, craftMats: 2 },
-    { id: 'tower_15',  group: '爬塔', title: '星穹霸主',   desc: '制霸無盡星穹塔 15 層',       target: 15,  stat: 'towerBest',    magic: 15,stones: 8, craftMats: 6 }
+    { id: 'tower_15',  group: '爬塔', title: '星穹霸主',   desc: '制霸無盡星穹塔 15 層',       target: 15,  stat: 'towerBest',    magic: 15,stones: 8, craftMats: 6 },
+    { id: 'tower_30',  group: '爬塔', title: '永恆星穹主宰', desc: '制霸無盡星穹塔 30 層終極深淵', target: 30, stat: 'towerBest', magic: 25, stones: 12, craftMats: 8 },
+    { id: 'raid_s',    group: '打樁', title: '爆發破陣者', desc: '星穹魔像 5 回合打樁達 200 萬傷', target: 2000000, stat: 'raidBest', magic: 4, stones: 3, craftMats: 2 },
+    { id: 'raid_sss',  group: '打樁', title: '創世毀滅者', desc: '星穹魔像 5 回合打樁達 2500 萬傷', target: 25000000, stat: 'raidBest', magic: 12, stones: 6, craftMats: 5 }
   ];
 
   function load() {
@@ -63,14 +66,15 @@ window.AetherSpire = window.AetherSpire || {};
       const dexCount = game && game.unlockedCards
         ? (typeof game.unlockedCards.size === 'number' ? game.unlockedCards.size : 0)
         : 0;
-      const clearedCount = game && game.clearedStages
-        ? (typeof game.clearedStages.size === 'number' ? game.clearedStages.size : 0)
+      const clearedCount = game && game.clearedChapters
+        ? Object.keys(game.clearedChapters).length
         : 0;
       const maxStage = Math.max(clearedCount, Number(st.maxStage || 0));
       const ascTotal = NS.CardAscension ? NS.CardAscension.getTotalAscendedLevels() : 0;
       const maxCraftLv = NS.CardAscension ? NS.CardAscension.getMaxCraftLevel() : 1;
       const trialWins = NS.DailyTrials ? NS.DailyTrials.getStats().totalTrialWins : 0;
       const towerBest = Math.max(Number(st.towerBest || 0), Number((game && game.towerBestFloor) || 0));
+      const raidBest = Math.max(Number(st.raidBest || 0), NS.BossRaidChallenge ? NS.BossRaidChallenge.getRecord().bestTotal : 0);
       return {
         dexCount,
         bestCombo: Number(st.bestCombo || 0),
@@ -79,7 +83,8 @@ window.AetherSpire = window.AetherSpire || {};
         ascTotal,
         maxCraftLv,
         trialWins,
-        towerBest
+        towerBest,
+        raidBest
       };
     },
     getAllWithProgress(game) {

@@ -162,6 +162,10 @@ window.AetherSpire = window.AetherSpire || {};
         this.rafId = null;
       }
       if (this.ctx) this.ctx.clearRect(0, 0, this.w, this.h);
+      if (this.canvas && this.canvas.width > 1) {
+        this.canvas.width = 1;
+        this.canvas.height = 1;
+      }
     }
 
     start(themeKey, durationMs = 2850) {
@@ -173,6 +177,10 @@ window.AetherSpire = window.AetherSpire || {};
       const startTs = performance.now();
 
       const loop = (now) => {
+        if (document.hidden) {
+          this.stop();
+          return;
+        }
         const elapsed = now - startTs;
         const t = Math.min(1, elapsed / durationMs);
         this.ctx.clearRect(0, 0, this.w, this.h);
@@ -195,7 +203,7 @@ window.AetherSpire = window.AetherSpire || {};
         if (t < 1) {
           this.rafId = requestAnimationFrame(loop);
         } else {
-          this.rafId = null;
+          this.stop();
         }
       };
       this.rafId = requestAnimationFrame(loop);

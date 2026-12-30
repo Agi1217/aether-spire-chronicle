@@ -16,9 +16,30 @@ window.AetherSpire = window.AetherSpire || {};
   const SAVE_SLOT_COUNT = 3;
 
   const IS_MOBILE_SAFARI_GUARD = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent || '') || (window.innerWidth || 999) <= 520;
-  function sleep(ms) {
-    return new Promise((res) => setTimeout(res, ms));
+  NS._battleSpeed = (localStorage.getItem('aether_battle_speed') === '2') ? 2 : 1;
+  NS._fastSkillMode = localStorage.getItem('aether_fast_skill') === '1';
+
+  function sleep(ms, fixed = false) {
+    const scale = (!fixed && NS._battleSpeed === 2 && ms >= 55 && ms <= 2200) ? 0.56 : 1;
+    return new Promise((res) => setTimeout(res, Math.max(20, Math.round(ms * scale))));
   }
+
+  // Unified non-blocking luxury Toast notification (replaces all browser alert() dialogs!)
+  NS.showToast = function (msg, kind = 'info', durationMs = 2600) {
+    try {
+      const host = document.getElementById('aether-toast-host');
+      if (!host) return;
+      const item = document.createElement('div');
+      item.className = `aether-toast is-${kind}`;
+      item.textContent = String(msg || '');
+      host.appendChild(item);
+      requestAnimationFrame(() => item.classList.add('is-visible'));
+      setTimeout(() => {
+        item.classList.remove('is-visible');
+        setTimeout(() => { if (item.parentNode) item.parentNode.removeChild(item); }, 280);
+      }, durationMs);
+    } catch {}
+  };
 
   // Unified Elemental Gem Thumbnail Badge (Enhanced Gem PNG across all cards & HUD)
   NS.renderElementGemBadge = function (element, extraClass = '') {
@@ -112,10 +133,23 @@ window.AetherSpire = window.AetherSpire || {};
       this.turnCount = 1;
       this.maxComboRecord = 0;
       this.totalDamageDealt = 0;
+      this.raidPeakTurnDmg = 0;
+      this._raidLastResult = null;
       this.runExpGained = 0;
       this.runDroppedCards = [];
       this.runStartLevels = {};
       this.resonanceCharge = 35;
+      // P2: Capture active Weekly Rift Affixes & Daily Trial rules for this run!
+      this.activeRiftAffixes = Array.isArray(NS._activeRiftAffixes) && NS._activeRiftAffixes.length > 0
+        ? NS._activeRiftAffixes.slice()
+        : null;
+      this.activeDailyTrial = NS._activeDailyTrial || null;
+      NS._activeRiftAffixes = null;
+      NS._activeDailyTrial = null;
+      const riftAggInit = this._getActiveRiftAgg();
+      if (riftAggInit.startSeal > 0) {
+        this.resonanceCharge = Math.min(100, this.resonanceCharge + riftAggInit.startSeal);
+      }
 
       this.buffs = {
         lightBoost: 1.0,
@@ -159,9 +193,58 @@ window.AetherSpire = window.AetherSpire || {};
       this._initBoard();
       this._spawnAmbientMotes();
       this._bindUiEvents();
+      this._installStabilityWatchdog();
       this._syncActiveSlotLabel();
       this.startStage(this.chapterIndex || 0, this.stageIndex || 0, false);
       this._initTitleScreen();
+    }
+
+    _installStabilityWatchdog() {
+      if (this._watchdogInstalled) return;
+      this._watchdogInstalled = true;
+      this._busyStartedAt = 0;
+
+      const recoverStuckBattle = (reason) => {
+        try {
+          if (this.battleState === 'victory' || this.battleState === 'defeat' || this.battleState === 'story') return;
+          const hubOpen = this.dom.chapterModal && !this.dom.chapterModal.classList.contains('hidden');
+          const resOpen = this.dom.resultModal && !this.dom.resultModal.classList.contains('hidden');
+          if (hubOpen || resOpen || this.titleScreenActive) return;
+          this.busy = false;
+          this._busyStartedAt = 0;
+          this.battleState = 'player_turn';
+          if (this.board) {
+            this.board.cancelDrag();
+            this.board.inputEnabled = true;
+          }
+          if (this.dom.stageFrame) this.dom.stageFrame.classList.remove('enemy-charge-dim');
+          if (typeof this.log === 'function' && reason) {
+            this.log(`🛡 系統自動修復異常鎖定（${reason}），盤面已恢復可操作。`, 'muted');
+          }
+        } catch {}
+      };
+
+      window.addEventListener('error', (ev) => {
+        if (this.busy) recoverStuckBattle('指令例外恢復');
+      });
+      window.addEventListener('unhandledrejection', (ev) => {
+        if (this.busy) recoverStuckBattle('非同步流程恢復');
+      });
+      // Lightweight 3s watchdog: if a turn stays locked in 'resolving' or 'loading_wave' for >15s while visible, auto-unlock!
+      setInterval(() => {
+        if (document.hidden || this.titleScreenActive) return;
+        const hubOpen = this.dom.chapterModal && !this.dom.chapterModal.classList.contains('hidden');
+        if (hubOpen) return;
+        if (this.busy && (this.battleState === 'resolving' || this.battleState === 'loading_wave')) {
+          const now = Date.now();
+          if (!this._busyStartedAt) this._busyStartedAt = now;
+          else if (now - this._busyStartedAt > 15000) {
+            recoverStuckBattle('逾時自動解鎖');
+          }
+        } else {
+          this._busyStartedAt = 0;
+        }
+      }, 3000);
     }
 
     /* =====================================================================
@@ -1879,6 +1962,9 @@ window.AetherSpire = window.AetherSpire || {};
         onFormationTriggered: (fmEntry, clusterType) => {
           this._handleFormationTriggered(fmEntry, clusterType);
         },
+        onDragPreview: (preview) => {
+          this._updateLiveDragTacticalPill(preview);
+        },
         onFreeArrangeStateChange: (active, remainSec) => {
           this.dom.freeArrangeBar.classList.toggle('hidden', !active);
           if (active) {
@@ -1889,6 +1975,40 @@ window.AetherSpire = window.AetherSpire || {};
     }
 
     _bindUiEvents() {
+      // P1: Battle Speed (1x / 2x) & Fast Skill Cut-in toggle buttons
+      const speedBtn = document.getElementById('btn-battle-speed');
+      const syncSpeedBtn = () => {
+        if (!speedBtn) return;
+        const is2x = NS._battleSpeed === 2;
+        speedBtn.textContent = is2x ? '2×' : '1×';
+        speedBtn.classList.toggle('is-active-pill', is2x);
+      };
+      if (speedBtn) {
+        syncSpeedBtn();
+        speedBtn.addEventListener('click', () => {
+          NS._battleSpeed = NS._battleSpeed === 2 ? 1 : 2;
+          try { localStorage.setItem('aether_battle_speed', String(NS._battleSpeed)); } catch {}
+          syncSpeedBtn();
+          if (NS.sound) NS.sound.starClick();
+          NS.showToast(NS._battleSpeed === 2 ? '⚡ 已切換至 2× 極速戰鬥模式（不縮短轉珠時間）' : '✦ 已切換回 1× 標準戰鬥節奏', 'gold', 1900);
+        });
+      }
+      const fastSkBtn = document.getElementById('btn-fast-skill');
+      const syncFastSkBtn = () => {
+        if (!fastSkBtn) return;
+        fastSkBtn.classList.toggle('is-active-pill', !!NS._fastSkillMode);
+      };
+      if (fastSkBtn) {
+        syncFastSkBtn();
+        fastSkBtn.addEventListener('click', () => {
+          NS._fastSkillMode = !NS._fastSkillMode;
+          try { localStorage.setItem('aether_fast_skill', NS._fastSkillMode ? '1' : '0'); } catch {}
+          syncFastSkBtn();
+          if (NS.sound) NS.sound.starClick();
+          NS.showToast(NS._fastSkillMode ? '⚡ 已開啟「大招快顯模式」，連發技能零等待！' : '✦ 已恢復完整大招立繪演出', 'info', 1900);
+        });
+      }
+
       // Unlock Web Audio BGM & SFX reliably on first valid gesture (keeps trying if iOS rejects!)
       const unlockSfx = () => {
         if (NS.sound) NS.sound.init();
@@ -2859,6 +2979,16 @@ window.AetherSpire = window.AetherSpire || {};
       }
       NS.sound.starClick();
       if (this.board) this.board.cancelDrag();
+      // Abort any mid-flight combat animation & free battle VFX canvases when entering Hub!
+      if (this.busy && (this.battleState === 'resolving' || this.battleState === 'loading_wave')) {
+        this.stageRunId++;
+        this.busy = false;
+        this.battleState = 'player_turn';
+      }
+      if (this.stageEnvBg && typeof this.stageEnvBg.stop === 'function') this.stageEnvBg.stop();
+      if (NS.battleAmbient && typeof NS.battleAmbient._stopLoop === 'function') NS.battleAmbient._stopLoop();
+      if (this.bossTransformVfx && typeof this.bossTransformVfx.stop === 'function') this.bossTransformVfx.stop();
+      if (this.dom.stageFrame) this.dom.stageFrame.classList.remove('enemy-charge-dim');
       this.dom.skillModal.classList.add('hidden');
       this.dom.resultModal.classList.add('hidden');
       if (this.dom.bossWarningOverlay) this.dom.bossWarningOverlay.classList.add('hidden');
@@ -3864,7 +3994,7 @@ window.AetherSpire = window.AetherSpire || {};
               </div>
               <div class="gfc-face gfc-front">
                 <div class="gfc-art-box">
-                  <img src="${card.portrait}" alt="${card.name}" loading="eager" decoding="async" />
+                  <img src="${NS.getBattleAvatarUrl ? NS.getBattleAvatarUrl(card.portrait) : card.portrait}" alt="${card.name}" loading="eager" decoding="async" onerror="this.onerror=null;this.src='${card.portrait}'" />
                   <div class="gfc-top-badges">
                     ${NS.renderElementGemBadge(card.element, 'gfc-el-orb')}
                     ${isNew ? '<span class="gfc-badge-new">NEW!</span>' : '<span class="gfc-badge-dup">+1</span>'}
@@ -4747,7 +4877,7 @@ window.AetherSpire = window.AetherSpire || {};
         slotBtn.className = `tb-slot-btn rarity-${tier.key} ${isSelected ? 'is-selected-slot' : ''}`;
         slotBtn.innerHTML = `
           <div class="tbs-art">
-            <img src="${h.portrait}" alt="${h.shortName}" loading="lazy" decoding="async" />
+            <img src="${NS.getCardThumbUrl ? NS.getCardThumbUrl(h.portrait) : h.portrait}" alt="${h.shortName}" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='${h.portrait}'" />
             <span class="tbs-role">${roleTag}</span>
             ${NS.renderElementGemBadge(h.element, 'tbs-el')}
             ${h.evolved ? '<span class="evo-mini-tag">解放</span>' : ''}
@@ -5182,7 +5312,7 @@ window.AetherSpire = window.AetherSpire || {};
 
       this.dom.fusionTargetPreview.innerHTML = `
         <div class="ftp-head">
-          <img src="${targetHero.portrait}" alt="${targetHero.name}" loading="lazy" decoding="async" />
+          <img src="${NS.getBattleAvatarUrl ? NS.getBattleAvatarUrl(targetHero.portrait) : targetHero.portrait}" alt="${targetHero.name}" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='${targetHero.portrait}'" />
           <div>
             <div class="ftp-name">${NS.renderElementGemBadge(targetHero.element, 'el-chip')} ${targetHero.name}${targetHero.evolved ? ' <em class="evo-badge-inline">✦潛能解放</em>' : ''}</div>
             <div class="ftp-skill-name">主動技：${targetHero.skillName}（威力 +${curPow}%${nextPow > curPow ? ` → <b>+${nextPow}%</b>` : ''}）</div>
@@ -5231,7 +5361,7 @@ window.AetherSpire = window.AetherSpire || {};
             slotBtn.className = `fusion-tray-slot filled ${item.sameEl ? 'same-el' : ''}`;
             slotBtn.title = `點擊移除 1 張【${item.name}】`;
             slotBtn.innerHTML = `
-              <img src="${item.portrait}" alt="${item.name}" loading="lazy" decoding="async" />
+              <img src="${NS.getCardThumbUrl ? NS.getCardThumbUrl(item.portrait) : item.portrait}" alt="${item.name}" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='${item.portrait}'" />
               ${NS.renderElementGemBadge(item.element, 'fts-el')}
               <span class="fts-rm">✕</span>
             `;
@@ -5536,7 +5666,7 @@ window.AetherSpire = window.AetherSpire || {};
         el.style.setProperty('--rot', `${rot}deg`);
         el.style.zIndex = `${20 + idx}`;
         el.innerHTML = `
-          <img src="${sc.portrait}" alt="${sc.name}" loading="lazy" decoding="async" />
+          <img src="${NS.getCardThumbUrl ? NS.getCardThumbUrl(sc.portrait) : sc.portrait}" alt="${sc.name}" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='${sc.portrait}'" />
           ${NS.renderElementGemBadge(sc.element, 'fcm-el')}
           <span class="fcm-idx">${idx + 1}</span>
         `;
@@ -6072,11 +6202,21 @@ window.AetherSpire = window.AetherSpire || {};
       this.specialStageId = null;
       this.towerRun = {
         floor: 1,
-        maxFloors: NS.TOWER_MAX_FLOORS || 15,
+        maxFloors: NS.TOWER_MAX_FLOORS || 30,
         relics: [],
         phoenixUsed: false
       };
       this._startTowerFloor(1);
+    }
+
+    startBossRaidChallenge() {
+      if (!NS.BossRaidChallenge) return;
+      NS.SPECIAL_STAGES = NS.SPECIAL_STAGES || {};
+      NS.SPECIAL_STAGES.special_boss_raid_dummy = NS.BossRaidChallenge.buildRaidStage();
+      this.raidPeakTurnDmg = 0;
+      this._raidLastResult = null;
+      this.startSpecialStage('special_boss_raid_dummy');
+      if (NS.showToast) NS.showToast('🔥 星穹創世魔像 5 回合極限打樁開始！全開技能飆高傷！', 'gold', 2800);
     }
 
     _startTowerFloor(floorNum) {
@@ -6272,11 +6412,24 @@ window.AetherSpire = window.AetherSpire || {};
       this.turnCount = 1;
       this.maxComboRecord = 0;
       this.totalDamageDealt = 0;
+      this.raidPeakTurnDmg = 0;
+      this._raidLastResult = null;
       this.runExpGained = 0;
       this.runStonesGained = 0;
       this.runDroppedCards = [];
       this._syncLootHud();
       this.resonanceCharge = 35;
+      // P2: Capture active Weekly Rift Affixes & Daily Trial rules for this run!
+      this.activeRiftAffixes = Array.isArray(NS._activeRiftAffixes) && NS._activeRiftAffixes.length > 0
+        ? NS._activeRiftAffixes.slice()
+        : null;
+      this.activeDailyTrial = NS._activeDailyTrial || null;
+      NS._activeRiftAffixes = null;
+      NS._activeDailyTrial = null;
+      const riftAggInit = this._getActiveRiftAgg();
+      if (riftAggInit.startSeal > 0) {
+        this.resonanceCharge = Math.min(100, this.resonanceCharge + riftAggInit.startSeal);
+      }
       this.mechaOverdriveCharge = 0;
       this.fairyShieldPct = 0;
       this.partyStatuses = {};
@@ -6630,8 +6783,16 @@ window.AetherSpire = window.AetherSpire || {};
         : waveData.enemies;
       this.enemies = rawWaveEnemies.map((e) => {
         const inst = { ...e, maxHp: e.hp, alive: true };
-        if (NS.applyHighDiffScaling && !this.towerRun && !isTrainStage) {
+        if (NS.applyHighDiffScaling && !this.towerRun && !isTrainStage && !inst.isBonusSlime) {
           NS.applyHighDiffScaling(inst, this.chapterIndex, this.stageIndex, !!this.specialStageId);
+        }
+        const riftAggW = this._getActiveRiftAgg();
+        if (riftAggW.enemyHpMult > 1 && !inst.isBonusSlime) {
+          inst.hp = Math.round(inst.hp * riftAggW.enemyHpMult);
+          inst.maxHp = inst.hp;
+        }
+        if (riftAggW.enemyAtkMult > 1 && !inst.isBonusSlime) {
+          inst.atk = Math.round(inst.atk * riftAggW.enemyAtkMult);
         }
         inst._phase1MaxHp = inst.maxHp;
         inst._phase1Atk = inst.atk;
@@ -6640,9 +6801,27 @@ window.AetherSpire = window.AetherSpire || {};
         if (relicAgg.startEnemyDelay > 0) {
           inst.cd = Math.max(1, (inst.cd || inst.cdMax || 2) + relicAgg.startEnemyDelay);
         }
+        if (index === 0 && riftAggW.partyCdReduce > 0 && Array.isArray(this.heroes)) {
+          this.heroes.forEach((h) => { if (h && h.cd > 0) h.cd = Math.max(0, h.cd - riftAggW.partyCdReduce); });
+        }
         inst.expReward = NS.getEnemyExpReward(inst, this.chapterIndex, this.stageIndex);
         return inst;
       });
+      // P2: Preemptive Board Convert (先制轉珠) when an enemy arrives with preemptiveConvert!
+      const preConvEnemy = this.enemies.find((e) => e && e.alive && e.preemptiveConvert);
+      if (preConvEnemy && this.board && typeof this.board.transformOrbs === 'function') {
+        const pc = preConvEnemy.preemptiveConvert;
+        let rem = pc.count || 4;
+        this.board.transformOrbs(
+          (orb) => {
+            if (rem > 0 && orb && orb.type === pc.fromEl) { rem--; return true; }
+            return false;
+          },
+          (orb) => { orb.type = pc.toEl || 'fire'; }
+        );
+        if (NS.showToast && pc.msg) NS.showToast(pc.msg, 'warn', 2600);
+        if (pc.msg) this.log(pc.msg, 'danger');
+      }
       this.selectedEnemyId = this.enemies[0].id;
       this._renderBattleTacticalRibbon();
 
@@ -6790,6 +6969,22 @@ window.AetherSpire = window.AetherSpire || {};
       });
     }
 
+    _getActiveRiftAgg() {
+      const out = { partyCdReduce: 0, enemyHpMult: 1, enemyAtkMult: 1, moveTimeMod: 0, comboBonus: 0, atkMult: 1, startSeal: 0 };
+      if (!Array.isArray(this.activeRiftAffixes)) return out;
+      for (const a of this.activeRiftAffixes) {
+        if (!a) continue;
+        if (a.partyCdReduce) out.partyCdReduce += a.partyCdReduce;
+        if (a.enemyHpMult) out.enemyHpMult *= a.enemyHpMult;
+        if (a.enemyAtkMult) out.enemyAtkMult *= a.enemyAtkMult;
+        if (a.moveTimeMod) out.moveTimeMod += a.moveTimeMod;
+        if (a.comboBonus) out.comboBonus += a.comboBonus;
+        if (a.atkMult) out.atkMult *= a.atkMult;
+        if (a.startSeal) out.startSeal += a.startSeal;
+      }
+      return out;
+    }
+
     _renderBattleTacticalRibbon() {
       const box = this.dom && this.dom.battleTacticalRibbon;
       if (!box) return;
@@ -6798,15 +6993,24 @@ window.AetherSpire = window.AetherSpire || {};
       const isHighDiff = !this.specialStageId && this.chapterIndex >= 4;
       const archList = (this.partyArchetypes && this.partyArchetypes.active) || [];
 
+      const riftNames = Array.isArray(this.activeRiftAffixes) && this.activeRiftAffixes.length > 0
+        ? this.activeRiftAffixes.map((a) => a.name).join('・')
+        : '';
       const envHtml = this.towerRun
-        ? `<span class="env-rule-pill is-high-diff"><b>星穹塔 ${this.towerRun.floor}/${this.towerRun.maxFloors || 15}F</b>・遺物${this.towerRun.relics.length}</span>`
-        : (this.currentStage && this.currentStage.isTraining)
-          ? `<span class="env-rule-pill is-high-diff"><b>練習場</b>・累計傷 ${Number(this.totalDamageDealt || 0).toLocaleString()}</span>`
-          : this.specialStageId
-            ? `<span class="env-rule-pill is-high-diff"><b>秘境</b>・${this.currentStage ? this.currentStage.shortTitle : '試煉'}</span>`
-            : env
-              ? `<span class="env-rule-pill ${isHighDiff ? 'is-high-diff' : ''}" title="${env.name}：${env.desc}"><b>${env.name}</b> ${env.short}</span>`
-              : '';
+        ? `<span class="env-rule-pill is-high-diff"><b>星穹塔 ${this.towerRun.floor}/${this.towerRun.maxFloors || 30}F</b>・遺物${this.towerRun.relics.length}</span>`
+        : (this.currentStage && this.currentStage.isRaidDummy)
+          ? `<span class="env-rule-pill is-high-diff"><b>🔥極限打樁 ${Math.min(this.currentStage.maxRaidTurns || 5, this.turnCount)}/${this.currentStage.maxRaidTurns || 5}T</b>・累計 ${Number(this.totalDamageDealt || 0).toLocaleString()}</span>`
+          : riftNames
+          ? `<span class="env-rule-pill is-high-diff" title="${this.activeRiftAffixes.map((a) => `【${a.name}】${a.desc}`).join(' ／ ')}"><b>⚡每週裂隙</b> ${riftNames}</span>`
+          : this.activeDailyTrial
+            ? `<span class="env-rule-pill is-high-diff" title="${this.activeDailyTrial.title}：對應屬性 +35% 攻＋必遇黃金魂石史萊姆！"><b>📅${this.activeDailyTrial.short}</b> 必出魂石怪</span>`
+            : (this.currentStage && this.currentStage.isTraining)
+              ? `<span class="env-rule-pill is-high-diff"><b>練習場</b>・累計傷 ${Number(this.totalDamageDealt || 0).toLocaleString()}</span>`
+              : this.specialStageId
+                ? `<span class="env-rule-pill is-high-diff"><b>秘境</b>・${this.currentStage ? this.currentStage.shortTitle : '試煉'}</span>`
+                : env
+                  ? `<span class="env-rule-pill ${isHighDiff ? 'is-high-diff' : ''}" title="${env.name}：${env.desc}"><b>${env.name}</b> ${env.short}</span>`
+                  : '';
 
       const craftAggForRibbon = this.armedCraftAgg || (NS.computeArmedCraftAggregate ? NS.computeArmedCraftAggregate(this.teamCrafts) : { count: 0, summaryParts: [] });
       const craftRibbonHtml = craftAggForRibbon.count > 0
@@ -6844,6 +7048,67 @@ window.AetherSpire = window.AetherSpire || {};
         : '');
 
       box.innerHTML = `<div class="btr-left">${envHtml}</div><div class="btr-right">${archHtml}</div>`;
+    }
+
+    _updateLiveDragTacticalPill(preview) {
+      const pill = document.getElementById('live-drag-tactical-pill');
+      if (!pill) return;
+      if (!preview) {
+        pill.classList.add('hidden');
+        pill.classList.remove('is-met', 'is-warn');
+        return;
+      }
+      const extraC = ((this.partyStatuses && this.partyStatuses.combo_add && this.partyStatuses.combo_add.turns > 0) ? (this.partyStatuses.combo_add.value || 2) : 0)
+        + ((this.armedCraftAgg && this.armedCraftAgg.comboBonus) || 0)
+        + ((this.buffs && this.buffs.bonusCombo) || 0)
+        + ((this._getTowerRelicAgg && this._getTowerRelicAgg().baseComboBonus) || 0);
+      const estC = preview.combo > 0 ? (preview.combo + extraC) : 0;
+      const aliveEnemies = (this.enemies || []).filter((e) => e && e.alive);
+      const targetEnemy = aliveEnemies.find((e) => e.id === this.selectedEnemyId && e.shield)
+        || aliveEnemies.find((e) => e.shield)
+        || aliveEnemies[0];
+      const sh = targetEnemy && targetEnemy.shield;
+
+      let met = false;
+      let labelHtml = `<span class="ldp-c">預計 <b>${estC}C</b></span>`;
+      const elZh = { water: '水', fire: '火', wood: '木', light: '光', dark: '暗', heart: '心' };
+
+      if (sh) {
+        if (sh.type === 'combo' || sh.type === 'monochrome') {
+          const req = sh.minCombo || 5;
+          met = estC >= req;
+          labelHtml = `<span class="ldp-c">${sh.type === 'monochrome' ? '黑白' : '連擊'} <b>${estC}/${req}C</b></span><span class="ldp-tag">${met ? '✓ 破盾' : '未達標'}</span>`;
+        } else if (sh.type === 'clear_all_el') {
+          const rem = preview.remainingByEl[sh.element] || 0;
+          met = rem === 0 && (preview.matchedElements.has(sh.element) || estC > 0);
+          const zh = elZh[sh.element] || sh.element;
+          labelHtml = `<span class="ldp-c">${estC}C · 殘${zh} <b>${rem}</b></span><span class="ldp-tag">${met ? '✓ 全消破盾' : '未清完'}</span>`;
+        } else if (sh.type === 'elements' && Array.isArray(sh.elements)) {
+          const need = sh.elements;
+          const got = need.filter((el) => preview.matchedElements.has(el));
+          met = got.length >= need.length;
+          const dots = need.map((el) => `<em class="ldp-el el-${el} ${preview.matchedElements.has(el) ? 'is-ok' : ''}">${elZh[el] || el}</em>`).join('');
+          labelHtml = `<span class="ldp-c">${estC}C</span><span class="ldp-els">${dots}</span><span class="ldp-tag">${met ? '✓ 破盾' : `${got.length}/${need.length}`}</span>`;
+        } else if (sh.type === 'enhanced') {
+          met = preview.hasEnhanced;
+          labelHtml = `<span class="ldp-c">${estC}C · 強化珠</span><span class="ldp-tag">${met ? '✓ 破盾' : '未含(+)'}</span>`;
+        } else if (sh.type === 'puzzle') {
+          met = preview.puzzleSolved;
+          labelHtml = `<span class="ldp-c">${estC}C · 拼圖框</span><span class="ldp-tag">${met ? '✓ 拼圖破解' : '未填滿'}</span>`;
+        } else if (sh.type === 'forbid_element') {
+          const bad = preview.matchedElements.has(sh.element);
+          met = estC > 0 && !bad;
+          const zh = elZh[sh.element] || sh.element;
+          labelHtml = `<span class="ldp-c">${estC}C · 禁消${zh}</span><span class="ldp-tag">${bad ? '✕ 違規' : (estC > 0 ? '✓ 安全' : '準備中')}</span>`;
+        }
+      } else {
+        met = estC >= 6;
+      }
+
+      pill.innerHTML = labelHtml;
+      pill.classList.remove('hidden');
+      pill.classList.toggle('is-met', met);
+      pill.classList.toggle('is-warn', !!sh && !met);
     }
 
     _renderEnemies() {
@@ -6901,11 +7166,15 @@ window.AetherSpire = window.AetherSpire || {};
         const targetMark = isTarget ? '<span class="eo-target-dot" title="已鎖定目標">◎</span>' : '';
         const frenzyBadge = enemy.inPhase2
           ? '<span class="eo-berserk-badge" title="魔王發狂二階段：血量與攻防全面暴走！">狂暴</span>'
-          : enemy.isMiniBoss
-            ? '<span class="eo-miniboss-badge" title="章節守門小魔王：鎮守第 10 關前的高階強敵！">小魔王</span>'
-            : enemy.isSoloGiant
-              ? '<span class="eo-giant-badge" title="大型單體巨獸：持有專屬破盾機制！">巨獸</span>'
-              : '';
+          : enemy.isBonusSlime
+            ? `<span class="eo-giant-badge" title="稀有亂入寶藏怪：${enemy.fleeTurns || 1} 回合後逃跑，擊破必得魂石與魔法石！">逃跑${enemy.fleeTurns || 1}T</span>`
+            : enemy.soulLinkGroup
+              ? '<span class="eo-miniboss-badge" title="同生共死雙子：須同回合雙殺，否則存活同伴會復活對方！">同生共死</span>'
+              : enemy.isMiniBoss
+                ? '<span class="eo-miniboss-badge" title="章節守門小魔王：鎮守第 10 關前的高階強敵！">小魔王</span>'
+                : enemy.isSoloGiant
+                  ? '<span class="eo-giant-badge" title="大型單體巨獸：持有專屬破盾機制！">巨獸</span>'
+                  : '';
         const shieldHint = enemy.shield
           ? `<div class="ed-icon-chip is-skill-chip is-tos-img-chip" title="${enemy.shield.label}：${enemy.shield.desc || ''}">${typeof NS.renderTosShieldIcon === 'function' ? NS.renderTosShieldIcon(enemy.shield) : '🛡'}</div>`
           : '';
@@ -6936,6 +7205,13 @@ window.AetherSpire = window.AetherSpire || {};
         const shieldAuraHtml = (enemy.shield && typeof NS.renderTosShieldAura === 'function')
           ? NS.renderTosShieldAura(enemy.shield, enemy.element)
           : '';
+        // P1: Wire Enemy Intent Forecast badge right below CD!
+        const lockedNow = this.board ? this.board.countLockedOrbs() : 0;
+        const curRed = Math.min(0.65, (this.buffs && this.buffs.damageReduction) || 0);
+        const intent = (typeof NS.computeEnemyIntent === 'function') ? NS.computeEnemyIntent(enemy, lockedNow, curRed) : null;
+        const intentHtml = intent
+          ? `<div class="enemy-intent-pill is-${intent.kind} ${intent.urgent ? 'is-urgent' : ''}" title="${intent.tooltip}">${intent.kind === 'charge' ? '⚡' : intent.kind === 'strike_disrupt' ? '⚠' : intent.urgent ? '⚔' : '⏳'} ${intent.short}${intent.breakHint ? ` · <b>${intent.breakHint}</b>` : ''}</div>`
+          : '';
 
         fig.innerHTML = `
           <div class="enemy-sprite-stage">
@@ -6958,6 +7234,7 @@ window.AetherSpire = window.AetherSpire || {};
               <div class="enemy-cd-float ${enemy.cd <= 1 ? 'danger' : ''} ${enemy.inPhase2 ? 'is-frenzy-cd' : ''}" title="${enemy.name}・行動倒數 CD ${enemy.cd}">
                 ${targetMark}${frenzyBadge}<span class="ecf-txt">CD ${enemy.cd}</span>
               </div>
+              ${intentHtml}
               ${rightSkillRack}
             </div>
             <div class="enemy-slim-hp-track ${enemy.inPhase2 ? 'is-phase2' : ''}" title="${enemy.name} HP：${enemy.hp.toLocaleString()} / ${enemy.maxHp.toLocaleString()}">
@@ -7768,6 +8045,14 @@ window.AetherSpire = window.AetherSpire || {};
     }
 
     async _playSkillCutIn(hero, chosenSkillName) {
+      // P1 Fast Skill Mode: crisp 220ms floating banner + SFX without long fullscreen cut-in pause!
+      if (NS._fastSkillMode) {
+        if (NS.sound) NS.sound.skillCast();
+        const skTitle = chosenSkillName || hero.skillName || '主動技發動';
+        NS.showToast(`⚡ ${hero.shortName || hero.name} 發動【${skTitle}】！`, 'gold', 1500);
+        await sleep(220, true);
+        return;
+      }
       const elMeta = NS.ELEMENTS[hero.element] || { name: '光', color: '#facc15' };
       const tier = NS.getCardRarityTier(hero, hero.evolved);
       const isBlackGold = tier.key === 'blackgold';
@@ -9192,9 +9477,10 @@ window.AetherSpire = window.AetherSpire || {};
        Combat Resolution (Supports Combo & Enhanced Shields!)
        ======================================================= */
     _syncMoveTimeUi() {
+      const riftAggT = this._getActiveRiftAgg ? this._getActiveRiftAgg() : { moveTimeMod: 0 };
       const effective = Math.max(
         4.0,
-        (this.baseTeamMoveTime || 10.0) - (this.buffs.timePenalty || 0) + (this.buffs.timeBonus || 0)
+        (this.baseTeamMoveTime || 10.0) - (this.buffs.timePenalty || 0) + (this.buffs.timeBonus || 0) + (riftAggT.moveTimeMod || 0)
       );
       this.board.moveTimeMax = effective;
       const suffix =
@@ -9324,7 +9610,8 @@ window.AetherSpire = window.AetherSpire || {};
         ? (this.partyStatuses.combo_add.value || 2)
         : 0;
       const craftAggCombo = (this.armedCraftAgg && this.armedCraftAgg.comboBonus) || 0;
-      const extraCombo = (relicAgg.baseComboBonus || 0) + statusComboAdd + craftAggCombo + (this.buffs.bonusCombo || 0);
+      const riftAggB = this._getActiveRiftAgg ? this._getActiveRiftAgg() : { comboBonus: 0, atkMult: 1 };
+      const extraCombo = (relicAgg.baseComboBonus || 0) + statusComboAdd + craftAggCombo + (this.buffs.bonusCombo || 0) + (riftAggB.comboBonus || 0);
       const totalCombo = rawTotalCombo > 0 ? rawTotalCombo + extraCombo : 0;
       if (rawTotalCombo > 0 && extraCombo > 0) {
         this.maxComboRecord = Math.max(this.maxComboRecord, totalCombo);
@@ -9376,7 +9663,10 @@ window.AetherSpire = window.AetherSpire || {};
         // Dynamic Dual Leader Attack Multipliers (incl. raceBoost + Dual Leader Synergy!)
         const dualFx = this.dualLeaderFx || this._getActiveLeaderEffects();
         const calcLeaderAtkMult = (heroEl, heroRace = '') => {
-          let mult = dualFx.dualAtkMult || 1.0;
+          let mult = (dualFx.dualAtkMult || 1.0) * (riftAggB.atkMult || 1.0);
+          if (this.activeDailyTrial && this.activeDailyTrial.el === heroEl) {
+            mult *= 1.35;
+          }
           const cleanRace = String(heroRace || '').replace(/類|族/g, '');
           [this.heroes[0]?.leaderRule, this.heroes[5]?.leaderRule].forEach((r) => {
             if (!r) return;
@@ -9766,6 +10056,17 @@ window.AetherSpire = window.AetherSpire || {};
                 const expGain = target.expReward || 80;
                 this._spawnFloatingText(enemyCard || this.dom.enemiesArea, `+${expGain} EXP`, 'exp-gain');
                 this.awardPartyExp(expGain, target.name);
+                if (target.isBonusSlime) {
+                  this.magicStones = (this.magicStones || 0) + 1;
+                  this.runStonesGained = (this.runStonesGained || 0) + 1;
+                  this._saveMagicStones();
+                  if (NS.CardAscension) {
+                    NS.CardAscension.addStones(1);
+                    NS.CardAscension.addCraftMats(1);
+                  }
+                  if (NS.showToast) NS.showToast('💰 擊破黃金魂石史萊姆！獲得 昇華魂石+1・龍刻熔石+1・魔法石+1！', 'gold', 3200);
+                  this.log('💰 【寶藏擊破】捕獲黃金魂石史萊姆！額外獲得 昇華魂石 +1、龍刻熔石 +1、魔法石 +1！', 'gold');
+                }
                 this._tryDropEnemyCard(target, enemyCard || this.dom.enemiesArea);
               }
             }
@@ -9898,6 +10199,45 @@ window.AetherSpire = window.AetherSpire || {};
       this._renderBuffs();
 
       if (runId !== this.stageRunId) return;
+      // P3: 5-Turn Boss Raid Dummy tracking & completion
+      if (this.currentStage && this.currentStage.isRaidDummy) {
+        this.raidPeakTurnDmg = Math.max(this.raidPeakTurnDmg || 0, this._turnTotalDmg || 0);
+        // Keep immortal dummy healthy while tracking full cumulative damage!
+        this.enemies.forEach((e) => {
+          if (e && e.isRaidDummy) {
+            e.alive = true;
+            e.hp = e.maxHp;
+            e.cd = 99;
+          }
+        });
+        this._renderEnemies();
+        this._renderBattleTacticalRibbon();
+        const maxT = this.currentStage.maxRaidTurns || 5;
+        if (this.turnCount >= maxT) {
+          if (NS.BossRaidChallenge) {
+            this._raidLastResult = NS.BossRaidChallenge.recordAndReward(this, this.totalDamageDealt, this.raidPeakTurnDmg);
+            const rr = this._raidLastResult;
+            if (NS.showToast) {
+              NS.showToast(`🏆 打樁結算【${rr.tier.label}】總傷 ${rr.dmg.toLocaleString()}${rr.isNewRecord ? ' (新紀錄!!)' : ''}`, 'gold', 3600);
+            }
+          }
+          if (NS.sound && typeof NS.sound.bossVictoryFanfare === 'function') NS.sound.bossVictoryFanfare();
+          else if (NS.sound) NS.sound.victory();
+          await sleep(520);
+          if (runId !== this.stageRunId) return;
+          this._showResultModal(true);
+          return;
+        }
+        // Advance cleanly to next raid turn without lethal enemy hit!
+        this.turnCount++;
+        this.dom.statTurn.textContent = `${this.turnCount}`;
+        this._renderBattleTacticalRibbon();
+        this.busy = false;
+        this.battleState = 'player_turn';
+        this.board.inputEnabled = true;
+        return;
+      }
+
       if (this.enemies.every((e) => !e.alive)) {
         const hadBoss = this.enemies.some((e) => e.isBoss || e.isHellBoss);
         await sleep(hadBoss ? 1150 : 780);
@@ -10031,6 +10371,43 @@ window.AetherSpire = window.AetherSpire || {};
       const lockedCount = this.board.countLockedOrbs();
       const relicAgg = this._getTowerRelicAgg();
       const dmgRed = Math.min(0.75, (this.buffs.damageReduction || 0) + (relicAgg.dmgRed || 0) + ((this.armedCraftAgg && this.armedCraftAgg.dmgRed) || 0) + ((this.dualLeaderFx && this.dualLeaderFx.dmgRedBonus) || 0));
+
+      // P2: Soul-Link Twins Resurrection check (同生共死雙子：若只殺一體，活著的同伴會立刻復活對方！)
+      const livingTwinGroups = new Set(this.enemies.filter((e) => e && e.alive && e.soulLinkGroup).map((e) => e.soulLinkGroup));
+      let twinRevived = false;
+      for (const e of this.enemies) {
+        if (e && !e.alive && e.soulLinkGroup && livingTwinGroups.has(e.soulLinkGroup)) {
+          e.alive = true;
+          e.hp = Math.max(1, Math.round((e.maxHp || 10000) * 0.5));
+          e.cd = e.cdMax || 2;
+          twinRevived = true;
+        }
+      }
+      if (twinRevived) {
+        if (NS.sound) NS.sound.heal();
+        if (NS.showToast) NS.showToast('⛓ 同生共死雙子共鳴！陣亡同伴復活至 50% HP（須同回合雙殺）！', 'warn', 3000);
+        this.log('⛓ 【同生共死】未於同回合同時擊殺雙子，存活同伴已使對方復活至 50% HP！', 'danger');
+        this._renderEnemies();
+        await sleep(360);
+        if (runId !== this.stageRunId) return;
+      }
+
+      // P2: Golden Bonus Slime flee timer!
+      for (const e of this.enemies) {
+        if (e && e.alive && e.isBonusSlime) {
+          e.fleeTurns = (e.fleeTurns || 1) - 1;
+          if (e.fleeTurns <= 0) {
+            e.alive = false;
+            if (NS.showToast) NS.showToast('💨 黃金魂石史萊姆逃跑了！下次加快連擊擊破！', 'info', 2400);
+            this.log('💨 黃金魂石史萊姆趁亂溜走了！', 'muted');
+            this._renderEnemies();
+            if (this.enemies.every((x) => !x.alive)) {
+              await this._handleWaveCleared();
+              return;
+            }
+          }
+        }
+      }
 
       let actedEnemies = 0;
       let prevWasBoss = false;
@@ -10554,6 +10931,7 @@ window.AetherSpire = window.AetherSpire || {};
     }
 
     async _handleWaveCleared() {
+      const runId = this.stageRunId;
       const st = this.currentStage;
       if (this.waveIndex + 1 < st.waves.length) {
         const nextWave = st.waves[this.waveIndex + 1];
@@ -10568,16 +10946,23 @@ window.AetherSpire = window.AetherSpire || {};
           'gold'
         );
         await this._playDungeonAdvanceTransition(this.waveIndex + 1);
+        if (runId !== this.stageRunId) return;
         await this.loadWave(this.waveIndex + 1);
       } else {
-        // Endless Aether Spire (無盡星穹塔 15 層 Roguelike) Progression & 3-Choice Relic Draft!
+        // Endless Aether Spire (無盡星穹塔 30 層 Roguelike) Progression & 3-Choice Relic Draft!
         if (this.towerRun && st.isTowerFloor) {
           const clearedFloor = this.towerRun.floor || 1;
-          const maxF = this.towerRun.maxFloors || 15;
+          const maxF = this.towerRun.maxFloors || NS.TOWER_MAX_FLOORS || 30;
           const clearBonus = st.clearExp || 800;
           const stoneReward = st.floorStones || 2;
           this.runStonesGained = stoneReward;
           this.magicStones += stoneReward;
+          if (clearedFloor % 5 === 0 && NS.CardAscension) {
+            const extraMats = clearedFloor >= 25 ? 5 : clearedFloor >= 15 ? 3 : 2;
+            NS.CardAscension.addStones(extraMats);
+            NS.CardAscension.addCraftMats(extraMats);
+            if (NS.showToast) NS.showToast(`🗼 突破星穹塔第 ${clearedFloor} 層魔王！加贈 昇華魂石+${extraMats}・龍刻熔石+${extraMats}！`, 'gold', 3000);
+          }
           if (clearedFloor > (this.towerBestFloor || 0)) {
             this.towerBestFloor = clearedFloor;
           }
@@ -11070,11 +11455,51 @@ window.AetherSpire = window.AetherSpire || {};
           this.dom.resultSubtitle.textContent = '';
           this.dom.resultSubtitle.classList.add('hidden');
         } else {
-          this.dom.resultSubtitle.textContent = '別氣餒！可先返回世界地圖或前往背包強化融合隊伍、調整編隊後再戰！';
+          // P1 Smart Contextual Defeat Diagnosis
+          const killer = (this.enemies || []).find((e) => e && e.alive && e.shield) || (this.enemies || []).find((e) => e && e.alive);
+          let diag = '可前往「背包融合／昇華突破」提升隊伍戰力，或點選敵人查看護盾對策後再戰！';
+          if (killer && killer.shield) {
+            const s = killer.shield;
+            if (s.type === 'combo' || s.type === 'monochrome') {
+              diag = `💡 戰術提示：【${killer.name}】持有「${s.label}」，建議拖曳時觀察盤面上方達標徽章，並搭配加康主動技或角色珠破盾！`;
+            } else if (s.type === 'clear_all_el') {
+              diag = `💡 戰術提示：【${killer.name}】持有「${s.label}」，轉珠時注意盤面上方殘珠計數歸 0 即可一舉破防！`;
+            } else if (s.type === 'puzzle') {
+              diag = `💡 戰術提示：【${killer.name}】持有「${s.label}」，可開啟轉珠/轉色技填滿發光拼圖框破防！`;
+            } else {
+              diag = `💡 戰術提示：【${killer.name}】持有「${s.label}」，建議調整對應破盾隊員或昇華強化後再挑戰！`;
+            }
+          }
+          this.dom.resultSubtitle.textContent = diag;
           this.dom.resultSubtitle.classList.remove('hidden');
         }
       }
-      this.dom.resultStats.innerHTML = `
+      if (this.currentStage && this.currentStage.isRaidDummy && this._raidLastResult) {
+        const rr = this._raidLastResult;
+        this.dom.resultTitle.textContent = `星穹魔像打樁・${rr.tier.label}`;
+        this.dom.resultSubtitle.textContent = rr.alreadyClaimedThisWeek
+          ? `${rr.isNewRecord ? '👑 刷新個人歷史新高紀錄！' : '本週段位獎已領取，可持續調校隊伍挑戰 EX 創世級！'}`
+          : `🎁 本週首次段位獎勵：魔法石 +${rr.magic}・昇華魂石 +${rr.stones}・龍刻熔石 +${rr.craftMats}`;
+        this.dom.resultSubtitle.classList.remove('hidden');
+        this.dom.resultStats.innerHTML = `
+          <div class="rs-card">
+            <div class="rs-ico-wrap"><img class="rs-ico-img" src="assets/victory_ui/vic_ico_crossed_swords.webp?v=20261227_92" alt="" draggable="false" loading="lazy" decoding="async" /></div>
+            <span class="rs-lbl">5回合總傷</span>
+            <b>${rr.dmg.toLocaleString()}</b>
+          </div>
+          <div class="rs-card">
+            <div class="rs-ico-wrap"><img class="rs-ico-img" src="assets/victory_ui/vic_ico_lightning.webp?v=20261227_92" alt="" draggable="false" loading="lazy" decoding="async" /></div>
+            <span class="rs-lbl">單回合極限</span>
+            <b>${rr.peak.toLocaleString()}</b>
+          </div>
+          <div class="rs-card">
+            <div class="rs-ico-wrap"><img class="rs-ico-img" src="assets/victory_ui/vic_ico_diamond.webp?v=20261227_92" alt="" draggable="false" loading="lazy" decoding="async" /></div>
+            <span class="rs-lbl">綜合評等</span>
+            <b>${rr.tier.label}</b>
+          </div>
+        `;
+      } else {
+        this.dom.resultStats.innerHTML = `
         <div class="rs-card">
           <div class="rs-ico-wrap"><img class="rs-ico-img" src="assets/victory_ui/vic_ico_crossed_swords.webp?v=20261227_92" alt="" draggable="false" loading="lazy" decoding="async" /></div>
           <span class="rs-lbl">通關回合</span>
@@ -11091,6 +11516,7 @@ window.AetherSpire = window.AetherSpire || {};
           <b>+${this.runExpGained.toLocaleString()}${isVictory && this.runStonesGained > 0 ? `・+${this.runStonesGained}石` : ''}</b>
         </div>
       `;
+      }
       // Stage C: 3-Star Challenge Evaluation & First-Time Star Milestone Magic Stones!
       if (isVictory && !this.towerRun && st && st.id) {
         this._loadStageStars();

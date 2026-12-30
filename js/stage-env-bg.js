@@ -473,6 +473,19 @@ window.AetherSpire = window.AetherSpire || {};
       }));
     }
 
+    stop() {
+      if (this.rafId) {
+        cancelAnimationFrame(this.rafId);
+        this.rafId = null;
+      }
+      if (this.canvas) {
+        this.canvas.width = 1;
+        this.canvas.height = 1;
+        this.w = 0;
+        this.h = 0;
+      }
+    }
+
     _ensureLoop() {
       if (this.rafId || !this.ctx) return;
       const isMobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent || '') || (window.innerWidth || 999) <= 520;
@@ -485,10 +498,34 @@ window.AetherSpire = window.AetherSpire || {};
         }
         return;
       }
+      if (!this._visBound) {
+        this._visBound = true;
+        document.addEventListener('visibilitychange', () => {
+          if (document.hidden) {
+            if (this.rafId) {
+              cancelAnimationFrame(this.rafId);
+              this.rafId = null;
+            }
+          } else if (this.rootEl && !this.rafId) {
+            const stage = document.getElementById('stage-frame');
+            if (stage && !stage.classList.contains('hidden')) {
+              this._ensureLoop();
+            }
+          }
+        });
+      }
+      if (!this.w || !this.h) {
+        try { if (typeof this.resize === 'function') this.resize(); } catch {}
+      }
       this.lastTs = performance.now();
       const step = (now) => {
-        if (!this.ctx || !this.rootEl) {
+        if (!this.ctx || !this.rootEl || document.hidden) {
           this.rafId = null;
+          return;
+        }
+        const stage = document.getElementById('stage-frame');
+        if (stage && stage.classList.contains('hidden')) {
+          this.stop();
           return;
         }
         const dt = Math.min(0.05, Math.max(0.008, (now - this.lastTs) / 1000));

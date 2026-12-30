@@ -34,7 +34,8 @@ window.AetherSpire = window.AetherSpire || {};
   }
 
   function sleep(ms) {
-    return new Promise((res) => setTimeout(res, ms));
+    const scale = (NS._battleSpeed === 2 && ms >= 35) ? 0.56 : 1;
+    return new Promise((res) => setTimeout(res, Math.max(16, Math.round(ms * scale))));
   }
 
   class RunestoneBoard {
@@ -109,6 +110,7 @@ window.AetherSpire = window.AetherSpire || {};
       this.onPuzzleSolved = opts.onPuzzleSolved || (() => {});
       this.onColumnAmeliorated = opts.onColumnAmeliorated || (() => {});
       this.onFormationTriggered = opts.onFormationTriggered || (() => {});
+      this.onDragPreview = opts.onDragPreview || (() => {});
 
       this._bindPointerEvents();
     }
@@ -803,6 +805,9 @@ window.AetherSpire = window.AetherSpire || {};
         if (this.trailPoints.length > 26) this.trailPoints.shift();
         this._updateTrailSvg();
         NS.sound.swap(this.dragSwapCount);
+        if (typeof this.onDragPreview === 'function') {
+          this.onDragPreview(this._computeLivePreview());
+        }
 
         // 🔥 灼熱燃燒珠: 滑過立刻扣除 10% HP (逼你繞路!)
         if (swappedOrb.burning) {
@@ -941,6 +946,7 @@ window.AetherSpire = window.AetherSpire || {};
       this._hideGhostOrb();
       this.trailPoints = [];
       this._updateTrailSvg();
+      if (typeof this.onDragPreview === 'function') this.onDragPreview(null);
 
       const moved = this.dragMoved;
       const elapsedSec = this.dragFirstSwapTs > 0
@@ -1000,6 +1006,7 @@ window.AetherSpire = window.AetherSpire || {};
       this.dragCurCell = null;
       this.trailPoints = [];
       this._updateTrailSvg();
+      if (typeof this.onDragPreview === 'function') this.onDragPreview(null);
       if (this.freeArrangeActive) {
         this.freeArrangeActive = false;
         this.boardEl.classList.remove('free-arrange-mode');
@@ -1031,6 +1038,44 @@ window.AetherSpire = window.AetherSpire || {};
     /* =======================================================
        Match-3 Connected Cluster Finder (Tower of Saviors style)
        ======================================================= */
+    _computeLivePreview() {
+      const clusters = this.findMatchClusters(this.grid);
+      const matchedSet = new Set();
+      const matchedElements = new Set();
+      let hasEnhanced = false;
+      let puzzleSolved = false;
+      for (const cl of clusters) {
+        if (cl.type !== 'heart') matchedElements.add(cl.type);
+        const cSet = this.activePuzzle ? new Set() : null;
+        for (const p of cl.cells) {
+          const k = `${p.r},${p.c}`;
+          matchedSet.add(k);
+          if (cSet) cSet.add(k);
+          const o = this.grid[p.r][p.c];
+          if (o && o.enhanced) hasEnhanced = true;
+        }
+        if (cSet && this.activePuzzle && !puzzleSolved) {
+          puzzleSolved = this.activePuzzle.cells.every(([pr, pc]) => cSet.has(`${pr},${pc}`));
+        }
+      }
+      const remainingByEl = { water: 0, fire: 0, wood: 0, light: 0, dark: 0, heart: 0 };
+      for (let r = 0; r < this.rows; r++) {
+        for (let c = 0; c < this.cols; c++) {
+          const o = this.grid[r][c];
+          if (o && o.type in remainingByEl && !matchedSet.has(`${r},${c}`)) {
+            remainingByEl[o.type]++;
+          }
+        }
+      }
+      return {
+        combo: clusters.length,
+        matchedElements,
+        hasEnhanced,
+        remainingByEl,
+        puzzleSolved
+      };
+    }
+
     findMatchClusters(gridObj = this.grid) {
       const matched = Array.from({ length: this.rows }, () => Array(this.cols).fill(false));
 

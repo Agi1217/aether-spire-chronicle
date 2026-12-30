@@ -7,7 +7,7 @@
 window.AetherSpire = window.AetherSpire || {};
 
 (function (NS) {
-  NS.TOWER_MAX_FLOORS = 15;
+  NS.TOWER_MAX_FLOORS = 30;
 
   NS.TOWER_RELICS = [
     // --- MYTHIC (黑金神物, 4) ---
@@ -278,10 +278,12 @@ window.AetherSpire = window.AetherSpire || {};
     const safeMobs = mobCards.length >= 6 ? mobCards : allCards;
     const safeBosses = bossCards.length >= 3 ? bossCards : allCards;
 
-    // Calibrated smooth Roguelike curve (playable by mid-level teams early, thrilling for Lv.99 on floors 10-15!)
-    const baseHp = Math.round(280000 * Math.pow(1.42, f - 1));
-    const baseAtk = Math.min(62000, Math.round(9500 + (f - 1) * 3400));
-    const baseDef = Math.round(800 + (f - 1) * 1400);
+    // Calibrated smooth 30-Floor Roguelike curve (F1-15 builds core synergies; F16-30 scales steadily for Relic-stacked god builds!)
+    const baseHp = f <= 15
+      ? Math.round(280000 * Math.pow(1.36, f - 1))
+      : Math.round(280000 * Math.pow(1.36, 14) * Math.pow(1.16, f - 15));
+    const baseAtk = Math.min(78000, Math.round(9500 + (f - 1) * 2600));
+    const baseDef = Math.round(800 + (f - 1) * 1200);
 
     const makeEnemyFromCard = (card, idx, opts = {}) => {
       const hp = Math.round(baseHp * (opts.hpMult || 1));
@@ -329,13 +331,19 @@ window.AetherSpire = window.AetherSpire || {};
       const c1 = pickRandom(safeMobs);
       let c2 = pickRandom(safeMobs);
       if (c2.id === c1.id && safeMobs.length > 1) c2 = safeMobs[(safeMobs.indexOf(c1) + 1) % safeMobs.length];
-      const shieldOpt = f >= 11
-        ? { type: 'combo', minCombo: 6, label: '6+ Combo 盾', desc: '單回合須達 6 Combo 以上才可造成傷害！' }
-        : f >= 6
-          ? (f % 2 === 0
-              ? { type: 'enhanced', label: '強化符石盾', desc: '須消除強化符石(+)方可破防！' }
-              : { type: 'combo', minCombo: 5, label: '5+ Combo 盾', desc: '單回合須達 5 Combo 以上才可造成傷害！' })
-          : null;
+      const shieldOpt = f >= 21
+        ? (f % 3 === 0
+            ? { type: 'monochrome', minCombo: 6, label: '黑白棋盾（6+C）', desc: '深層星塔試煉：黑白灰階盤面且達 6+ Combo！' }
+            : f % 3 === 1
+              ? { type: 'elements', elements: ['water', 'fire', 'wood', 'light', 'dark'], label: '五屬結晶盾', desc: '須於同回合消除五種屬性符石！' }
+              : { type: 'combo', minCombo: 7, label: '7+ Combo 盾', desc: '單回合須達 7 Combo 以上才可造成傷害！' })
+        : f >= 11
+          ? { type: 'combo', minCombo: 6, label: '6+ Combo 盾', desc: '單回合須達 6 Combo 以上才可造成傷害！' }
+          : f >= 6
+            ? (f % 2 === 0
+                ? { type: 'enhanced', label: '強化符石盾', desc: '須消除強化符石(+)方可破防！' }
+                : { type: 'combo', minCombo: 5, label: '5+ Combo 盾', desc: '單回合須達 5 Combo 以上才可造成傷害！' })
+            : null;
       waves.push({
         waveNum: 1,
         isBossWave: false,
@@ -393,8 +401,8 @@ window.AetherSpire = window.AetherSpire || {};
       isBossStage: isBossFloor,
       isSpecial: true,
       clearExp: Math.round(600 + f * 320),
-      floorStones: isFinalBoss ? 25 : isBossFloor ? 8 : 2,
-      bgKey: f >= 11 ? 9 : f >= 6 ? 6 : 'hell',
+      floorStones: isFinalBoss ? 30 : (f === 15 || f === 25) ? 12 : isBossFloor ? 6 : 2,
+      bgKey: f >= 21 ? 9 : f >= 11 ? 7 : f >= 6 ? 6 : 'hell',
       bgmTrack: isBossFloor ? 'boss' : 'tower',
       waves
     };

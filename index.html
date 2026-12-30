@@ -16,7 +16,7 @@
   <noscript><link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Noto+Sans+TC:wght@500;700;900&family=Noto+Serif+TC:wght@500;700;900&display=swap" rel="stylesheet" /></noscript>
   <link rel="stylesheet" href="css/tokens.css?v=20261206_6" />
   <link rel="stylesheet" href="css/style.css?v=20261227_159" />
-  <link rel="stylesheet" href="css/sanctuary-theme.css?v=20261228_238" />
+  <link rel="stylesheet" href="css/sanctuary-theme.css?v=20261230_243" />
   <link rel="stylesheet" href="css/holo-card-3d.css?v=20261226_82" />
 </head>
 <body class="theme-ch1">
@@ -214,6 +214,8 @@
           <span class="tls-item"><img class="tls-ico-img" src="assets/hub_ui/res_coin.png?v=20261226_76" alt="金幣" draggable="false" loading="lazy" decoding="async" /><b id="hud-loot-exp">0</b></span>
         </div>
         <div class="tos-topbar-right-actions">
+          <button id="btn-battle-speed" type="button" class="tos-intel-btn tos-speed-btn" title="切換戰鬥動畫速度（1× 標準 / 2× 極速，不縮短轉珠時間）">1×</button>
+          <button id="btn-fast-skill" type="button" class="tos-intel-btn tos-fastsk-btn" title="切換大招快顯模式（開啟後連發主動技不播長動畫）">快技</button>
           <button id="btn-stage-intel" type="button" class="tos-intel-btn" title="查看本關全波次與王關護盾情報">關資</button>
           <button id="btn-battle-settings" type="button" class="battle-settings-glow-btn is-minimal-gear is-tos-gear-plate" title="開啟其他選單與戰術側邊欄" aria-expanded="false">
             <span class="bsg-aura" aria-hidden="true"></span>
@@ -292,6 +294,8 @@
       <!-- Full-Width 6x5 Runestone Board -->
       <div class="board-with-hp-row is-fullwidth-board">
         <div class="board-stage-col">
+          <!-- P1 Compact Live Tactical Drag Shield/Combo Preview Pill -->
+          <div id="live-drag-tactical-pill" class="live-drag-tactical-pill hidden" aria-live="polite"></div>
           <!-- Live ToS Horizontal Move-Timer Bar right atop the 6x5 Board -->
           <div id="drag-timer-bar" class="drag-timer-bar hidden" aria-hidden="true">
             <div id="drag-timer-fill" class="drag-timer-fill" style="width: 100%"></div>
@@ -1287,17 +1291,17 @@
       <div class="gcr-aura-halo" aria-hidden="true"></div>
       <div class="gcr-starburst-rays" aria-hidden="true"></div>
       <div class="gcr-gears-wrap" aria-hidden="true">
-        <img class="gcr-gear gcr-gear-main" src="assets/gacha_crystal/gacha_gear_main.webp?v=20261227_145" alt="" draggable="false" decoding="async" />
-        <img class="gcr-gear gcr-gear-s1" src="assets/gacha_crystal/gacha_gear_small.webp?v=20261227_145" alt="" draggable="false" decoding="async" />
-        <img class="gcr-gear gcr-gear-s2" src="assets/gacha_crystal/gacha_gear_small.webp?v=20261227_145" alt="" draggable="false" decoding="async" />
+        <img class="gcr-gear gcr-gear-main" src="assets/gacha_crystal/gacha_gear_main.webp?v=20261227_145" alt="" draggable="false" loading="lazy" decoding="async" />
+        <img class="gcr-gear gcr-gear-s1" src="assets/gacha_crystal/gacha_gear_small.webp?v=20261227_145" alt="" draggable="false" loading="lazy" decoding="async" />
+        <img class="gcr-gear gcr-gear-s2" src="assets/gacha_crystal/gacha_gear_small.webp?v=20261227_145" alt="" draggable="false" loading="lazy" decoding="async" />
       </div>
       <div class="gacha-cine-rings" aria-hidden="true">
         <div class="gcr-ring gcr-outer"></div>
         <div class="gcr-ring gcr-inner"></div>
       </div>
       <div id="gacha-cine-crystal" class="gacha-cine-crystal">
-        <img class="gcc-img gcc-violet" src="assets/gacha_crystal/crystal_hero_violet.webp?v=20261226_87" alt="魔法水晶" draggable="false" decoding="async" />
-        <img class="gcc-img gcc-gold" src="assets/gacha_crystal/crystal_hero_gold.webp?v=20261226_87" alt="黃金魔法水晶" draggable="false" decoding="async" />
+        <img class="gcc-img gcc-violet" src="assets/gacha_crystal/crystal_hero_violet.webp?v=20261226_87" alt="魔法水晶" draggable="false" loading="lazy" decoding="async" />
+        <img class="gcc-img gcc-gold" src="assets/gacha_crystal/crystal_hero_gold.webp?v=20261226_87" alt="黃金魔法水晶" draggable="false" loading="lazy" decoding="async" />
         <div class="gcc-core-flare" aria-hidden="true"></div>
       </div>
     </div>
@@ -1349,7 +1353,7 @@
       </div>
 
       <div id="gacha-reveal-header-art" class="gacha-reveal-header-art">
-        <img src="assets/gacha_reveal/reveal_header_full.webp?v=20261227_184" alt="古神封印召喚完成！點擊卡片可放大檢視" draggable="false" />
+        <img src="assets/gacha_reveal/reveal_header_full.webp?v=20261227_184" alt="古神封印召喚完成！點擊卡片可放大檢視" draggable="false" loading="lazy" decoding="async" />
         <div id="gacha-reveal-flip-tip" class="gacha-reveal-flip-tip hidden">點擊卡片翻開・揭曉命運</div>
       </div>
 
@@ -1366,7 +1370,7 @@
       <button id="btn-gacha-skip" type="button" class="gothic-btn secondary-btn">⏭ 略過開匣</button>
       <button id="btn-gacha-flip-all" type="button" class="gothic-btn gold-btn hidden">✨ 全部翻開</button>
       <button id="btn-gacha-cine-close" type="button" class="gacha-confirm-img-btn hidden" aria-label="收下卡片（確認完成）">
-        <img src="assets/gacha_reveal/reveal_confirm_btn.webp?v=20261227_184" alt="收下卡片（確認完成）" draggable="false" />
+        <img src="assets/gacha_reveal/reveal_confirm_btn.webp?v=20261227_184" alt="收下卡片（確認完成）" draggable="false" loading="lazy" decoding="async" />
       </button>
     </div>
   </div>
@@ -1517,6 +1521,9 @@
   <!-- Full-Screen Transparent Three.js WebGL 3D Battle & Ultimate VFX Overlay -->
   <canvas id="three-vfx-canvas" class="three-vfx-canvas" aria-hidden="true"></canvas>
 
+  <!-- Non-blocking In-Game Toast Notification Host (replaces native browser alert!) -->
+  <div id="aether-toast-host" class="aether-toast-host" aria-live="polite"></div>
+
   <!-- Lean Milestone 3 Script Pipeline (3,200+ lines of legacy procedural Canvas card painters removed!) -->
   <script defer src="js/gemini-cg-manifest.js?v=20261206_10"></script>
   <script defer src="js/cg-art-bridge.js?v=20261228_218"></script>
@@ -1532,25 +1539,44 @@
   <script defer src="js/audio.js?v=20261228_237"></script>
   <script defer src="js/bgm.js?v=20261228_235"></script>
   <script defer src="js/skill-vfx.js?v=20261228_237"></script>
-  <script defer src="js/vendor/three.min.js?v=0.149.0"></script>
-  <script defer src="js/three-vfx.js?v=20261228_235"></script>
-  <script defer src="js/three-gacha.js?v=20261228_237"></script>
-  <script defer src="js/boss-phase2-vfx.js?v=20261227_191"></script>
-  <script defer src="js/board.js?v=20261228_229"></script>
-  <script defer src="js/enemy-intent.js?v=20261227_178"></script>
+  <script>
+    /* P0 Mobile Memory Shield: Skip downloading & parsing ~600KB Three.js WebGL stack on mobile devices! */
+    (function () {
+      var isMob = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent || '') || (window.innerWidth || 999) <= 768;
+      if (isMob) return;
+      var loadSeq = function (list, idx) {
+        if (idx >= list.length) {
+          var ns = window.AetherSpire;
+          if (ns && ns.game && !ns.game.threeVfx && ns.ThreeVfxEngine) {
+            ns.game.threeVfx = new ns.ThreeVfxEngine(document.getElementById('three-vfx-canvas'));
+          }
+          return;
+        }
+        var s = document.createElement('script');
+        s.src = list[idx];
+        s.onload = function () { loadSeq(list, idx + 1); };
+        document.head.appendChild(s);
+      };
+      loadSeq(['js/vendor/three.min.js?v=0.149.0', 'js/three-vfx.js?v=20261228_235'], 0);
+    })();
+  </script>
+  <script defer src="js/boss-phase2-vfx.js?v=20261230_240"></script>
+  <script defer src="js/board.js?v=20261230_241"></script>
+  <script defer src="js/enemy-intent.js?v=20261230_242"></script>
   <script defer src="js/archetypes.js?v=20261206_8"></script>
-  <script defer src="js/endless-tower.js?v=20261207_27"></script>
+  <script defer src="js/endless-tower.js?v=20261230_243"></script>
+  <script defer src="js/boss-raid-challenge.js?v=20261230_243"></script>
   <script defer src="js/battle-status.js?v=20261228_210"></script>
   <script defer src="js/team-presets-crafts.js?v=20261228_210"></script>
   <script defer src="js/battle-juice-vfx.js?v=20261228_237"></script>
-  <script defer src="js/battle-ambient-vfx.js?v=20261228_220"></script>
+  <script defer src="js/battle-ambient-vfx.js?v=20261230_240"></script>
   <script defer src="js/card-ascension.js?v=20261228_210"></script>
   <script defer src="js/daily-trials.js?v=20261228_210"></script>
-  <script defer src="js/achievements.js?v=20261228_210"></script>
+  <script defer src="js/achievements.js?v=20261230_243"></script>
   <script defer src="js/skill-search-training.js?v=20261227_185"></script>
   <script defer src="js/battle-inspector-ux.js?v=20261227_183"></script>
-  <script defer src="js/vn-cutout-metrics.js?v=20261228_239"></script>
-  <script defer src="js/stage-env-bg.js?v=20261228_237"></script>
+  <script defer src="js/vn-cutout-metrics.js?v=20261230_243"></script>
+  <script defer src="js/stage-env-bg.js?v=20261230_240"></script>
   <!-- Graceful Exit Game Curtain (shown only if browser security prevents window.close() on a manual tab) -->
   <div id="exit-game-curtain" class="exit-game-curtain hidden" role="dialog" aria-modal="true" aria-label="已退出遊戲">
     <div class="egc-card">
@@ -1563,8 +1589,8 @@
 
   <script defer src="js/save-vault.js?v=20261228_233"></script>
   <script defer src="js/onboarding-tutorial.js?v=20261228_236"></script>
-  <script defer src="js/game.js?v=20261228_238"></script>
-  <script defer src="js/meta-hub-integration.js?v=20261228_211"></script>
-  <script defer src="js/holo-card-3d.js?v=20261227_191"></script>
+  <script defer src="js/game.js?v=20261230_243"></script>
+  <script defer src="js/meta-hub-integration.js?v=20261230_243"></script>
+  <script defer src="js/holo-card-3d.js?v=20261230_240"></script>
 </body>
 </html>

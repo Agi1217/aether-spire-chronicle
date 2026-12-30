@@ -163,14 +163,99 @@ window.AetherSpire = window.AetherSpire || {};
 
   NS.transformWaveForRebalance = function (rawEnemies, chapterIndex, stageIndex, waveIndex, totalWaves, isSpecial) {
     if (isSpecial || !Array.isArray(rawEnemies) || rawEnemies.length === 0) return rawEnemies;
+    const cat = NS.CARD_CATALOG || {};
     const isFinalWave = (waveIndex === totalWaves - 1);
+
+    // P2: Wave 2 Golden Soul Slime Intruder (100% on Daily Trial, 20% on story stages 2+!)
+    if (!isFinalWave && waveIndex === 1 && totalWaves >= 2) {
+      const isDaily = !!NS._activeDailyTrial;
+      const shouldSpawnSlime = isDaily || (stageIndex >= 1 && Math.random() < 0.20);
+      if (shouldSpawnSlime) {
+        const outMid = rawEnemies.map((e) => ({ ...e }));
+        const slimeCard = cat.card_soul_slime_gold || { name: '黃金魂石史萊姆', element: 'light', portrait: 'assets/soul_slime_gold_cg.jpg' };
+        outMid.push({
+          id: `bonus_slime_${chapterIndex}_${stageIndex}_${Date.now()}`,
+          name: '💰 黃金魂石史萊姆',
+          race: '強化素材',
+          element: 'light',
+          portrait: slimeCard.portrait || 'assets/soul_slime_gold_cg.jpg',
+          hp: 15,
+          maxHp: 15,
+          atk: 650,
+          def: 999999,
+          cd: 2,
+          cdMax: 2,
+          isBonusSlime: true,
+          fleeTurns: 2,
+          desc: '稀有亂入寶藏怪！極高防禦（每段攻擊扣 1 血或直傷擊破），2 回合後逃跑，擊破必得昇華魂石＋龍刻熔石＋魔法石！'
+        });
+        return outMid;
+      }
+      return rawEnemies;
+    }
+
     if (!isFinalWave) return rawEnemies;
 
-    const cat = NS.CARD_CATALOG || {};
     const baseLead = rawEnemies[0] || {};
     const baseHp = rawEnemies.reduce((acc, e) => acc + (e.hp || 15000), 0);
     const baseAtk = Math.max(...rawEnemies.map((e) => e.atk || 2200));
     const baseDef = Math.max(...rawEnemies.map((e) => e.def || 300));
+
+    // STAGE 2 (idx 1): Forbid-Element Shield (首消禁色盾) for crisp tactical routing!
+    if (stageIndex === 1) {
+      const out2 = rawEnemies.map((e) => ({ ...e }));
+      const forbidCycle = [
+        { el: 'heart', zh: '心' },
+        { el: 'water', zh: '水' },
+        { el: 'wood',  zh: '木' },
+        { el: 'fire',  zh: '火' },
+        { el: 'dark',  zh: '暗' }
+      ];
+      const fc = forbidCycle[chapterIndex % forbidCycle.length];
+      if (out2[0] && !out2[0].shield) {
+        out2[0].shield = {
+          type: 'forbid_element',
+          element: fc.el,
+          label: `禁消${fc.zh}珠盾`,
+          desc: `首消時不可消除任何「${fc.zh}屬性符石」，否則本次傷害無效！`
+        };
+      }
+      return out2;
+    }
+
+    // STAGE 3 (idx 2): Preemptive Board Convert (先制轉珠考驗臨場應變!)
+    if (stageIndex === 2) {
+      const out3 = rawEnemies.map((e) => ({ ...e }));
+      const chEls = ['fire', 'wood', 'fire', 'light', 'water', 'light', 'dark', 'fire', 'wood', 'dark'];
+      const toEl = chEls[chapterIndex % chEls.length];
+      const elZh = { water: '水', fire: '火', wood: '木', light: '光', dark: '暗' };
+      if (out3[0]) {
+        out3[0].preemptiveConvert = {
+          fromEl: 'heart',
+          toEl,
+          count: 4,
+          msg: `⚡ 【先制轉珠】${out3[0].name} 將場上心珠轉化為${elZh[toEl] || ''}屬性符石！`
+        };
+      }
+      return out3;
+    }
+
+    // STAGE 5 (idx 4): Soul-Link Twins (同生共死雙子，須同回合雙殺否則復活!)
+    if (stageIndex === 4) {
+      let out5 = rawEnemies.map((e) => ({ ...e }));
+      if (out5.length === 1) {
+        const clone = { ...out5[0], id: `${out5[0].id}_twin`, name: `${out5[0].name}・影` };
+        out5.push(clone);
+      }
+      out5 = out5.slice(0, 2);
+      out5.forEach((t, ti) => {
+        t.soulLinkGroup = 'twins';
+        t.hp = Math.round((t.hp || 18000) * 0.85);
+        t.cd = ti === 0 ? 2 : 3;
+        t.desc = '⛓ 同生共死雙子：若只擊殺其中一體，存活同伴將於敵方回合使其復活至 50% HP！請善用全體攻擊或控血同回合雙殺！';
+      });
+      return out5;
+    }
 
     // STAGE 7 (idx 6): SOLO GIANT MONSTER (1.32x scale!)
     if (stageIndex === 6 && CHAPTER_SOLO_GIANTS[chapterIndex]) {

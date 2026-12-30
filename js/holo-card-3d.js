@@ -65,8 +65,8 @@
   }
 
   function onPointerMove(e) {
-    // Pause tilt when actively dragging a runestone orb so board FPS stays locked at 120fps!
-    if (document.body.classList.contains('is-orb-dragging')) return;
+    // Skip hover tilt on touch devices & while dragging runestones so mobile scroll/board FPS stays silky!
+    if (e.pointerType === 'touch' || document.body.classList.contains('is-orb-dragging')) return;
     lastEv = e;
     if (rafPending) return;
     rafPending = true;
@@ -101,7 +101,7 @@
     idleRafId = null;
     const zf = document.getElementById('zoom-card-frame');
     const modal = document.getElementById('card-zoom-modal');
-    if (!modal || modal.classList.contains('hidden')) {
+    if (document.hidden || !modal || modal.classList.contains('hidden')) {
       return;
     }
     if (zf && activeCard !== zf) {
@@ -139,6 +139,14 @@
     if (typeof MutationObserver === 'function') {
       new MutationObserver(sync).observe(modal, { attributes: true, attributeFilter: ['class'] });
     }
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden && idleRafId) {
+        cancelAnimationFrame(idleRafId);
+        idleRafId = null;
+      } else {
+        sync();
+      }
+    });
     sync();
   }
 

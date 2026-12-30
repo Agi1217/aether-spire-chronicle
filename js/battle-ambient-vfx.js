@@ -196,12 +196,14 @@ window.AetherSpire = window.AetherSpire || {};
 
     _startLoop() {
       if (this.rafId || !this.canvas || !this.ctx) return;
+      if (!this.w || !this.h || this.canvas.width <= 1) {
+        this.resize();
+      }
       this.lastTs = performance.now();
       this.active = true;
       const tick = (now) => {
         if (!this._isBattleVisible()) {
-          this.rafId = null;
-          this.active = false;
+          this._stopLoop();
           return;
         }
         const dt = Math.min(0.05, Math.max(0.004, (now - this.lastTs) / 1000));
@@ -218,6 +220,12 @@ window.AetherSpire = window.AetherSpire || {};
         this.rafId = null;
       }
       this.active = false;
+      if (this.canvas && this.canvas.width > 1) {
+        this.canvas.width = 1;
+        this.canvas.height = 1;
+        this.w = 0;
+        this.h = 0;
+      }
     }
 
     _updateAndDraw(dt) {
