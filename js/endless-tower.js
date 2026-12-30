@@ -265,11 +265,11 @@ window.AetherSpire = window.AetherSpire || {};
     return arr[Math.floor(Math.random() * arr.length)];
   }
 
-  // Dynamically construct a tailored 1-to-2-wave Roguelike Floor Stage (Floors 1..15)
+  // Dynamically construct a tailored Roguelike Floor Stage (Floors 1..30)
   NS.buildTowerFloorStage = function (floorNum) {
     const f = Math.max(1, Math.min(NS.TOWER_MAX_FLOORS, floorNum));
-    const isBossFloor = f === 5 || f === 10 || f === 15;
-    const isFinalBoss = f === 15;
+    const isBossFloor = (f % 5 === 0);
+    const isFinalBoss = (f === NS.TOWER_MAX_FLOORS);
 
     // Collect rich enemy pool from ALL_CARDS (all 120 HD Gemini CGs!)
     const allCards = (NS.ALL_CARDS || []).filter((c) => c && c.portrait);
