@@ -1020,6 +1020,11 @@ window.AetherSpire = window.AetherSpire || {};
         existing.count++;
         existing.portrait = enemy.portrait;
         if (cardId) existing.cardId = cardId;
+        if (dropInfo.isUniversalMat) {
+          existing.isUniversalMat = true;
+          existing.expVal = Math.max(existing.expVal || 0, dropInfo.expVal || 0);
+          existing.skillExpVal = Math.max(existing.skillExpVal || 0, dropInfo.skillExpVal || 0);
+        }
       } else {
         this.backpack.push({
           cardKey,
@@ -1031,14 +1036,15 @@ window.AetherSpire = window.AetherSpire || {};
           portrait: enemy.portrait,
           expVal: dropInfo.expVal,
           skillExpVal: dropInfo.skillExpVal,
+          isUniversalMat: !!dropInfo.isUniversalMat,
           count: 1
         });
       }
       if (cardId) {
         const isFirstUnlock = this._unlockCardId(cardId);
-        // Auto-lock newly acquired SSR Boss / Black-Gold / CNY Deity cards for safety!
+        // Auto-lock newly acquired SSR Boss / Black-Gold / CNY Deity cards for safety (NEVER auto-lock universal fusion mats like Golden Ram!)
         const rarStr = String(dropInfo.rarity || '');
-        if (isFirstUnlock && (enemy.isBoss || enemy.isHellBoss || rarStr.includes('黑金') || rarStr.includes('SSR'))) {
+        if (!dropInfo.isUniversalMat && isFirstUnlock && (enemy.isBoss || enemy.isHellBoss || rarStr.includes('黑金') || rarStr.includes('SSR'))) {
           this.lockedCards.add(cardId);
           this._saveLockedCards();
         }
@@ -4830,8 +4836,11 @@ window.AetherSpire = window.AetherSpire || {};
         const catEntry = (card.cardId && NS.CARD_CATALOG && NS.CARD_CATALOG[card.cardId]) || null;
         const tier = NS.getCardRarityTier(catEntry || card, false);
         const rarityRank = tier.key === 'blackgold' ? 4 : tier.key === 'ssr' ? 3 : tier.key === 'sr' ? 2 : 1;
-        const sameEl = !!(targetHero && card.element === targetHero.element);
-        const expYield = Math.round(card.expVal * (sameEl ? 1.5 : 1));
+        const isUniversal = !!(card.isUniversalMat || card.cardId === 'card_cny_golden_ram' || (catEntry && catEntry.isUniversalMat));
+        const sameEl = isUniversal || !!(targetHero && card.element === targetHero.element);
+        const isCnyTarget = !!(targetHero && targetHero.isCnyDeity);
+        const expMult = isUniversal ? (isCnyTarget ? 2.0 : 1.5) : (sameEl ? 1.5 : 1);
+        const expYield = Math.round(card.expVal * expMult);
         const skillExpYield = Math.round(card.skillExpVal * (sameEl ? 2 : 1));
         const skillRating = catEntry
           ? this._getCardSkillRating(catEntry, null)
@@ -5129,7 +5138,8 @@ window.AetherSpire = window.AetherSpire || {};
         if (this._isCardLocked(card)) continue;
         const qty = this.fusionSelected[card.cardKey] || 0;
         if (qty <= 0) continue;
-        const sameEl = card.element === targetHero.element;
+        const isUniversal = !!(card.isUniversalMat || card.cardId === 'card_cny_golden_ram');
+        const sameEl = isUniversal || card.element === targetHero.element;
         for (let i = 0; i < qty && list.length < maxMats; i++) {
           list.push({
             cardKey: card.cardKey,
@@ -5151,13 +5161,16 @@ window.AetherSpire = window.AetherSpire || {};
       let totalCards = 0;
       let totalExp = 0;
       let totalSkillExp = 0;
+      const isCnyTarget = !!(targetHero && targetHero.isCnyDeity);
       for (const card of this.backpack) {
         if (this._isCardLocked(card)) continue;
         const qty = this.fusionSelected[card.cardKey] || 0;
         if (qty <= 0) continue;
-        const sameEl = card.element === targetHero.element;
+        const isUniversal = !!(card.isUniversalMat || card.cardId === 'card_cny_golden_ram');
+        const sameEl = isUniversal || card.element === targetHero.element;
+        const expMult = isUniversal ? (isCnyTarget ? 2.0 : 1.5) : (sameEl ? 1.5 : 1.0);
         totalCards += qty;
-        totalExp += Math.round(card.expVal * (sameEl ? 1.5 : 1.0)) * qty;
+        totalExp += Math.round(card.expVal * expMult) * qty;
         totalSkillExp += Math.round(card.skillExpVal * (sameEl ? 2.0 : 1.0)) * qty;
       }
       return { totalCards, totalExp, totalSkillExp };
@@ -6815,9 +6828,17 @@ window.AetherSpire = window.AetherSpire || {};
       if (NS.onboarding && typeof NS.onboarding.syncBattleCoach === 'function') {
         NS.onboarding.syncBattleCoach(this);
       }
-      const rawWaveEnemies = (typeof NS.transformWaveForRebalance === 'function' && !this.towerRun && !isTrainStage)
+      let rawWaveEnemies = (typeof NS.transformWaveForRebalance === 'function' && !this.towerRun && !isTrainStage)
         ? NS.transformWaveForRebalance(waveData.enemies, this.chapterIndex, this.stageIndex, index, waves.length, !!this.specialStageId)
         : waveData.enemies;
+      if (this.currentStage && this.currentStage.isCnyEvent && NS.CnyEvent && typeof NS.CnyEvent.maybeInjectGoldenRam === 'function') {
+        const ramRes = NS.CnyEvent.maybeInjectGoldenRam(this.currentStage, index, rawWaveEnemies);
+        if (ramRes && ramRes.injected) {
+          rawWaveEnemies = ramRes.enemies;
+          if (NS.showToast) NS.showToast('🐑 祥瑞金福羊奇遇亂入！3 回合內高連擊擊倒 100% 必掉頂級練等神獸！', 'gold', 3400);
+          this.log('🐑 【新春奇遇】祥瑞招福・金福羊亂入本波！3 回合內擊破必掉頂級練等素材（最高 +72,000 EXP）！', 'gold');
+        }
+      }
       this.enemies = rawWaveEnemies.map((e) => {
         const inst = { ...e, maxHp: e.hp, alive: true };
         if (NS.applyHighDiffScaling && !this.towerRun && !isTrainStage && !inst.isBonusSlime) {
@@ -10120,7 +10141,11 @@ window.AetherSpire = window.AetherSpire || {};
                 const expGain = target.expReward || 80;
                 this._spawnFloatingText(enemyCard || this.dom.enemiesArea, `+${expGain} EXP`, 'exp-gain');
                 this.awardPartyExp(expGain, target.name);
-                if (target.isBonusSlime) {
+                if (target.isGoldenRam) {
+                  if (NS.CardAscension) NS.CardAscension.addStones(1);
+                  if (NS.showToast) NS.showToast('🐑 成功收服【祥瑞招福・金福羊】！必掉頂級練等神獸（最高 +72,000 EXP / +900 技EXP）！', 'gold', 3500);
+                  this.log('🐑 【三陽開泰】擊破祥瑞金福羊！必掉頂級融合練等卡【金福羊】並加贈 昇華魂石 +1！', 'gold');
+                } else if (target.isBonusSlime) {
                   this.magicStones = (this.magicStones || 0) + 1;
                   this.runStonesGained = (this.runStonesGained || 0) + 1;
                   this._saveMagicStones();
@@ -10456,14 +10481,23 @@ window.AetherSpire = window.AetherSpire || {};
         if (runId !== this.stageRunId) return;
       }
 
-      // P2: Golden Bonus Slime flee timer!
+      // P2: Golden Bonus Slime & CNY Golden Ram flee timer!
       for (const e of this.enemies) {
         if (e && e.alive && e.isBonusSlime) {
           e.fleeTurns = (e.fleeTurns || 1) - 1;
           if (e.fleeTurns <= 0) {
             e.alive = false;
-            if (NS.showToast) NS.showToast('💨 黃金魂石史萊姆逃跑了！下次加快連擊擊破！', 'info', 2400);
-            this.log('💨 黃金魂石史萊姆趁亂溜走了！', 'muted');
+            if (e.isGoldenRam) {
+              if (this.board && typeof this.board.transformOrbs === 'function') {
+                let remH = 2;
+                await this.board.transformOrbs((orb) => { if (remH > 0 && orb && orb.type !== 'heart') { remH--; return true; } return false; }, (orb) => { orb.type = 'heart'; orb.enhanced = true; });
+              }
+              if (NS.showToast) NS.showToast('🐑 祥瑞金福羊灑下 2 顆心強化珠後歡樂跳走了！下次 3 回合內用高連擊收服它！', 'info', 2600);
+              this.log('🐑 祥瑞金福羊留下 2 顆心強化珠祝福後歡樂跳走了！', 'muted');
+            } else {
+              if (NS.showToast) NS.showToast('💨 黃金魂石史萊姆逃跑了！下次加快連擊擊破！', 'info', 2400);
+              this.log('💨 黃金魂石史萊姆趁亂溜走了！', 'muted');
+            }
             this._renderEnemies();
             if (this.enemies.every((x) => !x.alive)) {
               await this._handleWaveCleared();

@@ -128,6 +128,7 @@ window.AetherSpire = window.AetherSpire || {};
     'boss_dracula',
     'boss_hell_nidhogg_cg',
     'cny_doorgods_cg',
+    'cny_golden_ram_cg',
     'cny_guanyin_cg',
     'cny_guanyu_cg',
     'cny_jade_emperor_cg',
@@ -253,10 +254,10 @@ window.AetherSpire = window.AetherSpire || {};
     const m = clean.match(/^assets\/([^/]+)\.jpg$/i);
     if (!m) return portraitUrl;
     if (isPhase2 && NS.BOSS_PHASE2_MAP && NS.BOSS_PHASE2_MAP[m[1]]) {
-      return `assets/CG-cutout/${NS.BOSS_PHASE2_MAP[m[1]]}.webp?v=20261231_248`;
+      return `assets/CG-cutout/${NS.BOSS_PHASE2_MAP[m[1]]}.webp?v=20261231_251`;
     }
     if (NS.ENEMY_PNG_SET && NS.ENEMY_PNG_SET.has(m[1])) {
-      return `assets/CG-cutout/${m[1]}.webp?v=20261231_248`;
+      return `assets/CG-cutout/${m[1]}.webp?v=20261231_251`;
     }
     return `assets/CG-cutout/${m[1]}.webp?v=20261230_243`;
   };

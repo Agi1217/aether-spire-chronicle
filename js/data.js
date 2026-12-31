@@ -38,6 +38,15 @@ window.AetherSpire = window.AetherSpire || {};
 
   // Drop chance & fusion yield when an enemy drops its Monster Card
   NS.getEnemyCardDropInfo = function (enemy, chapterIndex) {
+    if (enemy && (enemy.isGoldenRam || enemy.cardId === 'card_cny_golden_ram')) {
+      return {
+        dropChance: typeof enemy.dropChance === 'number' ? enemy.dropChance : 1.0,
+        rarity: 'SSR 賀歲素材',
+        expVal: 36000,
+        skillExpVal: 450,
+        isUniversalMat: true
+      };
+    }
     if (enemy && typeof enemy.dropChance === 'number') {
       const catCard = enemy.cardId && NS.CARD_CATALOG && NS.CARD_CATALOG[enemy.cardId];
       const rar = enemy.dropRarity || (catCard && catCard.rarity) || (enemy.isBoss ? 'SSR 神祇' : 'SR 神祇');

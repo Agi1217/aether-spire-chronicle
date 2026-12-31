@@ -287,6 +287,33 @@ window.AetherSpire = window.AetherSpire || {};
       origin: '歲末裂縫・太歲火山',
       bio: '趁除夕夜甦醒的傳說太古年獸之王，頭頂紅金巨角、周身燃燒歲末紅蓮烈焰，為新春特別副本最終霸主。',
       story: '被玩家與新春十神聯手折服後，願將滅世太歲之力借予星穹召喚師，成為最強火屬獸族戰將！'
+    },
+    {
+      id: 'card_cny_golden_ram',
+      artKey: 'cny_golden_ram',
+      portrait: 'assets/cny_golden_ram_cg.jpg',
+      name: '祥瑞招福・金福羊',
+      shortName: '金福羊',
+      element: 'light',
+      race: '強化素材',
+      rarity: 'SSR 賀歲素材',
+      tier: 'ssr',
+      weight: 0, // Exclusive CNY dungeon fusion/level-up material (not in gacha pool)
+      isUniversalMat: true,
+      isGoldenRam: true,
+      hp: 2888, atk: 1688, rcv: 1888, cdMax: 4, startCd: 0,
+      atkStyle: 'holy_nova',
+      quote: '「咩～三陽開泰、福運滿堂！把我拿去融合練等，讓你的神明瞬間狂飆滿等滿技吧！」',
+      leaderSkillName: '三陽開泰招福陣',
+      leaderSkillDesc: '全隊攻擊 2.8x、回復 2.5x，但本尊最大價值在於「萬能融合練等」：全屬 +54,000 EXP／新春神明 +72,000 EXP ＋ 900 技EXP！',
+      leaderRule: { teamAtk: 2.8, teamHp: 1.5, rcvBoost: 2.5 },
+      skillId: 'cny_golden_ram_blessing',
+      skillName: '三陽開泰・福運滿堂',
+      skillTag: '淨化全障・轉8顆心光強化・回50%・龍刻+25%',
+      skillDesc: '淨化全盤異常障礙，隨機將 8 顆符石轉為心強化與光強化，回復 50% 生命並為星穹龍刻充能 +25%！（強烈推薦作為強化融合素材使用）',
+      origin: '天庭瑞獸苑・聚寶金欄',
+      bio: '《天官賜福・新春神祇賀歲典藏》專屬頂級練等神獸！融合時無視屬性限制，對全屬性角色皆享 1.5×（+54,000 EXP、+900 技EXP），餵給新春神明更享 2.0×（+72,000 EXP）超豐收！',
+      story: '相傳正月初一遇見背馱金元寶與紅包的金福羊，便能讓整年戰力三陽開泰、一日千里！'
     }
   ];
 
@@ -309,7 +336,9 @@ window.AetherSpire = window.AetherSpire || {};
       element: sp.element,
       race: sp.race,
       rarity: sp.rarity,
-      isCnyDeity: true,
+      isCnyDeity: !sp.isGoldenRam,
+      isUniversalMat: !!sp.isUniversalMat,
+      isGoldenRam: !!sp.isGoldenRam,
       hp: sp.hp,
       atk: sp.atk,
       rcv: sp.rcv,
@@ -503,10 +532,10 @@ window.AetherSpire = window.AetherSpire || {};
         },
         {
           waveNum: 2,
-          title: '初一開運（Wave 2/7）：💰 雙黃金元寶魂石怪亂入！',
-          subtitle: '2 回合內高速連擊擊破即額外賺取昇華魂石＋龍刻熔石＋魔法石！',
+          title: '初一開運（Wave 2/7）：🐑 祥瑞金福羊 ＆ 💰 金元寶史萊姆！',
+          subtitle: '3 回合內以高連擊擊破【金福羊】100% 必掉頂級練等神獸（最高 +72,000 EXP / +900 技EXP）！',
           enemies: [
-            { id: 'cny2_w2a', cardId: 'card_soul_slime_gold', name: '💰 招財金元寶史萊姆', race: '強化素材', element: 'light', hp: 15, atk: 1200, def: 999999, cdMax: 2, cd: 2, isBonusSlime: true, fleeTurns: 2, portrait: 'assets/soul_slime_gold_cg.jpg', desc: '2 回合內擊破必送昇華魂石＋熔石＋魔法石！' },
+            { id: 'cny2_w2_ram', cardId: 'card_cny_golden_ram', name: '🐑 祥瑞招福・金福羊', race: '強化素材', element: 'light', hp: 20, atk: 888, def: 999999, cdMax: 2, cd: 2, isBonusSlime: true, isGoldenRam: true, fleeTurns: 3, dropChance: 1.0, portrait: 'assets/cny_golden_ram_cg.jpg', desc: '頂級練等合成神獸！3 回合內擊破 100% 必掉【金福羊】（全屬 +54,000／新春神明 +72,000 EXP ＋ 900 技EXP）！' },
             { id: 'cny2_w2b', cardId: 'card_soul_slime_gold', name: '💰 進寶金元寶史萊姆', race: '強化素材', element: 'light', hp: 15, atk: 1200, def: 999999, cdMax: 2, cd: 2, isBonusSlime: true, fleeTurns: 2, portrait: 'assets/soul_slime_gold_cg.jpg', desc: '2 回合內擊破必送昇華魂石＋熔石＋魔法石！' }
           ]
         },
@@ -863,6 +892,36 @@ window.AetherSpire = window.AetherSpire || {};
     isCleared(stageId) {
       return !!this.getClears()[stageId];
     },
+    // Inject a 40% chance bonus Golden Fortune Ram encounter on non-deity waves (Wave 2 / 3 / 5) of CNY stages!
+    maybeInjectGoldenRam(stage, waveIdx, baseEnemies) {
+      if (!stage || !stage.isCnyEvent || !Array.isArray(baseEnemies)) return { injected: false, enemies: baseEnemies };
+      // Only on Wave 2, 3, or 5 (indices 1, 2, 4), and NEVER override a solo Chinese Deity wave or existing Golden Ram wave!
+      if (waveIdx !== 1 && waveIdx !== 2 && waveIdx !== 4) return { injected: false, enemies: baseEnemies };
+      if (baseEnemies.some((e) => e && (e.isGoldenRam || e.cardId === 'card_cny_golden_ram' || (NS.CNY_CARD_IDS && NS.CNY_CARD_IDS.has(e.cardId))))) {
+        return { injected: false, enemies: baseEnemies };
+      }
+      if (Math.random() > 0.40) return { injected: false, enemies: baseEnemies };
+      const ramEnemy = {
+        id: `${stage.id}_w${waveIdx + 1}_ram_intruder`,
+        cardId: 'card_cny_golden_ram',
+        name: '🐑 祥瑞招福・金福羊',
+        race: '強化素材',
+        element: 'light',
+        hp: 20,
+        atk: 888,
+        def: 999999,
+        cdMax: 2,
+        cd: 2,
+        isSoloGiant: true,
+        isBonusSlime: true,
+        isGoldenRam: true,
+        fleeTurns: 3,
+        dropChance: 1.0,
+        portrait: 'assets/cny_golden_ram_cg.jpg',
+        desc: '🐑 奇遇亂入！頂級合成練等神獸，3 回合內以高連擊擊破 100% 必掉【金福羊】（最高 +72,000 EXP / +900 技EXP）！'
+      };
+      return { injected: true, enemies: [ramEnemy] };
+    },
     recordClear(stageId, game) {
       const st = NS.CNY_EVENT_STAGES.find((x) => x.id === stageId);
       if (!st) return null;
@@ -1063,6 +1122,24 @@ window.AetherSpire = window.AetherSpire || {};
           });
           await game._dealSkillDirectDamage('fire', Math.round((hero.atk || 3250) * 65), true);
           game.log('🔥 【歲末爆竹・赤焰焚界】65x 火屬狂咬直傷、無視強化與連擊盾、心水轉火強化、全隊 2.3x 爆發！', 'gold');
+          return true;
+        }
+        case 'cny_golden_ram_blessing': {
+          b.purifyBoardHazards('heart');
+          game.hp = Math.min(game.maxHp, Math.round(game.hp + game.maxHp * 0.5));
+          game._updateHpBar();
+          game.resonanceCharge = Math.min(100, (game.resonanceCharge || 0) + 25);
+          if (typeof game._updateResonanceUi === 'function') game._updateResonanceUi();
+          let rem = 8;
+          await b.transformOrbs((orb) => {
+            if (rem > 0 && orb && orb.type !== 'heart' && orb.type !== 'light') { rem--; return true; }
+            return false;
+          }, (orb) => {
+            orb.type = (rem % 2 === 0) ? 'heart' : 'light';
+            orb.enhanced = true;
+            b.clearOrbObstacles(orb);
+          });
+          game.log('🐑 【三陽開泰・福運滿堂】金福羊淨化全障、轉 8 顆心光強化、回血 50% 並充能龍刻 +25%！', 'heal');
           return true;
         }
         default:
