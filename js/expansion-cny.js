@@ -382,50 +382,95 @@ window.AetherSpire = window.AetherSpire || {};
   };
 
   // =========================================================================
-  // 5-STAGE FESTIVE SPECIAL DUNGEON CHAIN: 《歲除迎神錄・新春五福討伐戰》
+  // 5-STAGE × 7-WAVE HIGH-DIFFICULTY FESTIVE DUNGEON CHAIN:
+  // 《歲除迎神錄・新春五福七連高難討伐戰》
+  // - Every Grand Stage has EXACTLY 7 Waves (Wave 1/7 .. Wave 7/7)
+  // - Every single Chinese Deity (all 10) + Nian Beast King appears SOLO!
+  // - Every Chinese Deity + Nian Beast King has a ~30% random card drop rate!
   // =========================================================================
+  const CNY_DEITY_DROP = 0.30;
+  const P2X2 = (NS.PUZZLE_PATTERNS && NS.PUZZLE_PATTERNS.square2x2) || { name: '2×2 拼圖盾', cells: [[1, 2], [1, 3], [2, 2], [2, 3]] };
+
   NS.CNY_EVENT_STAGES = [
     {
       id: 'special_cny_1',
       order: 1,
-      shortTitle: '新春 1・除夕守歲',
-      title: '🏮 新春特別關 1：除夕守歲・灶火門神陣',
-      subtitle: '灶神爆竹試煉 ＋ 雙門神「同生共死」守歲考驗！',
-      rewardCardId: 'card_cny_zaojun',
-      rewardLabel: '🎁 首通送【司命灶神】＋ 💎3 石',
+      shortTitle: '新春 1・灶神門神殿',
+      title: '🏮 新春大關 1：除夕守歲・灶君門神殿（7 連戰）',
+      subtitle: '高難 7 波連戰！單體【司命灶神】＆【鎮宅雙門神】鎮守，擊破各 30% 隨機掉卡！',
+      rewardCardId: 'card_cny_doorgods',
+      rewardLabel: '🎲 灶神／雙門神 30% 隨機掉卡 ＋ 首通 💎5 石',
       bgTheme: 'cny',
       isBossStage: false,
       isSpecial: true,
       isCnyEvent: true,
-      clearExp: 2200,
-      firstClearStones: 3,
+      clearExp: 4200,
+      firstClearStones: 5,
       repeatClearStones: 1,
       waves: [
         {
           waveNum: 1,
-          title: '除夕守歲（Wave 1/3）：賀歲燈火靈衛',
-          subtitle: '熟悉新春紅金天宮戰場，迎擊守歲精靈！',
+          title: '除夕守歲（Wave 1/7）：朱紅宮門火衛',
+          subtitle: '高難試煉啟幕！先制點燃 2 顆爆竹燃燒珠！',
+          initialObstacles: [{ kind: 'burn', count: 2 }],
           enemies: [
-            { id: 'cny1_w1a', cardId: 'card_mob_ignis_knight', name: '朱紅守歲火衛', race: '神族', element: 'fire', hp: 42000, atk: 3200, def: 200, cdMax: 2, cd: 2, portrait: 'assets/mob_ignis_knight_cg.jpg', desc: '手持宮燈巡守除夕天門的烈焰神衛。' },
-            { id: 'cny1_w1b', cardId: 'card_mob_star_owl', name: '報喜星羽靈鳥', race: '獸類', element: 'light', hp: 38000, atk: 2900, def: 180, cdMax: 3, cd: 2, portrait: 'assets/mob_star_owl_cg.jpg', desc: '於爆竹聲中報喜的祥瑞靈鳥。' }
+            { id: 'cny1_w1a', cardId: 'card_mob_ignis_knight', name: '朱紅守歲火衛', race: '神族', element: 'fire', hp: 115000, atk: 6800, def: 420, cdMax: 2, cd: 2, portrait: 'assets/mob_ignis_knight_cg.jpg', desc: '手持宮燈巡守除夕天門的精銳烈焰神衛。' },
+            { id: 'cny1_w1b', cardId: 'card_mob_star_owl', name: '報喜星羽靈鳥', race: '獸類', element: 'light', hp: 105000, atk: 6400, def: 380, cdMax: 2, cd: 2, portrait: 'assets/mob_star_owl_cg.jpg', desc: '於爆竹聲中報喜的祥瑞靈鳥。' }
           ]
         },
         {
           waveNum: 2,
-          title: '除夕守歲（Wave 2/3）：司命灶君・爆竹考驗',
-          subtitle: '灶神先制點燃爆竹燃燒珠，展現避火轉珠技巧！',
-          initialObstacles: [{ kind: 'burn', count: 3 }],
+          title: '除夕守歲（Wave 2/7）：爆竹焰甲先鋒',
+          subtitle: '強化符石盾考驗！須消除強化珠 (+) 方可破防！',
           enemies: [
-            { id: 'cny1_w2a', cardId: 'card_cny_zaojun', name: '司命灶君・灶神', race: '神族', element: 'fire', hp: 88000, atk: 4400, def: 320, cdMax: 2, cd: 2, portrait: 'assets/cny_zaojun_cg.jpg', attackSkill: { name: '新春爆竹火', effects: [{ kind: 'burn', count: 2 }], desc: '點燃 2 顆爆竹燃燒珠！' }, desc: '檢驗旅人面對爆竹燃燒珠的控珠身手！' }
+            { id: 'cny1_w2a', cardId: 'card_mob_vulcan_mech', name: '天爐銅甲衛', race: '機械族', element: 'fire', hp: 155000, atk: 7800, def: 560, cdMax: 2, cd: 2, shield: { type: 'enhanced', label: '強化符石盾', desc: '須消除含強化符石 (+) 的珠組方可破防！' }, portrait: 'assets/mob_vulcan_mech_cg.jpg', desc: '守護除夕丹爐的機關銅甲將。' },
+            { id: 'cny1_w2b', cardId: 'card_mob_ember_sylph', name: '赤焰燈火靈', race: '妖精類', element: 'fire', hp: 138000, atk: 7400, def: 450, cdMax: 2, cd: 3, attackSkill: { name: '火星灑落', effects: [{ kind: 'burn', count: 2 }], desc: '點燃 2 顆燃燒珠！' }, portrait: 'assets/mob_ember_sylph_cg.jpg', desc: '操控爆竹火花的靈妖。' }
           ]
         },
         {
           waveNum: 3,
-          title: '除夕守歲（Wave 3/3）：鎮宅雙門神・同生共死',
-          subtitle: '⛓ 雙門神同心守歲，須於同回合雙殺，否則會復活同伴！',
+          title: '除夕守歲（Wave 3/7）：熾焰狂牛守關將',
+          subtitle: '5+ Combo 盾 ＋ 爆竹燃燒珠×3，蓄好技能迎戰灶君！',
+          initialObstacles: [{ kind: 'burn', count: 3 }],
           enemies: [
-            { id: 'cny1_w3a', cardId: 'card_cny_doorgods', name: '門神・神荼', race: '神族', element: 'dark', hp: 96000, atk: 4800, def: 380, cdMax: 2, cd: 2, soulLinkGroup: 'cny_twins', portrait: 'assets/cny_doorgods_cg.jpg', desc: '⛓ 同生共死雙子：須與鬱壘同回合雙殺！' },
-            { id: 'cny1_w3b', cardId: 'card_cny_doorgods', name: '門神・鬱壘', race: '神族', element: 'dark', hp: 96000, atk: 4800, def: 380, cdMax: 3, cd: 3, soulLinkGroup: 'cny_twins', portrait: 'assets/cny_doorgods_cg.jpg', desc: '⛓ 同生共死雙子：須與神荼同回合雙殺！' }
+            { id: 'cny1_w3a', cardId: 'card_mob_inferno_mino', name: '赤焰守門狂牛', race: '獸類', element: 'fire', hp: 270000, atk: 9800, def: 680, cdMax: 2, cd: 2, isSoloGiant: true, shield: { type: 'combo', minCombo: 5, label: '5+ Combo 盾', desc: '單回合須達 5 Combo 以上方可破防！' }, portrait: 'assets/mob_inferno_mino_cg.jpg', desc: '身披銅鈴的熾焰守關猛牛。' }
+          ]
+        },
+        {
+          waveNum: 4,
+          title: '🏮 中段神明（Wave 4/7）：司命灶君・九天東廚灶神',
+          subtitle: '單體神明降臨！強化盾＋爆竹燃燒×3＋瘴氣×2（擊破 30% 隨機掉卡！）',
+          initialObstacles: [{ kind: 'burn', count: 3 }, { kind: 'miasma', count: 2 }],
+          enemies: [
+            { id: 'cny1_w4_zaojun', cardId: 'card_cny_zaojun', name: '司命灶君・九天東廚灶神', race: '神族', element: 'fire', hp: 430000, atk: 12800, def: 860, cdMax: 2, cd: 2, isSoloGiant: true, isMiniBoss: true, dropChance: CNY_DEITY_DROP, shield: { type: 'enhanced', label: '祥火強化盾', desc: '須消除含強化符石 (+) 方可擊破司命灶君神火護體！' }, attackSkill: { name: '新春爆竹猛火', effects: [{ kind: 'burn', count: 3 }, { kind: 'miasma', count: 1 }], desc: '點燃 3 顆燃燒珠與 1 顆瘴氣珠！' }, portrait: 'assets/cny_zaojun_cg.jpg', desc: '單體強敵神明！擊破後約 30% 機率掉落【司命灶神】！' }
+          ]
+        },
+        {
+          waveNum: 5,
+          title: '除夕守歲（Wave 5/7）：歲末影煞雙衛',
+          subtitle: '鎖珠×3 ＋ 迷霧×3 雙重干擾，謹慎控珠！',
+          initialObstacles: [{ kind: 'lock', count: 3 }, { kind: 'obscure', count: 3 }],
+          enemies: [
+            { id: 'cny1_w5a', cardId: 'card_mob_shadow_ninja', name: '幽夜除祟影衛', race: '人類', element: 'dark', hp: 220000, atk: 10200, def: 620, cdMax: 2, cd: 2, portrait: 'assets/mob_shadow_ninja_cg.jpg', desc: '隱匿於除夕長夜的影衛。' },
+            { id: 'cny1_w5b', cardId: 'card_mob_dark_gargoyle', name: '玄石鎮門獸', race: '魔族', element: 'dark', hp: 235000, atk: 10500, def: 700, cdMax: 2, cd: 2, portrait: 'assets/mob_dark_gargoyle_cg.jpg', desc: '鎮守古桃木天門的石像魔獸。' }
+          ]
+        },
+        {
+          waveNum: 6,
+          title: '除夕守歲（Wave 6/7）：玄壇雙虎同生共死',
+          subtitle: '⛓ 雙虎同生共死！務必於同回合一舉雙殺，否則將互相復活！',
+          enemies: [
+            { id: 'cny1_w6a', cardId: 'card_mob_obsidian_tiger', name: '鎮門左虎靈', race: '獸類', element: 'dark', hp: 265000, atk: 11200, def: 680, cdMax: 2, cd: 2, soulLinkGroup: 'cny1_tigers', portrait: 'assets/mob_obsidian_tiger_cg.jpg', desc: '⛓ 同生共死雙子：須與右虎靈同回合雙殺！' },
+            { id: 'cny1_w6b', cardId: 'card_mob_obsidian_tiger', name: '鎮門右虎靈', race: '獸類', element: 'dark', hp: 265000, atk: 11200, def: 680, cdMax: 2, cd: 3, soulLinkGroup: 'cny1_tigers', portrait: 'assets/mob_obsidian_tiger_cg.jpg', desc: '⛓ 同生共死雙子：須與左虎靈同回合雙殺！' }
+          ]
+        },
+        {
+          waveNum: 7,
+          title: '🏮 關底神明（Wave 7/7）：鎮宅雙門神・神荼鬱壘',
+          subtitle: '單體巨神壓陣！6+ Combo 桃符盾＋鎖珠×3（擊破 30% 隨機掉卡！）',
+          initialObstacles: [{ kind: 'lock', count: 3 }],
+          enemies: [
+            { id: 'cny1_w7_doorgods', cardId: 'card_cny_doorgods', name: '鎮宅雙門神・神荼鬱壘', race: '神族', element: 'dark', hp: 690000, atk: 16400, def: 1100, cdMax: 2, cd: 2, isSoloGiant: true, isBoss: true, dropChance: CNY_DEITY_DROP, shield: { type: 'combo', minCombo: 6, label: '6+ Combo 桃符盾', desc: '單回合達 6 Combo 以上方可突破雙門神斧錘防線！' }, attackSkill: { name: '桃符斧錘鎮壓', effects: [{ kind: 'lock', count: 3 }, { kind: 'shock', count: 1 }], desc: '鎖定 3 顆珠並降下 1 顆電擊珠！' }, portrait: 'assets/cny_doorgods_cg.jpg', desc: '單體關底神明！擊破後約 30% 機率掉落【鎮宅雙門神】！' }
           ]
         }
       ]
@@ -433,44 +478,82 @@ window.AetherSpire = window.AetherSpire || {};
     {
       id: 'special_cny_2',
       order: 2,
-      shortTitle: '新春 2・初一迎財',
-      title: '🏮 新春特別關 2：初一開運・五路財神金庫',
-      subtitle: '必遇 2 隻黃金元寶魂石怪 ＋ 五路武財神強化符石試煉！',
-      rewardCardId: 'card_cny_tudigong',
-      rewardLabel: '🎁 首通送【福德土地公】＋ 💎4 石＋魂石',
+      shortTitle: '新春 2・福德文曲閣',
+      title: '🏮 新春大關 2：初一開運・福德文曲閣（7 連戰）',
+      subtitle: '高難 7 波連戰！單體【福德土地公】＆【文昌帝君】鎮守，擊破各 30% 隨機掉卡！',
+      rewardCardId: 'card_cny_wenchang',
+      rewardLabel: '🎲 土地公／文昌帝君 30% 隨機掉卡 ＋ 首通 💎6 石＋魂石',
       bgTheme: 'cny',
       isBossStage: false,
       isSpecial: true,
       isCnyEvent: true,
-      clearExp: 4800,
-      firstClearStones: 4,
-      repeatClearStones: 1,
+      clearExp: 6400,
+      firstClearStones: 6,
+      repeatClearStones: 2,
       waves: [
         {
           waveNum: 1,
-          title: '初一迎財（Wave 1/3）：招財靈獸守庫',
-          subtitle: '擊退守財靈獸，開啟五路金庫大門！',
+          title: '初一開運（Wave 1/7）：瑞獅金蜂守庫',
+          subtitle: '迎擊金庫祥瑞靈獸，先制鎖定 2 顆符石！',
+          initialObstacles: [{ kind: 'lock', count: 2 }],
           enemies: [
-            { id: 'cny2_w1a', cardId: 'card_mob_solar_lion', name: '瑞獅迎春金獸', race: '獸類', element: 'light', hp: 72000, atk: 4500, def: 300, cdMax: 2, cd: 2, portrait: 'assets/mob_solar_lion_cg.jpg', desc: '鎮守財神金庫的瑞獅靈獸。' },
-            { id: 'cny2_w1b', cardId: 'card_mob_golden_bee', name: '聚寶金蜂', race: '妖精類', element: 'light', hp: 64000, atk: 3900, def: 260, cdMax: 2, cd: 3, portrait: 'assets/mob_golden_bee_cg.jpg', desc: '收集金粉的祥瑞金蜂。' }
+            { id: 'cny2_w1a', cardId: 'card_mob_solar_lion', name: '瑞獅迎春金獸', race: '獸類', element: 'light', hp: 185000, atk: 9800, def: 580, cdMax: 2, cd: 2, portrait: 'assets/mob_solar_lion_cg.jpg', desc: '鎮守新春金庫的瑞獅靈獸。' },
+            { id: 'cny2_w1b', cardId: 'card_mob_golden_bee', name: '聚寶金蜂', race: '妖精類', element: 'light', hp: 168000, atk: 9200, def: 520, cdMax: 2, cd: 3, portrait: 'assets/mob_golden_bee_cg.jpg', desc: '採集靈氣金粉的祥瑞金蜂。' }
           ]
         },
         {
           waveNum: 2,
-          title: '初一迎財（Wave 2/3）：💰 雙黃金元寶魂石怪亂入！',
-          subtitle: '2 回合內連擊擊破即額外賺取昇華魂石＋龍刻熔石＋魔法石！',
+          title: '初一開運（Wave 2/7）：💰 雙黃金元寶魂石怪亂入！',
+          subtitle: '2 回合內高速連擊擊破即額外賺取昇華魂石＋龍刻熔石＋魔法石！',
           enemies: [
-            { id: 'cny2_w2a', cardId: 'card_soul_slime_gold', name: '💰 招財金元寶史萊姆', race: '強化素材', element: 'light', hp: 15, atk: 900, def: 999999, cdMax: 2, cd: 2, isBonusSlime: true, fleeTurns: 2, portrait: 'assets/soul_slime_gold_cg.jpg', desc: '2 回合內擊破必送昇華魂石＋熔石＋魔法石！' },
-            { id: 'cny2_w2b', cardId: 'card_soul_slime_gold', name: '💰 進寶金元寶史萊姆', race: '強化素材', element: 'light', hp: 15, atk: 900, def: 999999, cdMax: 2, cd: 2, isBonusSlime: true, fleeTurns: 2, portrait: 'assets/soul_slime_gold_cg.jpg', desc: '2 回合內擊破必送昇華魂石＋熔石＋魔法石！' }
+            { id: 'cny2_w2a', cardId: 'card_soul_slime_gold', name: '💰 招財金元寶史萊姆', race: '強化素材', element: 'light', hp: 15, atk: 1200, def: 999999, cdMax: 2, cd: 2, isBonusSlime: true, fleeTurns: 2, portrait: 'assets/soul_slime_gold_cg.jpg', desc: '2 回合內擊破必送昇華魂石＋熔石＋魔法石！' },
+            { id: 'cny2_w2b', cardId: 'card_soul_slime_gold', name: '💰 進寶金元寶史萊姆', race: '強化素材', element: 'light', hp: 15, atk: 1200, def: 999999, cdMax: 2, cd: 2, isBonusSlime: true, fleeTurns: 2, portrait: 'assets/soul_slime_gold_cg.jpg', desc: '2 回合內擊破必送昇華魂石＋熔石＋魔法石！' }
           ]
         },
         {
           waveNum: 3,
-          title: '初一迎財（Wave 3/3）：土地公 ＆ 玄壇武財神',
-          subtitle: '武財神展開「強化符石盾」，以五連以上強化珠一舉破財陣！',
+          title: '初一開運（Wave 3/7）：翡翠古樹機關巨神',
+          subtitle: '單體強衛！強化盾＋風化珠×2 壓制！',
+          initialObstacles: [{ kind: 'weather', count: 2 }],
           enemies: [
-            { id: 'cny2_w3a', cardId: 'card_cny_tudigong', name: '福德正神・土地公', race: '神族', element: 'wood', hp: 145000, atk: 5200, def: 480, cdMax: 3, cd: 3, portrait: 'assets/cny_tudigong_cg.jpg', desc: '厚德守護金庫的慈祥土地公。' },
-            { id: 'cny2_w3b', cardId: 'card_cny_wealth_god', name: '玄壇武財神・趙公明', race: '神族', element: 'fire', hp: 220000, atk: 7800, def: 620, cdMax: 2, cd: 2, isSoloGiant: true, shield: { type: 'enhanced', label: '金鞭強化盾', desc: '須消除含強化符石 (+) 的珠組方可破防！' }, portrait: 'assets/cny_wealth_god_cg.jpg', desc: '通過武財神考驗，招來滿滿財運！' }
+            { id: 'cny2_w3a', cardId: 'card_mob_druid_mech', name: '福地古木巨像', race: '機械族', element: 'wood', hp: 390000, atk: 12600, def: 950, cdMax: 2, cd: 2, isSoloGiant: true, shield: { type: 'enhanced', label: '厚土強化盾', desc: '須消除強化符石 (+) 方可破甲！' }, portrait: 'assets/mob_druid_mech_cg.jpg', desc: '以大地符文驅動的厚甲機關巨像。' }
+          ]
+        },
+        {
+          waveNum: 4,
+          title: '🏮 中段神明（Wave 4/7）：厚德載物・福德正神・土地公',
+          subtitle: '單體神明降臨！木屬性全消盾＋高防厚血（擊破 30% 隨機掉卡！）',
+          initialObstacles: [{ kind: 'weather', count: 2 }],
+          enemies: [
+            { id: 'cny2_w4_tudi', cardId: 'card_cny_tudigong', name: '厚德載物・福德正神・土地公', race: '神族', element: 'wood', hp: 650000, atk: 15400, def: 1650, cdMax: 2, cd: 2, isSoloGiant: true, isMiniBoss: true, dropChance: CNY_DEITY_DROP, shield: { type: 'clear_all_el', element: 'wood', label: '木屬性全消盾', desc: '須於首消時將盤面所有木屬性珠完全消除（0 顆殘留）！' }, attackSkill: { name: '五穀風化陣', effects: [{ kind: 'weather', count: 2 }, { kind: 'lock', count: 2 }], desc: '降下 2 顆風化珠並鎖定 2 顆珠！' }, portrait: 'assets/cny_tudigong_cg.jpg', desc: '單體強敵神明！擊破後約 30% 機率掉落【福德土地公】！' }
+          ]
+        },
+        {
+          waveNum: 5,
+          title: '初一開運（Wave 5/7）：文曲星宿魔導雙衛',
+          subtitle: '迷霧×4 ＋ 電擊×1，憑記憶穩紮穩打！',
+          initialObstacles: [{ kind: 'obscure', count: 4 }, { kind: 'shock', count: 1 }],
+          enemies: [
+            { id: 'cny2_w5a', cardId: 'card_mob_holy_inquisitor', name: '星榜執法仙官', race: '神族', element: 'light', hp: 285000, atk: 13200, def: 780, cdMax: 2, cd: 2, portrait: 'assets/mob_holy_inquisitor_cg.jpg', desc: '守護金榜題名考場的星官。' },
+            { id: 'cny2_w5b', cardId: 'card_mob_seraph_guard', name: '天闕翼衛', race: '神族', element: 'light', hp: 295000, atk: 13400, def: 800, cdMax: 2, cd: 3, portrait: 'assets/mob_seraph_guard_cg.jpg', desc: '高空盤旋的聖輝翼衛。' }
+          ]
+        },
+        {
+          waveNum: 6,
+          title: '初一開運（Wave 6/7）：星輝天馬御前衛',
+          subtitle: '6+ Combo 盾 ＋ 鎖珠×3，突破後直面文昌帝君！',
+          initialObstacles: [{ kind: 'lock', count: 3 }],
+          enemies: [
+            { id: 'cny2_w6a', cardId: 'card_mob_holy_pegasus', name: '文昌白澤天馬', race: '獸類', element: 'light', hp: 495000, atk: 14800, def: 960, cdMax: 2, cd: 2, isSoloGiant: true, shield: { type: 'combo', minCombo: 6, label: '6+ Combo 盾', desc: '單回合須達 6 Combo 以上方可破防！' }, portrait: 'assets/mob_holy_pegasus_cg.jpg', desc: '伴隨文昌帝君降世的祥瑞天馬。' }
+          ]
+        },
+        {
+          waveNum: 7,
+          title: '🏮 關底神明（Wave 7/7）：文運昌隆・文昌帝君',
+          subtitle: '單體巨神壓陣！2×2 魁星拼圖盾＋迷霧×4（擊破 30% 隨機掉卡！）',
+          initialObstacles: [{ kind: 'obscure', count: 4 }],
+          enemies: [
+            { id: 'cny2_w7_wenchang', cardId: 'card_cny_wenchang', name: '文運昌隆・文昌帝君', race: '神族', element: 'light', hp: 890000, atk: 18800, def: 1380, cdMax: 2, cd: 2, isSoloGiant: true, isBoss: true, dropChance: CNY_DEITY_DROP, shield: { type: 'puzzle', puzzle: P2X2, label: '2×2 魁星拼圖盾', desc: '須以同色符石填滿 2×2 魁星拼圖框格方可破防！' }, attackSkill: { name: '魁星朱筆封陣', effects: [{ kind: 'obscure', count: 3 }, { kind: 'lock', count: 3 }], desc: '降下 3 顆迷霧珠並鎖定 3 顆符石！' }, portrait: 'assets/cny_wenchang_cg.jpg', desc: '單體關底神明！擊破後約 30% 機率掉落【文昌帝君】！' }
           ]
         }
       ]
@@ -478,45 +561,83 @@ window.AetherSpire = window.AetherSpire || {};
     {
       id: 'special_cny_3',
       order: 3,
-      shortTitle: '新春 3・碧海慈航',
-      title: '🏮 新春特別關 3：初三祈福・碧海慈航試煉',
-      subtitle: '媽祖「水屬全消盾」＋ 觀音先制心珠禪定考驗！',
-      rewardCardId: 'card_cny_wenchang',
-      rewardLabel: '🎁 首通送【文昌帝君】＋ 💎4 石＋熔石',
+      shortTitle: '新春 3・天師普陀壇',
+      title: '🏮 新春大關 3：初三伏魔・天師普陀壇（7 連戰）',
+      subtitle: '高難 7 波連戰！單體【伏魔天師・鍾馗】＆【觀世音菩薩】鎮守，擊破各 30% 隨機掉卡！',
+      rewardCardId: 'card_cny_guanyin',
+      rewardLabel: '🎲 鍾馗／觀世音菩薩 30% 隨機掉卡 ＋ 首通 💎6 石＋熔石',
       bgTheme: 'cny',
       isBossStage: false,
       isSpecial: true,
       isCnyEvent: true,
-      clearExp: 5600,
-      firstClearStones: 4,
-      repeatClearStones: 1,
+      clearExp: 8400,
+      firstClearStones: 6,
+      repeatClearStones: 2,
       waves: [
         {
           waveNum: 1,
-          title: '碧海慈航（Wave 1/3）：文昌星宿仙衛',
-          subtitle: '文昌帝君先以迷霧考驗旅人記憶力！',
-          initialObstacles: [{ kind: 'obscure', count: 3 }],
+          title: '天師普陀（Wave 1/7）：終南陰煞雙妖將',
+          subtitle: '先制瘴氣×3 ＋ 鎖珠×2，淨化或避開瘴氣！',
+          initialObstacles: [{ kind: 'miasma', count: 3 }, { kind: 'lock', count: 2 }],
           enemies: [
-            { id: 'cny3_w1a', cardId: 'card_cny_wenchang', name: '文運昌隆・文昌帝君', race: '神族', element: 'light', hp: 160000, atk: 6200, def: 460, cdMax: 2, cd: 2, portrait: 'assets/cny_wenchang_cg.jpg', desc: '以星宿考題試煉旅人的文昌神君。' }
+            { id: 'cny3_w1a', cardId: 'card_mob_dullahan', name: '無頭歲煞騎將', race: '魔族', element: 'dark', hp: 270000, atk: 12600, def: 780, cdMax: 2, cd: 2, portrait: 'assets/mob_dullahan_cg.jpg', desc: '遭鍾馗鎖魂的陰煞戰將。' },
+            { id: 'cny3_w1b', cardId: 'card_mob_lich', name: '幽冥符咒巫妖', race: '魔族', element: 'dark', hp: 260000, atk: 12200, def: 760, cdMax: 2, cd: 3, portrait: 'assets/mob_lich_cg.jpg', desc: '施放瘴氣與鎖魂詛咒的古老妖師。' }
           ]
         },
         {
           waveNum: 2,
-          title: '碧海慈航（Wave 2/3）：滄海龍衛',
-          subtitle: '極寒浪潮凍結符石，穩健消心回血推進！',
-          initialObstacles: [{ kind: 'freeze', count: 2 }],
+          title: '天師普陀（Wave 2/7）：寒海妖女 ＆ 潮汐神將',
+          subtitle: '冰凍×3 ＋ 強化盾，保持血線安全！',
+          initialObstacles: [{ kind: 'freeze', count: 3 }],
           enemies: [
-            { id: 'cny3_w2a', cardId: 'card_mob_tide_knight', name: '鎮海潮汐神將', race: '神族', element: 'water', hp: 155000, atk: 6400, def: 450, cdMax: 2, cd: 2, portrait: 'assets/mob_tide_knight_cg.jpg', desc: '護衛湄洲聖海的潮汐神將。' },
-            { id: 'cny3_w2b', cardId: 'card_mob_mist_nymph', name: '甘露雲仙', race: '妖精類', element: 'water', hp: 140000, atk: 5800, def: 420, cdMax: 3, cd: 2, portrait: 'assets/mob_mist_nymph_cg.jpg', desc: '灑下雲霧露珠的仙靈。' }
+            { id: 'cny3_w2a', cardId: 'card_mob_tide_knight', name: '鎮海潮汐神將', race: '神族', element: 'water', hp: 325000, atk: 13600, def: 840, cdMax: 2, cd: 2, shield: { type: 'enhanced', label: '碧海強化盾', desc: '須消除強化符石 (+) 方可破防！' }, portrait: 'assets/mob_tide_knight_cg.jpg', desc: '護衛南海普陀聖境的潮汐神將。' },
+            { id: 'cny3_w2b', cardId: 'card_mob_siren', name: '寒波歌姬', race: '妖精類', element: 'water', hp: 305000, atk: 13100, def: 800, cdMax: 2, cd: 3, portrait: 'assets/mob_siren_cg.jpg', desc: '以冰浪歌聲凍結符石的海靈。' }
           ]
         },
         {
           waveNum: 3,
-          title: '碧海慈航（Wave 3/3）：天上聖母・媽祖 ＆ 觀世音菩薩',
-          subtitle: '媽祖展開「水屬性全消盾」，請善用盤面上方殘珠提示歸零破盾！',
+          title: '天師普陀（Wave 3/7）：冥河擺渡判官',
+          subtitle: '單體強敵！6+ Combo 盾 ＋ 迷霧×4！',
+          initialObstacles: [{ kind: 'obscure', count: 4 }],
           enemies: [
-            { id: 'cny3_w3a', cardId: 'card_cny_mazu', name: '天上聖母・媽祖', race: '神族', element: 'water', hp: 310000, atk: 8800, def: 700, cdMax: 2, cd: 2, shield: { type: 'clear_all_el', element: 'water', label: '水屬性全消盾', desc: '須於首消時將盤面所有水屬性珠完全消除（0 顆殘留）！' }, portrait: 'assets/cny_mazu_cg.jpg', desc: '以定海碧濤考驗旅人控珠精準度的媽祖。' },
-            { id: 'cny3_w3b', cardId: 'card_cny_guanyin', name: '慈航甘露・觀世音菩薩', race: '神族', element: 'water', hp: 280000, atk: 7400, def: 650, cdMax: 3, cd: 3, preemptiveConvert: { fromEl: 'dark', toEl: 'heart', count: 5, msg: '🪷 觀音灑下楊柳甘露，將 5 顆暗珠淨化為心珠！' }, portrait: 'assets/cny_guanyin_cg.jpg', desc: '灑下楊柳甘露的慈悲菩薩。' }
+            { id: 'cny3_w3a', cardId: 'card_mob_reaper_charon', name: '終南引魂判官', race: '魔族', element: 'dark', hp: 560000, atk: 16200, def: 1050, cdMax: 2, cd: 2, isSoloGiant: true, shield: { type: 'combo', minCombo: 6, label: '6+ Combo 盾', desc: '單回合須達 6 Combo 以上方可破防！' }, portrait: 'assets/mob_reaper_charon_cg.jpg', desc: '手執魂燈審判百鬼的冥界使者。' }
+          ]
+        },
+        {
+          waveNum: 4,
+          title: '🏮 中段神明（Wave 4/7）：伏魔天師・鍾馗',
+          subtitle: '單體神明降臨！黑白棋盾（6+C）＋判官鎖符×4（擊破 30% 隨機掉卡！）',
+          initialObstacles: [{ kind: 'lock', count: 4 }],
+          enemies: [
+            { id: 'cny3_w4_zhongkui', cardId: 'card_cny_zhongkui', name: '伏魔天師・鍾馗', race: '神族', element: 'dark', hp: 940000, atk: 20600, def: 1520, cdMax: 2, cd: 2, isSoloGiant: true, isMiniBoss: true, dropChance: CNY_DEITY_DROP, shield: { type: 'monochrome', minCombo: 6, label: '黑白棋盾（6+C）', desc: '盤面轉為黑白灰階，須辨識形狀並達 6+ Combo 方可破防！' }, attackSkill: { name: '判官筆鎖魂', effects: [{ kind: 'lock', count: 4 }, { kind: 'obscure', count: 3 }], desc: '鎖定 4 顆珠並施加 3 顆迷霧！' }, portrait: 'assets/cny_zhongkui_cg.jpg', desc: '單體強敵神明！擊破後約 30% 機率掉落【伏魔天師・鍾馗】！' }
+          ]
+        },
+        {
+          waveNum: 5,
+          title: '天師普陀（Wave 5/7）：紫竹雲霧雙水仙',
+          subtitle: '冰凍×3 ＋ 風化×2，小心 2 回合風化爆裂！',
+          initialObstacles: [{ kind: 'freeze', count: 3 }, { kind: 'weather', count: 2 }],
+          enemies: [
+            { id: 'cny3_w5a', cardId: 'card_mob_mist_nymph', name: '甘露雲仙', race: '妖精類', element: 'water', hp: 370000, atk: 15200, def: 920, cdMax: 2, cd: 2, portrait: 'assets/mob_mist_nymph_cg.jpg', desc: '灑下紫竹雲霧露珠的仙靈。' },
+            { id: 'cny3_w5b', cardId: 'card_mob_jelly_queen', name: '南海琉璃水母后', race: '妖精類', element: 'water', hp: 385000, atk: 15600, def: 960, cdMax: 2, cd: 2, portrait: 'assets/mob_jelly_queen_cg.jpg', desc: '散發靜謐水光的深海靈后。' }
+          ]
+        },
+        {
+          waveNum: 6,
+          title: '天師普陀（Wave 6/7）：南海玄冰巨鯨',
+          subtitle: '水屬性全消盾 ＋ 冰凍×3，淨空水珠破防！',
+          initialObstacles: [{ kind: 'freeze', count: 3 }],
+          enemies: [
+            { id: 'cny3_w6a', cardId: 'card_mob_ice_whale', name: '普陀鎮海玄鯨', race: '獸類', element: 'water', hp: 710000, atk: 17800, def: 1250, cdMax: 2, cd: 2, isSoloGiant: true, shield: { type: 'clear_all_el', element: 'water', label: '水屬性全消盾', desc: '須於首消時將盤面所有水屬性珠完全消除（0 顆殘留）！' }, portrait: 'assets/mob_ice_whale_cg.jpg', desc: '守護普陀南海的巨大神鯨。' }
+          ]
+        },
+        {
+          waveNum: 7,
+          title: '🏮 關底神明（Wave 7/7）：慈航甘露・觀世音菩薩',
+          subtitle: '單體巨神壓陣！7+ Combo 禪定聖盾＋楊柳轉心＋風化×2（擊破 30% 隨機掉卡！）',
+          initialObstacles: [{ kind: 'weather', count: 2 }],
+          enemies: [
+            { id: 'cny3_w7_guanyin', cardId: 'card_cny_guanyin', name: '慈航甘露・觀世音菩薩', race: '神族', element: 'water', hp: 1320000, atk: 21800, def: 1680, cdMax: 2, cd: 2, isSoloGiant: true, isBoss: true, dropChance: CNY_DEITY_DROP, shield: { type: 'combo', minCombo: 7, label: '7+ Combo 禪定聖盾', desc: '須以靜心極致轉珠達 7 Combo 以上方可獲得菩薩認可！' }, preemptiveConvert: { fromEl: 'dark', toEl: 'heart', count: 6, msg: '🪷 觀音灑下楊柳甘露，將 6 顆暗珠淨化為心珠！' }, attackSkill: { name: '淨瓶甘露禪考', effects: [{ kind: 'weather', count: 2 }, { kind: 'freeze', count: 2 }], desc: '降下 2 顆風化珠與 2 顆冰凍珠！' }, portrait: 'assets/cny_guanyin_cg.jpg', desc: '單體關底神明！擊破後約 30% 機率掉落【觀世音菩薩】！' }
           ]
         }
       ]
@@ -524,42 +645,83 @@ window.AetherSpire = window.AetherSpire || {};
     {
       id: 'special_cny_4',
       order: 4,
-      shortTitle: '新春 4・武聖斬邪',
-      title: '🏮 新春特別關 4：初五破邪・武聖天師問道',
-      subtitle: '關聖帝君「2×2 拼圖盾」＋ 鍾馗「黑白棋 5+C 盾」雙神高難試煉！',
-      rewardCardId: 'card_cny_doorgods',
-      rewardLabel: '🎁 首通送【鎮宅雙門神】＋ 💎5 石＋魂石',
+      shortTitle: '新春 4・媽祖青龍闕',
+      title: '🏮 新春大關 4：初五武聖・媽祖青龍闕（7 連戰）',
+      subtitle: '超絕高難 7 波連戰！單體【天上聖母・媽祖】＆【忠義武聖・關聖帝君】鎮守，擊破各 30% 隨機掉卡！',
+      rewardCardId: 'card_cny_guanyu',
+      rewardLabel: '🎲 媽祖／關聖帝君 30% 隨機掉卡 ＋ 首通 💎8 石＋魂石',
       bgTheme: 'cny',
       isBossStage: false,
       isSpecial: true,
       isCnyEvent: true,
-      clearExp: 7200,
-      firstClearStones: 5,
+      clearExp: 11200,
+      firstClearStones: 8,
       repeatClearStones: 2,
       waves: [
         {
           waveNum: 1,
-          title: '武聖問道（Wave 1/3）：赤兔虎衛先鋒',
-          subtitle: '迎戰武聖帳下精銳神衛！',
+          title: '媽祖青龍（Wave 1/7）：東海怒濤巨蟹雙衛',
+          subtitle: '冰凍×4 ＋ 風化×2 猛烈開場！',
+          initialObstacles: [{ kind: 'freeze', count: 4 }, { kind: 'weather', count: 2 }],
           enemies: [
-            { id: 'cny4_w1a', cardId: 'card_mob_obsidian_tiger', name: '玄壇黑虎戰神', race: '獸類', element: 'dark', hp: 240000, atk: 9200, def: 600, cdMax: 2, cd: 2, portrait: 'assets/mob_obsidian_tiger_cg.jpg', desc: '財神與武聖座下的猛虎護衛。' },
-            { id: 'cny4_w1b', cardId: 'card_mob_emerald_dragon', name: '青龍刀靈', race: '龍類', element: 'wood', hp: 260000, atk: 9600, def: 640, cdMax: 2, cd: 3, portrait: 'assets/mob_emerald_dragon_cg.jpg', desc: '寄宿於偃月刀中的青龍氣靈。' }
+            { id: 'cny4_w1a', cardId: 'card_mob_coral_crab', name: '東海鐵甲巨蟹', race: '獸類', element: 'water', hp: 390000, atk: 15800, def: 1100, cdMax: 2, cd: 2, portrait: 'assets/mob_coral_crab_cg.jpg', desc: '護衛湄洲海岸的鐵甲海將。' },
+            { id: 'cny4_w1b', cardId: 'card_mob_shark_samurai', name: '怒海鯊武士', race: '獸類', element: 'water', hp: 375000, atk: 16200, def: 980, cdMax: 2, cd: 2, portrait: 'assets/mob_shark_samurai_cg.jpg', desc: '斬浪而來的深海武者。' }
           ]
         },
         {
           waveNum: 2,
-          title: '武聖問道（Wave 2/3）：忠義武聖・關聖帝君',
-          subtitle: '單體巨神降臨！填滿「2×2 拼圖結界」或開啟破盾技迎接青龍偃月！',
+          title: '媽祖青龍（Wave 2/7）：極凍雪女 ＆ 冰霜巨龍',
+          subtitle: '強化盾 ＋ 冰凍×3 ＋ 電擊×1！',
+          initialObstacles: [{ kind: 'freeze', count: 3 }, { kind: 'shock', count: 1 }],
           enemies: [
-            { id: 'cny4_w2a', cardId: 'card_cny_guanyu', name: '忠義武聖・關聖帝君', race: '神族', element: 'wood', hp: 460000, atk: 12800, def: 880, cdMax: 2, cd: 2, isSoloGiant: true, shield: { type: 'puzzle', puzzle: (NS.PUZZLE_PATTERNS && NS.PUZZLE_PATTERNS.square2x2) || { name: '2×2 拼圖盾', cells: [[1,2],[1,3],[2,2],[2,3]] }, label: '2×2 拼圖盾', desc: '須以同色符石填滿 2×2 拼圖框格方可破防！' }, portrait: 'assets/cny_guanyu_cg.jpg', desc: '考驗旅人純粹武藝與排珠功力的武聖關公！' }
+            { id: 'cny4_w2a', cardId: 'card_mob_yukionna', name: '千里霜雪仙女', race: '妖精類', element: 'water', hp: 460000, atk: 17200, def: 1050, cdMax: 2, cd: 2, portrait: 'assets/mob_yukionna_cg.jpg', desc: '呼喚新春寒流的雪靈。' },
+            { id: 'cny4_w2b', cardId: 'card_mob_dragon_frost', name: '東海玄霜神龍', race: '龍類', element: 'water', hp: 510000, atk: 17800, def: 1180, cdMax: 2, cd: 2, shield: { type: 'enhanced', label: '玄冰強化盾', desc: '須消除強化符石 (+) 方可破防！' }, portrait: 'assets/mob_dragon_frost_cg.jpg', desc: '盤踞海門的霜龍。' }
           ]
         },
         {
           waveNum: 3,
-          title: '武聖問道（Wave 3/3）：伏魔天師・鍾馗',
-          subtitle: '鍾馗展開「黑白棋盾（5+C）」，僅憑符石形狀轉出高連擊破邪！',
+          title: '媽祖青龍（Wave 3/7）：滄海九頭海龍王',
+          subtitle: '單體強敵！6+ Combo 盾 ＋ 風化×3！',
+          initialObstacles: [{ kind: 'weather', count: 3 }],
           enemies: [
-            { id: 'cny4_w3a', cardId: 'card_cny_zhongkui', name: '伏魔天師・鍾馗', race: '神族', element: 'dark', hp: 580000, atk: 14200, def: 960, cdMax: 2, cd: 2, isMiniBoss: true, isBoss: true, shield: { type: 'monochrome', minCombo: 5, label: '黑白棋盾（5+C）', desc: '盤面全珠轉為黑白灰階，僅靠形狀辨識並達 5+ Combo 方可破防！' }, attackSkill: { name: '判官鎖符', effects: [{ kind: 'lock', count: 3 }], desc: '鎖定 3 顆符石！' }, portrait: 'assets/cny_zhongkui_cg.jpg', desc: '伏魔天師終極試煉，通過即獲眾神認可前往討伐年獸王！' }
+            { id: 'cny4_w3a', cardId: 'card_mob_glacier_hydra', name: '滄海冰鱗九頭蛇', race: '龍類', element: 'water', hp: 820000, atk: 19600, def: 1350, cdMax: 2, cd: 2, isSoloGiant: true, shield: { type: 'combo', minCombo: 6, label: '6+ Combo 盾', desc: '單回合須達 6 Combo 以上方可破防！' }, portrait: 'assets/mob_glacier_hydra_cg.jpg', desc: '翻攪百丈巨浪的海域巨獸。' }
+          ]
+        },
+        {
+          waveNum: 4,
+          title: '🏮 中段神明（Wave 4/7）：護海聖母・天上聖母・媽祖',
+          subtitle: '單體神明降臨！水屬性全消盾＋冰凍×3＋風化×3（擊破 30% 隨機掉卡！）',
+          initialObstacles: [{ kind: 'freeze', count: 3 }, { kind: 'weather', count: 3 }],
+          enemies: [
+            { id: 'cny4_w4_mazu', cardId: 'card_cny_mazu', name: '護海聖母・天上聖母・媽祖', race: '神族', element: 'water', hp: 1280000, atk: 23800, def: 1850, cdMax: 2, cd: 2, isSoloGiant: true, isMiniBoss: true, dropChance: CNY_DEITY_DROP, shield: { type: 'clear_all_el', element: 'water', label: '水屬性全消盾', desc: '須於首消時將盤面所有水屬性珠完全消除（0 顆殘留）！' }, attackSkill: { name: '定海驚濤冰風', effects: [{ kind: 'freeze', count: 3 }, { kind: 'weather', count: 2 }], desc: '凍結 3 顆珠並生成 2 顆風化珠！' }, portrait: 'assets/cny_mazu_cg.jpg', desc: '單體強敵神明！擊破後約 30% 機率掉落【天上聖母・媽祖】！' }
+          ]
+        },
+        {
+          waveNum: 5,
+          title: '媽祖青龍（Wave 5/7）：青龍刀靈 ＆ 玄壇黑虎同生共死',
+          subtitle: '⛓ 同生共死雙戰神 ＋ 燃燒×3！務必同回合雙殺！',
+          initialObstacles: [{ kind: 'burn', count: 3 }],
+          enemies: [
+            { id: 'cny4_w5a', cardId: 'card_mob_emerald_dragon', name: '青龍偃月刀靈', race: '龍類', element: 'wood', hp: 580000, atk: 20400, def: 1260, cdMax: 2, cd: 2, soulLinkGroup: 'cny4_guards', portrait: 'assets/mob_emerald_dragon_cg.jpg', desc: '⛓ 同生共死：須與黑虎戰神同回合雙殺！' },
+            { id: 'cny4_w5b', cardId: 'card_mob_obsidian_tiger', name: '赤兔黑虎先鋒', race: '獸類', element: 'dark', hp: 580000, atk: 20400, def: 1260, cdMax: 2, cd: 2, soulLinkGroup: 'cny4_guards', portrait: 'assets/mob_obsidian_tiger_cg.jpg', desc: '⛓ 同生共死：須與刀靈同回合雙殺！' }
+          ]
+        },
+        {
+          waveNum: 6,
+          title: '媽祖青龍（Wave 6/7）：太古翡翠龍王',
+          subtitle: '單體強敵！7+ Combo 盾 ＋ 鎖珠×4！',
+          initialObstacles: [{ kind: 'lock', count: 4 }],
+          enemies: [
+            { id: 'cny4_w6a', cardId: 'card_mob_thorn_knight', name: '春秋青甲神將', race: '神族', element: 'wood', hp: 1020000, atk: 22800, def: 1620, cdMax: 2, cd: 2, isSoloGiant: true, shield: { type: 'combo', minCombo: 7, label: '7+ Combo 盾', desc: '單回合達 7 Combo 以上方可破防！' }, portrait: 'assets/mob_thorn_knight_cg.jpg', desc: '武聖神殿前最後一道鐵壁防線。' }
+          ]
+        },
+        {
+          waveNum: 7,
+          title: '🏮 關底神明（Wave 7/7）：忠義武聖・關聖帝君',
+          subtitle: '單體巨神壓陣！2×2 青龍拼圖盾＋極限重斬（擊破 30% 隨機掉卡！）',
+          initialObstacles: [{ kind: 'burn', count: 2 }, { kind: 'lock', count: 3 }],
+          enemies: [
+            { id: 'cny4_w7_guanyu', cardId: 'card_cny_guanyu', name: '忠義武聖・關聖帝君', race: '神族', element: 'wood', hp: 1780000, atk: 28200, def: 2150, cdMax: 2, cd: 2, isSoloGiant: true, isBoss: true, dropChance: CNY_DEITY_DROP, shield: { type: 'puzzle', puzzle: P2X2, label: '2×2 青龍拼圖盾', desc: '須以同色符石填滿 2×2 拼圖框格或開啟破盾技迎接青龍偃月！' }, attackSkill: { name: '青龍單刀裂地', effects: [{ kind: 'lock', count: 3 }, { kind: 'burn', count: 2 }], desc: '鎖定 3 顆符石並點燃 2 顆燃燒珠！' }, portrait: 'assets/cny_guanyu_cg.jpg', desc: '單體關底神明！擊破後約 30% 機率掉落【忠義武聖・關聖帝君】！' }
           ]
         }
       ]
@@ -568,41 +730,81 @@ window.AetherSpire = window.AetherSpire || {};
       id: 'special_cny_5',
       order: 5,
       shortTitle: '新春終戰・年獸王',
-      title: '👑 新春最終決戰：元宵終戰・赤焰滅世年獸王',
-      subtitle: '玉皇大帝賜福守門 ＋ 終極年獸王【二段魔化暴走變身】！！',
+      title: '👑 新春大關 5：元宵天庭・雙黑金＆滅世年獸王（地獄 7 連戰）',
+      subtitle: '終極地獄 7 連戰！單體【黑金趙公明】→【黑金玉皇大帝】→【雙血魔化年獸王】，擊破各 30% 掉卡！',
       rewardCardId: 'card_cny_nian_boss',
-      rewardLabel: '👑 首通必得限定【赤焰年獸王 SSR】＋ 💎10 石＋稱號！',
+      rewardLabel: '👑 雙黑金＆年獸王各 30% 隨機掉卡 ＋ 首通 💎12 石＋稱號！',
       bgTheme: 'cny',
       isBossStage: true,
       isSpecial: true,
       isCnyEvent: true,
-      clearExp: 12000,
-      firstClearStones: 10,
-      repeatClearStones: 3,
+      clearExp: 18000,
+      firstClearStones: 12,
+      repeatClearStones: 4,
       waves: [
         {
           waveNum: 1,
-          title: '元宵終戰（Wave 1/3）：太歲火煞獸群',
-          subtitle: '年獸王率領的歲末火煞先鋒！',
-          initialObstacles: [{ kind: 'burn', count: 2 }],
+          title: '元宵終戰（Wave 1/7）：太歲火煞獸群',
+          subtitle: '地獄級開場！爆竹燃燒×4 ＋ 強化符石盾！',
+          initialObstacles: [{ kind: 'burn', count: 4 }],
           enemies: [
-            { id: 'cny5_w1a', cardId: 'card_mob_inferno_mino', name: '太歲紅蓮狂牛', race: '獸類', element: 'fire', hp: 320000, atk: 12500, def: 750, cdMax: 2, cd: 2, portrait: 'assets/mob_inferno_mino_cg.jpg', desc: '被年獸怒氣感染的赤紅巨獸。' },
-            { id: 'cny5_w1b', cardId: 'card_mob_garuda_fire', name: '煙火赤羽大鵬', race: '獸類', element: 'fire', hp: 300000, atk: 11800, def: 720, cdMax: 2, cd: 3, portrait: 'assets/mob_garuda_fire_cg.jpg', desc: '振翅灑落烈火的赤羽神禽。' }
+            { id: 'cny5_w1a', cardId: 'card_mob_inferno_mino', name: '太歲紅蓮狂牛', race: '獸類', element: 'fire', hp: 540000, atk: 19800, def: 1280, cdMax: 2, cd: 2, shield: { type: 'enhanced', label: '紅蓮強化盾', desc: '須消除強化符石 (+) 方可破防！' }, portrait: 'assets/mob_inferno_mino_cg.jpg', desc: '被年獸怒氣感染的太歲狂牛。' },
+            { id: 'cny5_w1b', cardId: 'card_mob_garuda_fire', name: '煙火赤羽大鵬', race: '獸類', element: 'fire', hp: 510000, atk: 19200, def: 1200, cdMax: 2, cd: 2, portrait: 'assets/mob_garuda_fire_cg.jpg', desc: '振翅灑落爆竹業火的赤羽神禽。' }
           ]
         },
         {
           waveNum: 2,
-          title: '元宵終戰（Wave 2/3）：九天至尊・玉皇大帝最終試煉',
-          subtitle: '玉皇大帝降下「五屬結晶盾」：同回合消除五種屬性證明資格！',
+          title: '元宵終戰（Wave 2/7）：熔岩炎龍 ＆ 熾焰鳳凰',
+          subtitle: '火屬性全消盾 ＋ 燃燒×3，一氣呵成清空火珠！',
+          initialObstacles: [{ kind: 'burn', count: 3 }],
           enemies: [
-            { id: 'cny5_w2a', cardId: 'card_cny_jade_emperor', name: '九天至尊・玉皇大帝', race: '神族', element: 'light', hp: 620000, atk: 15500, def: 1100, cdMax: 2, cd: 2, isMiniBoss: true, shield: { type: 'elements', elements: ['water', 'fire', 'wood', 'light', 'dark'], label: '五屬天庭聖盾', desc: '須於同回合消除水・火・木・光・暗五種屬性符石！' }, portrait: 'assets/cny_jade_emperor_cg.jpg', desc: '玉皇大帝親授的最終試煉，通過即刻迎戰滅世年獸王！' }
+            { id: 'cny5_w2a', cardId: 'card_mob_flame_dragon', name: '太歲熔岩炎龍', race: '龍類', element: 'fire', hp: 680000, atk: 21400, def: 1450, cdMax: 2, cd: 2, shield: { type: 'clear_all_el', element: 'fire', label: '火屬性全消盾', desc: '須於首消時將盤面所有火屬性珠完全消除（0 顆殘留）！' }, portrait: 'assets/mob_flame_dragon_cg.jpg', desc: '噴吐太歲熔岩的古炎龍。' },
+            { id: 'cny5_w2b', cardId: 'card_mob_phoenix', name: '紅蓮涅槃鳳凰', race: '獸類', element: 'fire', hp: 640000, atk: 20800, def: 1380, cdMax: 2, cd: 3, portrait: 'assets/mob_phoenix_cg.jpg', desc: '以新春神火重生的不死火鳳。' }
           ]
         },
         {
           waveNum: 3,
+          title: '元宵終戰（Wave 3/7）：凌霄金甲護法雙尊',
+          subtitle: '⛓ 同生共死雙護法 ＋ 電擊×2 ＋ 鎖珠×3！',
+          initialObstacles: [{ kind: 'shock', count: 2 }, { kind: 'lock', count: 3 }],
+          enemies: [
+            { id: 'cny5_w3a', cardId: 'card_mob_solar_chariot', name: '天庭金輪戰神', race: '神族', element: 'light', hp: 740000, atk: 22800, def: 1580, cdMax: 2, cd: 2, soulLinkGroup: 'cny5_twins', portrait: 'assets/mob_solar_chariot_cg.jpg', desc: '⛓ 同生共死：須與金甲龍衛同回合雙殺！' },
+            { id: 'cny5_w3b', cardId: 'card_mob_solar_dragon', name: '天庭金甲龍衛', race: '龍類', element: 'light', hp: 740000, atk: 22800, def: 1580, cdMax: 2, cd: 2, soulLinkGroup: 'cny5_twins', portrait: 'assets/mob_solar_dragon_cg.jpg', desc: '⛓ 同生共死：須與金輪戰神同回合雙殺！' }
+          ]
+        },
+        {
+          waveNum: 4,
+          title: '👑 黑金神明（Wave 4/7）：玄壇武財神・趙公明',
+          subtitle: '單體黑金神明降臨！火屬性全消盾＋爆竹燃燒×4＋電擊（擊破 30% 隨機掉黑金卡！）',
+          initialObstacles: [{ kind: 'burn', count: 4 }, { kind: 'shock', count: 1 }],
+          enemies: [
+            { id: 'cny5_w4_wealth', cardId: 'card_cny_wealth_god', name: '玄壇武財神・趙公明', race: '神族', element: 'fire', hp: 1720000, atk: 27800, def: 2250, cdMax: 2, cd: 2, isSoloGiant: true, isMiniBoss: true, dropChance: CNY_DEITY_DROP, shield: { type: 'clear_all_el', element: 'fire', label: '火屬性全消盾', desc: '須於首消時將盤面所有火屬性珠完全消除（0 顆殘留）！' }, attackSkill: { name: '九節金鞭震天火', effects: [{ kind: 'burn', count: 4 }, { kind: 'shock', count: 1 }], desc: '降下 4 顆爆竹燃燒珠與 1 顆電擊珠！' }, portrait: 'assets/cny_wealth_god_cg.jpg', desc: '單體黑金武神！擊破後約 30% 機率直接掉落黑金【玄壇武財神・趙公明】！' }
+          ]
+        },
+        {
+          waveNum: 5,
+          title: '元宵終戰（Wave 5/7）：凌霄二十八宿星龍',
+          subtitle: '黑白棋盾（7+C）＋ 迷霧×4，突破星宿大陣！',
+          initialObstacles: [{ kind: 'obscure', count: 4 }],
+          enemies: [
+            { id: 'cny5_w5a', cardId: 'card_mob_eclipse_dragon', name: '二十八宿星宿古龍', race: '龍類', element: 'dark', hp: 1380000, atk: 26200, def: 1950, cdMax: 2, cd: 2, isSoloGiant: true, shield: { type: 'monochrome', minCombo: 7, label: '黑白棋盾（7+C）', desc: '盤面全珠轉為黑白灰階，僅靠形狀辨識並達 7+ Combo 方可破防！' }, portrait: 'assets/mob_eclipse_dragon_cg.jpg', desc: '盤踞凌霄寶殿玉階前的太古星龍。' }
+          ]
+        },
+        {
+          waveNum: 6,
+          title: '👑 黑金神明（Wave 6/7）：九天至尊・玉皇大帝',
+          subtitle: '單體至高黑金天帝！五屬天庭聖盾＋鎖珠×3＋冰凍×2（擊破 30% 隨機掉黑金卡！）',
+          initialObstacles: [{ kind: 'lock', count: 3 }, { kind: 'freeze', count: 2 }],
+          enemies: [
+            { id: 'cny5_w6_jade', cardId: 'card_cny_jade_emperor', name: '九天至尊・玉皇大帝', race: '神族', element: 'light', hp: 2180000, atk: 30800, def: 2550, cdMax: 2, cd: 2, isSoloGiant: true, isMiniBoss: true, dropChance: CNY_DEITY_DROP, shield: { type: 'elements', elements: ['water', 'fire', 'wood', 'light', 'dark'], label: '五屬天庭聖盾', desc: '須於同回合消除水・火・木・光・暗五種屬性符石方可破防！' }, attackSkill: { name: '昊天玉璽降雷罰', effects: [{ kind: 'lock', count: 3 }, { kind: 'freeze', count: 2 }, { kind: 'shock', count: 1 }], desc: '降下 3 鎖珠、2 冰凍與 1 電擊珠！' }, portrait: 'assets/cny_jade_emperor_cg.jpg', desc: '單體至高黑金天帝！擊破後約 30% 機率直接掉落黑金【玉皇大帝】！' }
+          ]
+        },
+        {
+          waveNum: 7,
           isBossWave: true,
-          title: '👑 元宵終戰（BOSS）：赤焰太歲・滅世年獸王',
-          subtitle: '雙血條狂暴年獸！一階 6+C 盾 → 二段魔化暴走賽亞人鬥氣覺醒！',
+          title: '👑 元宵終戰（BOSS Wave 7/7）：赤焰太歲・滅世年獸王',
+          subtitle: '地獄級雙血條狂暴年獸！一階 7+C → 二段四翼魔化暴走 8+C 決戰（30% 隨機掉卡！）',
+          initialObstacles: [{ kind: 'burn', count: 4 }, { kind: 'weather', count: 2 }],
           enemies: [
             {
               id: 'cny5_boss_nian',
@@ -610,31 +812,33 @@ window.AetherSpire = window.AetherSpire || {};
               name: '赤焰太歲・滅世年獸王',
               race: '太古年獸',
               element: 'fire',
-              hp: 950000,
-              atk: 18500,
-              def: 1200,
+              hp: 2650000,
+              atk: 32500,
+              def: 2600,
               cdMax: 2,
               cd: 2,
+              isSoloGiant: true,
               isBoss: true,
               isHellBoss: true,
+              dropChance: CNY_DEITY_DROP,
               canCharge: true,
               chargeEvery: 3,
-              breakCombo: 7,
+              breakCombo: 8,
               portrait: 'assets/cny_nian_boss_cg.jpg',
-              shield: { type: 'combo', minCombo: 6, label: '6+ Combo 歲煞盾', desc: '單回合達 6 Combo 以上方可擊破年獸一階護甲！' },
+              shield: { type: 'combo', minCombo: 7, label: '7+ Combo 歲煞盾', desc: '單回合達 7 Combo 以上方可擊破年獸王一階護甲！' },
               bossSkills: [
-                { name: '除夕萬響爆竹', effects: [{ kind: 'burn', count: 3 }], desc: '降下 3 顆爆竹燃燒符石！' },
-                { name: '太歲震地咆哮', effects: [{ kind: 'weather', count: 2 }, { kind: 'lock', count: 2 }], desc: '生成 2 顆風化珠並鎖定 2 顆符石！' }
+                { name: '除夕萬響滅世爆竹', effects: [{ kind: 'burn', count: 4 }, { kind: 'weather', count: 2 }], desc: '降下 4 顆爆竹燃燒珠與 2 顆風化珠！' },
+                { name: '太歲震地冰火咆哮', effects: [{ kind: 'freeze', count: 3 }, { kind: 'lock', count: 3 }], desc: '凍結 3 顆珠並鎖定 3 顆符石！' }
               ],
               phase2: {
-                hp: 1550000,
-                atk: 24000,
+                hp: 3850000,
+                atk: 39500,
                 cdMax: 1,
                 banner: '赤焰太歲暴走・滅世年獸真身覺醒!!',
-                shield: { type: 'combo', minCombo: 7, label: '7+ Combo 滅世狂怒盾', desc: '二段暴走年獸王：單回合須達 7+ Combo 或開破盾技方可擊穿！' },
-                skill: { name: '滅世紅蓮爆竹雨', effects: [{ kind: 'burn', count: 3 }, { kind: 'shock', count: 1 }], desc: '點燃 3 顆爆竹燃燒珠與 1 顆電擊珠！' }
+                shield: { type: 'combo', minCombo: 8, label: '8+ Combo 滅世狂怒盾', desc: '二段暴走年獸王：單回合須達 8+ Combo 或開破盾技方可擊穿！' },
+                skill: { name: '滅世紅蓮爆竹雷雨', effects: [{ kind: 'burn', count: 4 }, { kind: 'shock', count: 2 }, { kind: 'freeze', count: 2 }], desc: '點燃 4 顆爆竹燃燒珠、2 顆電擊珠與 2 顆冰凍珠！' }
               },
-              desc: '新春特別副本終極霸主！擁有雙血條與專屬「二段魔化暴走變身」與紅金煙火覺醒演出！'
+              desc: '新春地獄 7 連戰最終霸主！雙血條＋四翼魔化暴走變身，擊破約 30% 機率掉落【赤焰年獸王 SSR】！'
             }
           ]
         }
@@ -648,7 +852,7 @@ window.AetherSpire = window.AetherSpire || {};
     NS.SPECIAL_STAGES[st.id] = st;
   });
 
-  // Persistent CNY clear & first-clear free deity grant helper
+  // Persistent CNY clear tracking (Deity cards drop randomly at 30% on battlefield defeat!)
   NS.CnyEvent = {
     getClears() {
       try {
@@ -667,40 +871,23 @@ window.AetherSpire = window.AetherSpire || {};
       clears[stageId] = { clearedAt: Date.now() };
       try { localStorage.setItem(CNY_EVENT_CLEAR_KEY, JSON.stringify(clears)); } catch {}
 
-      let grantedCard = null;
-      if (isFirst && st.rewardCardId && game) {
-        const cardDef = NS.CARD_CATALOG && NS.CARD_CATALOG[st.rewardCardId];
-        if (cardDef) {
-          grantedCard = cardDef;
-          if (game.unlockedCards && typeof game.unlockedCards.add === 'function') {
-            game.unlockedCards.add(cardDef.id);
-          }
-          if (typeof game._addCardToBackpack === 'function') {
-            game._addCardToBackpack(cardDef, 1);
-          } else if (Array.isArray(game.backpack)) {
-            const ex = game.backpack.find((c) => c && c.cardId === cardDef.id);
-            if (ex) ex.count = (ex.count || 1) + 1;
-            else game.backpack.push({ cardId: cardDef.id, name: cardDef.name, element: cardDef.element, rarity: cardDef.rarity, portrait: cardDef.portrait, count: 1 });
-          }
-          if (typeof game._saveUnlockedCards === 'function') game._saveUnlockedCards();
-          if (typeof game._saveBackpack === 'function') game._saveBackpack();
-          if (typeof game._writeSaveSlot === 'function') game._writeSaveSlot();
-        }
+      if (isFirst) {
         if (NS.CardAscension) {
-          if (st.order === 2) NS.CardAscension.addStones(3);
-          if (st.order === 3) NS.CardAscension.addCraftMats(3);
-          if (st.order === 4) NS.CardAscension.addStones(4);
+          if (st.order === 1) NS.CardAscension.addStones(2);
+          if (st.order === 2) NS.CardAscension.addStones(4);
+          if (st.order === 3) NS.CardAscension.addCraftMats(4);
+          if (st.order === 4) NS.CardAscension.addStones(6);
           if (st.order === 5) {
-            NS.CardAscension.addStones(5);
-            NS.CardAscension.addCraftMats(5);
+            NS.CardAscension.addStones(8);
+            NS.CardAscension.addCraftMats(8);
             if (NS.Achievements) NS.Achievements.equipTitle('天官賜福・歲除英雄');
           }
         }
-        if (NS.showToast && grantedCard) {
-          NS.showToast(`🏮 新春首通賀禮！免費獲得【${grantedCard.name}】！`, 'gold', 3800);
+        if (NS.showToast) {
+          NS.showToast(`🏮 制霸【${st.shortTitle}】7 連戰！獲得首通魔法石與大量昇華／龍刻素材！`, 'gold', 3600);
         }
       }
-      return { isFirst, grantedCard, stage: st };
+      return { isFirst, stage: st };
     },
 
     // Execute all 11 CNY Deity Active Skills cleanly inside GameController!

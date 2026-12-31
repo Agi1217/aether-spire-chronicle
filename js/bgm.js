@@ -1068,7 +1068,9 @@ window.AetherSpire = window.AetherSpire || {};
     end_ch7:  ['end_ch7', 'boss', 'boss_epic'],
     end_ch8:  ['end_ch8', 'boss', 'boss_epic'],
     end_ch9:  ['end_ch9', 'boss_final', 'boss_epic', 'boss'],
-    end_ch10: ['end_ch10', 'boss_final', 'boss_epic', 'boss']
+    end_ch10: ['end_ch10', 'boss_final', 'boss_epic', 'boss'],
+    cny_normal: ['cny_normal', 'ch4_a', 'ch4', 'battle_mystic'],
+    cny_boss:   ['cny_boss', 'end_ch8', 'boss_final', 'boss']
   };
 
   // Authentic Latin Vowel Formant Triads (F1, F2, F3 in Hz) for Chanting SATB Choir
@@ -1750,6 +1752,12 @@ window.AetherSpire = window.AetherSpire || {};
         }
         const v = (towerRun.floor - 1) % STAGE_VARIATIONS.length;
         return { key: 'tower', semi: STAGE_VARIATIONS[v].semi, variant: v };
+      }
+      if (specialStageId && String(specialStageId).startsWith('special_cny')) {
+        const isCnyBoss = !!(isBossWave || specialStageId === 'special_cny_5');
+        return isCnyBoss
+          ? { key: 'cny_boss', semi: 0, variant: -1 }
+          : { key: 'cny_normal', semi: 0, variant: -1 };
       }
       if (specialStageId === 'special_soul_ruins') {
         return isBossWave

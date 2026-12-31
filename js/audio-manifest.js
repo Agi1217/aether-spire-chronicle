@@ -24,7 +24,9 @@ window.AetherSpire = window.AetherSpire || {};
     "end_ch8": "assets/audio/end-8.mp3",
     "end_ch9": "assets/audio/end-9.mp3",
     "ch10": "assets/audio/10.mp3",
-    "end_ch10": "assets/audio/end-10.mp3"
+    "end_ch10": "assets/audio/end-10.mp3",
+    "cny_normal": "assets/audio/cny_normal.mp3",
+    "cny_boss": "assets/audio/cny_boss.mp3"
   };
   NS.AUDIO_TRACK_URLS = urls;
   NS.AUDIO_BGM_MANIFEST = urls;

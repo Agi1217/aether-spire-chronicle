@@ -329,12 +329,12 @@ window.AetherSpire = window.AetherSpire || {};
       </div>
       <div class="meta-card is-claimable cny-hub-feature">
         <div class="meta-card-head">
-          <strong>🏮 《歲除迎神錄》新春五福特別副本</strong>
-          <span class="meta-badge">${NS.CnyEvent ? `${Object.keys(NS.CnyEvent.getClears()).length}/5 關` : '限時賀歲'}</span>
+          <strong>🏮 《歲除迎神錄》新春高難 7 連戰副本</strong>
+          <span class="meta-badge">${NS.CnyEvent ? `${Object.keys(NS.CnyEvent.getClears()).length}/5 大關` : '高難賀歲'}</span>
         </div>
-        <small>首通免費送【司命灶神、土地公、文昌帝君、雙門神、赤焰年獸王】共 5 位新春神明與大量魔法石！</small>
+        <small>5 大關 × 7 小關極限試煉！10 位中國神明（含雙黑金）＋年獸王全部「單體強敵」鎮守，擊破各約 30% 機率隨機掉卡！</small>
         <div class="meta-card-foot">
-          <small>第 5 關【滅世年獸王】含雙血條二段魔化變身！</small>
+          <small>第 5 關【滅世年獸王】地獄級雙血條二段魔化變身！</small>
           <button type="button" class="gothic-btn gold-btn meta-act-btn" id="btn-open-cny-event">進入新春關卡</button>
         </div>
       </div>
@@ -615,9 +615,9 @@ window.AetherSpire = window.AetherSpire || {};
 
     const html = `
       <div class="cny-event-banner">
-        <strong>🏮 天官賜福・新春十神賀歲特別活動</strong>
-        <p>編組 3 / 5 位新春神明觸發《天官賜福》全隊三圍 ×1.25 / ×1.45 ＋ 轉珠加時 ＋ 回合回血！通關下列 5 關免費收藏 5 位限定神明！</p>
-        <div class="cny-progress-pill">通關進度：<b>${clearedCnt} / 5</b>（全破獲稱號「歲末伏妖・天官賜福」）</div>
+        <strong>🏮 天官賜福・新春十神高難 7 連戰特別副本</strong>
+        <p>每個大關卡皆含 <b>7 次小關卡（Wave 1/7～7/7）</b>高難連戰！每位中國神明皆以「單體巨神」壓陣登場，擊破後隨機約 <b>30% 機率直接掉落該神明卡片</b>（含雙黑金玉皇大帝／五路財神與滅世年獸王）！</p>
+        <div class="cny-progress-pill">制霸進度：<b>${clearedCnt} / 5 大關</b>（全破獲稱號「天官賜福・歲除英雄」＋大量魔法石＆魂石）</div>
       </div>
       ${stageCards}
     `;

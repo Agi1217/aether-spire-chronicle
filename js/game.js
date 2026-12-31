@@ -1036,8 +1036,9 @@ window.AetherSpire = window.AetherSpire || {};
       }
       if (cardId) {
         const isFirstUnlock = this._unlockCardId(cardId);
-        // Auto-lock newly acquired SSR Boss / Black-Gold cards for safety!
-        if (isFirstUnlock && (enemy.isBoss || enemy.isHellBoss)) {
+        // Auto-lock newly acquired SSR Boss / Black-Gold / CNY Deity cards for safety!
+        const rarStr = String(dropInfo.rarity || '');
+        if (isFirstUnlock && (enemy.isBoss || enemy.isHellBoss || rarStr.includes('黑金') || rarStr.includes('SSR'))) {
           this.lockedCards.add(cardId);
           this._saveLockedCards();
         }

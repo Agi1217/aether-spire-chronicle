@@ -38,6 +38,18 @@ window.AetherSpire = window.AetherSpire || {};
 
   // Drop chance & fusion yield when an enemy drops its Monster Card
   NS.getEnemyCardDropInfo = function (enemy, chapterIndex) {
+    if (enemy && typeof enemy.dropChance === 'number') {
+      const catCard = enemy.cardId && NS.CARD_CATALOG && NS.CARD_CATALOG[enemy.cardId];
+      const rar = enemy.dropRarity || (catCard && catCard.rarity) || (enemy.isBoss ? 'SSR 神祇' : 'SR 神祇');
+      const isBG = String(rar).includes('黑金');
+      const isSSR = String(rar).includes('SSR');
+      return {
+        dropChance: Math.max(0, Math.min(1, enemy.dropChance)),
+        rarity: rar,
+        expVal: isBG ? 4500 : isSSR ? 2600 : 1200,
+        skillExpVal: isBG ? 480 : isSSR ? 280 : 140
+      };
+    }
     if (enemy.isSoulstone) {
       return { dropChance: 1.0, rarity: 'SSR 素材', expVal: 2400, skillExpVal: 320 };
     }
