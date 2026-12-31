@@ -32,14 +32,30 @@ window.AetherSpire = window.AetherSpire || {};
       this.surgePower = 0;
       this.particles = [];
       this.sprites = this._buildSprites();
+      // Super Saiyan Phase-2 Boss Fury Aura state (runs inside this SAME single RAF loop!)
+      this.rageCanvas = null;
+      this.rageCtx = null;
+      this.rageW = 0;
+      this.rageH = 0;
+      this.rageTime = 0;
+      this.rageRectCache = null;
+      this.rageRectTs = 0;
+      this.rageSparks = [];
+      this.rageBolts = [];
+      this.rageBoltCooldown = 0.12;
       this._initDom();
     }
 
     _buildSprites() {
       const out = {};
       if (typeof document === 'undefined') return out;
-      Object.keys(THEME).forEach((k) => {
-        const th = THEME[k];
+      const extraThemes = {
+        ...THEME,
+        rageRed:  { c0: '#fffbeb', c1: '#ff3b5c', c2: '#b91c1c' },
+        rageGold: { c0: '#ffffff', c1: '#fde047', c2: '#f97316' }
+      };
+      Object.keys(extraThemes).forEach((k) => {
+        const th = extraThemes[k];
         const c = document.createElement('canvas');
         c.width = 36;
         c.height = 36;
@@ -209,6 +225,7 @@ window.AetherSpire = window.AetherSpire || {};
         const dt = Math.min(0.05, Math.max(0.004, (now - this.lastTs) / 1000));
         this.lastTs = now;
         this._updateAndDraw(dt);
+        this._renderSuperSaiyanBossAura(dt, now);
         this.rafId = requestAnimationFrame(tick);
       };
       this.rafId = requestAnimationFrame(tick);
@@ -226,6 +243,288 @@ window.AetherSpire = window.AetherSpire || {};
         this.w = 0;
         this.h = 0;
       }
+      this._releaseRageCanvas();
+    }
+
+    _releaseRageCanvas() {
+      if (this.rageCanvas && this.rageCanvas.width > 1) {
+        this.rageCanvas.width = 1;
+        this.rageCanvas.height = 1;
+        this.rageW = 0;
+        this.rageH = 0;
+      }
+      this.rageSparks = [];
+      this.rageBolts = [];
+      this.rageRectCache = null;
+    }
+
+    _ensureRageCanvas() {
+      const bf = document.querySelector('#stage-frame .battlefield-stage') || document.querySelector('.battlefield-stage');
+      if (!bf) return false;
+      if (!this.rageCanvas || !this.rageCanvas.isConnected) {
+        let cv = document.getElementById('boss-rage-aura-canvas');
+        if (!cv) {
+          cv = document.createElement('canvas');
+          cv.id = 'boss-rage-aura-canvas';
+          cv.className = 'boss-rage-aura-canvas';
+          cv.setAttribute('aria-hidden', 'true');
+          bf.appendChild(cv);
+        }
+        this.rageCanvas = cv;
+        this.rageCtx = cv.getContext('2d');
+      }
+      const rect = bf.getBoundingClientRect();
+      const nw = Math.max(1, Math.round(rect.width || 390));
+      const nh = Math.max(1, Math.round(rect.height || 260));
+      if (nw !== this.rageW || nh !== this.rageH || this.rageCanvas.width <= 1) {
+        const dpr = IS_MOBILE ? 1 : Math.min(window.devicePixelRatio || 1, 1.5);
+        this.rageW = nw;
+        this.rageH = nh;
+        this.rageCanvas.width = Math.floor(nw * dpr);
+        this.rageCanvas.height = Math.floor(nh * dpr);
+        if (this.rageCtx) this.rageCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+      return !!(this.rageCtx && this.rageW > 20 && this.rageH > 20);
+    }
+
+    _getPhase2BossBox(nowMs) {
+      if (this.rageRectCache && nowMs - this.rageRectTs < 240) {
+        if (this.rageRectCache.el && this.rageRectCache.el.isConnected && this.rageRectCache.el.classList.contains('in-phase2')) {
+          return this.rageRectCache;
+        }
+      }
+      this.rageRectTs = nowMs;
+      const fig = document.querySelector('#enemies-area .enemy-figure.in-phase2');
+      if (!fig) {
+        this.rageRectCache = null;
+        return null;
+      }
+      const bf = document.querySelector('#stage-frame .battlefield-stage') || document.querySelector('.battlefield-stage');
+      if (!bf) {
+        this.rageRectCache = null;
+        return null;
+      }
+      const sp = fig.querySelector('.enemy-full-sprite') || fig;
+      const br = bf.getBoundingClientRect();
+      const sr = sp.getBoundingClientRect();
+      if (sr.width < 20 || sr.height < 20) {
+        this.rageRectCache = null;
+        return null;
+      }
+      const m = (fig.className || '').match(/\bel-(water|fire|wood|light|dark)\b/);
+      this.rageRectCache = {
+        el: fig,
+        cx: (sr.left + sr.right) * 0.5 - br.left,
+        cy: (sr.top + sr.bottom) * 0.5 - br.top,
+        bw: sr.width,
+        bh: sr.height,
+        top: sr.top - br.top,
+        bottom: sr.bottom - br.top,
+        bossEl: m ? m[1] : 'fire'
+      };
+      return this.rageRectCache;
+    }
+
+    _spawnRageBolt(box) {
+      const side = Math.random() < 0.5 ? -1 : 1;
+      const startX = box.cx + side * box.bw * (0.12 + Math.random() * 0.34);
+      const startY = box.bottom - box.bh * (0.08 + Math.random() * 0.35);
+      const segs = 5 + Math.floor(Math.random() * 3);
+      const pts = [{ x: startX, y: startY }];
+      let x = startX;
+      let y = startY;
+      for (let i = 0; i < segs; i++) {
+        x += (Math.random() - 0.5) * box.bw * 0.28 + side * 6;
+        y -= box.bh * (0.10 + Math.random() * 0.14);
+        pts.push({ x, y });
+      }
+      const isHotGold = Math.random() < 0.58;
+      this.rageBolts.push({
+        pts,
+        life: 0,
+        maxLife: 0.10 + Math.random() * 0.10,
+        color: isHotGold ? '#fef08a' : '#ff4d6d',
+        core: '#ffffff'
+      });
+    }
+
+    _renderSuperSaiyanBossAura(dt, nowMs) {
+      const box = this._getPhase2BossBox(nowMs);
+      if (!box) {
+        if (this.rageCanvas && this.rageCanvas.width > 1) this._releaseRageCanvas();
+        return;
+      }
+      if (!this._ensureRageCanvas()) return;
+
+      this.rageTime += dt;
+      const t = this.rageTime;
+      const ctx = this.rageCtx;
+      const rw = this.rageW;
+      const rh = this.rageH;
+      ctx.clearRect(0, 0, rw, rh);
+
+      // Rapid anime Super Saiyan flicker pulse (high-frequency chaotic power surge!)
+      const flicker = 0.72 + 0.28 * Math.sin(t * 29.0) * Math.cos(t * 17.3);
+      const surgeWave = 0.85 + 0.15 * Math.sin(t * 11.5);
+
+      // Accent harmonic color subtly matching Boss element while staying unmistakable Crimson-Gold Rage!
+      const accentMap = {
+        water: 'rgba(56, 189, 248, 0.34)',
+        fire:  'rgba(251, 146, 60, 0.42)',
+        wood:  'rgba(192, 132, 252, 0.36)',
+        light: 'rgba(253, 224, 71, 0.42)',
+        dark:  'rgba(217, 70, 239, 0.38)'
+      };
+      const accentCol = accentMap[box.bossEl] || accentMap.fire;
+
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+
+      // 1. ROARING SUPER SAIYAN JAGGED KI FLAME TONGUES (translucent around & softly licking over Boss edges!)
+      const tongueCount = IS_MOBILE ? 14 : 20;
+      const halfW = box.bw * 0.48;
+      for (let i = 0; i < tongueCount; i++) {
+        const u = (i / (tongueCount - 1)) * 2 - 1; // -1..+1 across boss width
+        const isEdge = Math.abs(u) > 0.42;
+        const ph = i * 1.93;
+        const osc = Math.sin(t * (19 + (i % 5) * 4.2) + ph);
+        const osc2 = Math.cos(t * (31 + (i % 3) * 5.5) + ph * 1.4);
+        const baseX = box.cx + u * halfW * (0.95 + 0.12 * osc2);
+        const baseY = box.bottom - (1 - Math.abs(u)) * box.bh * 0.14 + 6;
+        const flameH = box.bh * (isEdge ? (0.64 + 0.34 * Math.abs(osc)) : (0.38 + 0.24 * Math.abs(osc))) * surgeWave;
+        const flameW = (isEdge ? 22 : 16) + 10 * Math.abs(osc2);
+        const leanX = u * 18 + osc * 11;
+
+        // Outer translucent Scarlet-Crimson Ki Flame
+        ctx.globalAlpha = (isEdge ? 0.26 : 0.13) * flicker;
+        ctx.fillStyle = (i % 3 === 0) ? accentCol : 'rgba(255, 42, 75, 0.9)';
+        ctx.beginPath();
+        ctx.moveTo(baseX - flameW, baseY);
+        ctx.quadraticCurveTo(baseX - flameW * 0.55 + leanX * 0.4, baseY - flameH * 0.48, baseX + leanX, baseY - flameH);
+        ctx.quadraticCurveTo(baseX + flameW * 0.55 + leanX * 0.4, baseY - flameH * 0.48, baseX + flameW, baseY);
+        ctx.closePath();
+        ctx.fill();
+
+        // Inner White-Gold Super Saiyan Ki Core Tongue
+        ctx.globalAlpha = (isEdge ? 0.22 : 0.10) * flicker;
+        ctx.fillStyle = 'rgba(254, 240, 138, 0.95)';
+        ctx.beginPath();
+        ctx.moveTo(baseX - flameW * 0.46, baseY - 2);
+        ctx.quadraticCurveTo(baseX - flameW * 0.2 + leanX * 0.45, baseY - flameH * 0.44, baseX + leanX * 0.85, baseY - flameH * 0.78);
+        ctx.quadraticCurveTo(baseX + flameW * 0.2 + leanX * 0.45, baseY - flameH * 0.44, baseX + flameW * 0.46, baseY - 2);
+        ctx.closePath();
+        ctx.fill();
+      }
+
+      // 2. TRANSLUCENT UPWARD KI ENERGY WIND STREAKS SWEEPING ACROSS THE BOSS BODY
+      const streakCount = IS_MOBILE ? 10 : 15;
+      for (let i = 0; i < streakCount; i++) {
+        const speed = 1.65 + (i % 4) * 0.45;
+        const prog = ((t * speed + i * 0.27) % 1);
+        const sx = box.cx + Math.sin(i * 2.4 + Math.floor(t * speed + i * 0.27)) * box.bw * 0.48;
+        const sy = box.bottom + 8 - prog * (box.bh * 1.18);
+        const slen = 22 + (1 - prog) * 34;
+        const alpha = Math.sin(prog * Math.PI) * 0.38 * flicker;
+        if (alpha <= 0.02) continue;
+        ctx.globalAlpha = alpha;
+        ctx.strokeStyle = (i % 2 === 0) ? '#fde047' : '#ff5277';
+        ctx.lineWidth = (i % 3 === 0) ? 2.2 : 1.3;
+        ctx.beginPath();
+        ctx.moveTo(sx, sy);
+        ctx.lineTo(sx + Math.sin(t * 14 + i) * 3, sy - slen);
+        ctx.stroke();
+      }
+
+      // 3. VIOLENT SUPER SAIYAN BIO-LIGHTNING ARCS CRACKLING ACROSS & AROUND THE BOSS
+      this.rageBoltCooldown -= dt;
+      if (this.rageBoltCooldown <= 0 && this.rageBolts.length < (IS_MOBILE ? 3 : 5)) {
+        this._spawnRageBolt(box);
+        this.rageBoltCooldown = 0.14 + Math.random() * 0.22;
+      }
+      const liveBolts = [];
+      for (let i = 0; i < this.rageBolts.length; i++) {
+        const b = this.rageBolts[i];
+        b.life += dt;
+        if (b.life >= b.maxLife) continue;
+        liveBolts.push(b);
+        const ba = Math.sin((b.life / b.maxLife) * Math.PI) * 0.85;
+        // Outer glow stroke (NO shadowBlur!)
+        ctx.globalAlpha = ba * 0.42;
+        ctx.strokeStyle = b.color;
+        ctx.lineWidth = 4.5;
+        ctx.beginPath();
+        b.pts.forEach((p, idx) => (idx === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y)));
+        ctx.stroke();
+        // Sharp crackling white-gold core
+        ctx.globalAlpha = ba * 0.92;
+        ctx.strokeStyle = b.core;
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        b.pts.forEach((p, idx) => (idx === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y)));
+        ctx.stroke();
+      }
+      this.rageBolts = liveBolts;
+
+      // 4. RISING MAGIC RAGE PARTICLES & DIAMOND STAR-SPARKS (PRE-RENDERED SPRITES!)
+      const maxSparks = IS_MOBILE ? 32 : 48;
+      while (this.rageSparks.length < maxSparks) {
+        const angle = (Math.random() - 0.5) * 2;
+        this.rageSparks.push({
+          x: box.cx + angle * box.bw * 0.52,
+          y: box.bottom - Math.random() * box.bh * 0.95,
+          vx: angle * (12 + Math.random() * 24),
+          vy: -(75 + Math.random() * 145),
+          r: 2.0 + Math.random() * 3.8,
+          life: Math.random() * 0.7,
+          maxLife: 0.45 + Math.random() * 0.55,
+          gold: Math.random() < 0.45,
+          star: Math.random() < 0.35
+        });
+      }
+      const spRed = this.sprites.rageRed;
+      const spGold = this.sprites.rageGold;
+      const keptSparks = [];
+      for (let i = 0; i < this.rageSparks.length; i++) {
+        const p = this.rageSparks[i];
+        p.life += dt;
+        if (p.life >= p.maxLife) continue;
+        p.x += (p.vx + Math.sin(t * 18 + i) * 18) * dt;
+        p.y += p.vy * dt;
+        keptSparks.push(p);
+        const fade = Math.sin((p.life / p.maxLife) * Math.PI);
+        const sp = p.gold ? spGold : spRed;
+        if (sp) {
+          const gr = p.r * 3.1;
+          ctx.globalAlpha = fade * 0.68 * flicker;
+          ctx.drawImage(sp, p.x - gr, p.y - gr, gr * 2, gr * 2);
+        }
+        if (p.star) {
+          const s = p.r * 1.9;
+          ctx.globalAlpha = fade * 0.92;
+          ctx.fillStyle = '#fffbeb';
+          ctx.beginPath();
+          ctx.moveTo(p.x, p.y - s);
+          ctx.lineTo(p.x + s * 0.3, p.y);
+          ctx.lineTo(p.x, p.y + s);
+          ctx.lineTo(p.x - s * 0.3, p.y);
+          ctx.closePath();
+          ctx.fill();
+        }
+      }
+      this.rageSparks = keptSparks;
+
+      // 5. PULSING GROUND KI SHOCKWAVE UNDER BOSS FEET (NO RECTANGLE!)
+      const ringProg = (t * 1.4) % 1;
+      const ringRx = box.bw * (0.28 + ringProg * 0.34);
+      const ringRy = 8 + ringProg * 11;
+      ctx.globalAlpha = (1 - ringProg) * 0.45 * flicker;
+      ctx.strokeStyle = '#fde047';
+      ctx.lineWidth = 2.2 * (1 - ringProg * 0.5);
+      ctx.beginPath();
+      ctx.ellipse(box.cx, box.bottom - 4, ringRx, ringRy, 0, 0, Math.PI * 2);
+      ctx.stroke();
+
+      ctx.restore();
     }
 
     _updateAndDraw(dt) {
