@@ -116,12 +116,23 @@ window.AetherSpire = window.AetherSpire || {};
       accent: '#fde047',
       bgDark: '#07020d',
       flash: '#f5d0fe'
+    },
+    nian_king: {
+      key: 'nian_king',
+      kicker: 'LUNAR NEW YEAR CATACLYSM · 赤焰太歲年獸覺醒',
+      quote: '「吼啊啊啊——！！連新春爆竹也鎮不住本王的太歲怒火！天庭神明與凡人一同化為灰燼吧！！」',
+      primary: '#ef4444',
+      secondary: '#f59e0b',
+      accent: '#fef08a',
+      bgDark: '#1f0404',
+      flash: '#fef08a'
     }
   };
 
   function resolveBossTheme(enemy) {
     const id = (enemy && (enemy.cardId || enemy.id)) || '';
     const name = (enemy && enemy.name) || '';
+    if (id.includes('nian') || name.includes('年獸')) return BOSS_THEMES.nian_king;
     if (id.includes('dracula') || name.includes('德古拉')) return BOSS_THEMES.dracula;
     if (id.includes('lilith') || name.includes('尤格德拉') || name.includes('樹皇')) return BOSS_THEMES.yggdrasil;
     if (id.includes('bahamut') || name.includes('巴哈姆特')) return BOSS_THEMES.bahamut;
@@ -197,6 +208,7 @@ window.AetherSpire = window.AetherSpire || {};
           case 'oberon':       this._drawOberon(t, theme, seed); break;
           case 'nyarlathotep': this._drawNyarlathotep(t, theme, seed); break;
           case 'nidhogg':      this._drawNidhogg(t, theme, seed); break;
+          case 'nian_king':    this._drawBahamut(t, theme, seed); break;
           default:             this._drawDracula(t, theme, seed);
         }
 
@@ -237,7 +249,7 @@ window.AetherSpire = window.AetherSpire || {};
         const spores = randItems(70, () => ({ x: Math.random() * w, y: Math.random() * h, vy: 40 + Math.random() * 140, r: 2 + Math.random() * 6, purple: Math.random() < 0.45 }));
         return { cx, cy, burst, vines, spores };
       }
-      if (key === 'bahamut') {
+      if (key === 'bahamut' || key === 'nian_king') {
         const pillars = randItems(9, (i) => ({ x: w * (0.08 + i * 0.105), width: 32 + Math.random() * 44, delay: Math.abs(i - 4) * 0.04 }));
         return { cx, cy, burst, pillars };
       }

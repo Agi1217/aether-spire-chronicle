@@ -327,6 +327,17 @@ window.AetherSpire = window.AetherSpire || {};
         <span><img src="assets/ui_common/sort_ascend.webp?v=${V}" alt="" />昇華魂石 <b>${stones}</b></span>
         <span><img src="assets/craft_icons/craft_dragonfang.webp?v=${V}" alt="" />龍刻熔石 <b>${mats}</b></span>
       </div>
+      <div class="meta-card is-claimable cny-hub-feature">
+        <div class="meta-card-head">
+          <strong>🏮 《歲除迎神錄》新春五福特別副本</strong>
+          <span class="meta-badge">${NS.CnyEvent ? `${Object.keys(NS.CnyEvent.getClears()).length}/5 關` : '限時賀歲'}</span>
+        </div>
+        <small>首通免費送【司命灶神、土地公、文昌帝君、雙門神、赤焰年獸王】共 5 位新春神明與大量魔法石！</small>
+        <div class="meta-card-foot">
+          <small>第 5 關【滅世年獸王】含雙血條二段魔化變身！</small>
+          <button type="button" class="gothic-btn gold-btn meta-act-btn" id="btn-open-cny-event">進入新春關卡</button>
+        </div>
+      </div>
       <div class="meta-card is-claimable">
         <div class="meta-card-head">
           <strong><img src="assets/ui_common/ico_sword.webp?v=${V}" alt="" />星穹創世魔像・5回合極限打樁</strong>
@@ -389,10 +400,12 @@ window.AetherSpire = window.AetherSpire || {};
         g.startStage(chIdx, stIdx, false);
       }
     };
+    const bCny = document.getElementById('btn-open-cny-event');
     const bRaid = document.getElementById('btn-launch-boss-raid');
     const bTower = document.getElementById('btn-launch-endless-tower');
     const b1 = document.getElementById('btn-launch-daily-trial');
     const b2 = document.getElementById('btn-launch-weekly-rift');
+    if (bCny) bCny.addEventListener('click', openCnyEventModal);
     if (bRaid) {
       bRaid.addEventListener('click', () => {
         const modal = document.getElementById('hub-utility-modal');
@@ -573,14 +586,65 @@ window.AetherSpire = window.AetherSpire || {};
     });
   }
 
+  function openCnyEventModal() {
+    if (!NS.CNY_EVENT_STAGES || !NS.CnyEvent) return;
+    const g = getGame();
+    const clears = NS.CnyEvent.getClears();
+    const clearedCnt = NS.CNY_EVENT_STAGES.filter((st) => !!clears[st.id]).length;
+    const stageCards = NS.CNY_EVENT_STAGES.map((st) => {
+      const done = !!clears[st.id];
+      const rewardCard = NS.CARD_CATALOG && NS.CARD_CATALOG[st.rewardCardId];
+      const thumb = rewardCard ? (NS.getCardThumbUrl ? NS.getCardThumbUrl(rewardCard.portrait) : rewardCard.portrait) : '';
+      return `
+        <div class="meta-card cny-stage-card ${done ? 'is-done' : 'is-claimable'}">
+          <div class="meta-card-head">
+            <strong>${st.title}</strong>
+            <span class="meta-badge">${done ? '✓ 已首通' : `第 ${st.order}/5 關`}</span>
+          </div>
+          <small>${st.subtitle}</small>
+          <div class="meta-card-foot cny-stage-foot">
+            <div class="cny-reward-chip">
+              ${thumb ? `<img src="${thumb}?v=20261231_248" alt="" />` : ''}
+              <span>${st.rewardLabel}</span>
+            </div>
+            <button type="button" class="gothic-btn gold-btn meta-act-btn" data-launch-cny="${st.id}">${done ? '再次挑戰' : '立即出戰'}</button>
+          </div>
+        </div>
+      `;
+    }).join('');
+
+    const html = `
+      <div class="cny-event-banner">
+        <strong>🏮 天官賜福・新春十神賀歲特別活動</strong>
+        <p>編組 3 / 5 位新春神明觸發《天官賜福》全隊三圍 ×1.25 / ×1.45 ＋ 轉珠加時 ＋ 回合回血！通關下列 5 關免費收藏 5 位限定神明！</p>
+        <div class="cny-progress-pill">通關進度：<b>${clearedCnt} / 5</b>（全破獲稱號「歲末伏妖・天官賜福」）</div>
+      </div>
+      ${stageCards}
+    `;
+    renderUtilityFrame('🏮 《歲除迎神錄》新春五福特別關卡', html);
+    document.querySelectorAll('[data-launch-cny]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const sid = btn.dataset.launchCny;
+        const modal = document.getElementById('hub-utility-modal');
+        if (modal) modal.classList.add('hidden');
+        const hub = document.getElementById('chapter-modal');
+        if (hub) hub.classList.add('hidden');
+        if (g && typeof g.startSpecialStage === 'function') {
+          g.startSpecialStage(sid);
+        }
+      });
+    });
+  }
+
   function injectMetaRibbon() {
     const mapView = document.getElementById('hub-view-map');
     if (!mapView || document.getElementById('hub-meta-ribbon')) return;
     const bar = document.createElement('div');
     bar.id = 'hub-meta-ribbon';
     bar.className = 'hub-meta-ribbon';
-    bar.setAttribute('aria-label', '試煉、昇華、龍刻與成就快捷列');
+    bar.setAttribute('aria-label', '新春、試煉、昇華、龍刻與成就快捷列');
     bar.innerHTML = `
+      <button type="button" class="hmr-chip is-cny-festive" id="btn-meta-cny">🏮新春神祇</button>
       <button type="button" class="hmr-chip" id="btn-meta-trials"><img src="assets/ui_common/ico_calendar.webp?v=${V}" alt="" />每日裂隙<em id="hmr-trial-dot" class="hmr-dot hidden">1</em></button>
       <button type="button" class="hmr-chip" id="btn-meta-ascend"><img src="assets/ui_common/sort_ascend.webp?v=${V}" alt="" />昇華突破</button>
       <button type="button" class="hmr-chip" id="btn-meta-forge"><img src="assets/craft_icons/craft_excalibur.webp?v=${V}" alt="" />龍刻鍛造</button>
@@ -588,6 +652,7 @@ window.AetherSpire = window.AetherSpire || {};
     `;
     mapView.insertBefore(bar, mapView.firstChild);
 
+    bar.querySelector('#btn-meta-cny').addEventListener('click', openCnyEventModal);
     bar.querySelector('#btn-meta-trials').addEventListener('click', openDailyTrialsModal);
     bar.querySelector('#btn-meta-ascend').addEventListener('click', openAscensionModal);
     bar.querySelector('#btn-meta-forge').addEventListener('click', openCraftForgeModal);
@@ -597,6 +662,7 @@ window.AetherSpire = window.AetherSpire || {};
 
   // Expose API cleanly
   NS.MetaHub = {
+    openCnyEvent: openCnyEventModal,
     openDailyTrials: openDailyTrialsModal,
     openAscension: openAscensionModal,
     openCraftForge: openCraftForgeModal,

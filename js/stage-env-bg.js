@@ -12,6 +12,28 @@ window.AetherSpire = window.AetherSpire || {};
   // Layered far/mid/near terrain silhouettes + crisp rim-light highlights so regional
   // geography is clearly legible behind enemy cards while keeping enemy art the focal point!
   const BIOMES = {
+    // 🏮 新春特別關卡：凌霄紅金天宮 (Lunar New Year Celestial Palace)
+    cny: {
+      name: '凌霄天宮・新春賀歲',
+      sky: 'linear-gradient(180deg, #24070c 0%, #4b1015 54%, #6a1d17 100%)',
+      horizonGlow: 'radial-gradient(ellipse at 50% 88%, rgba(250, 204, 21, 0.32), transparent 66%)',
+      mistColor: 'rgba(239, 68, 68, 0.22)',
+      particleType: 'embers',
+      pColors: ['rgba(254, 240, 138, 0.65)', 'rgba(248, 113, 113, 0.55)', 'rgba(251, 191, 36, 0.58)'],
+      svg: () => `
+        <svg viewBox="0 0 800 260" preserveAspectRatio="xMidYMax slice" class="env-svg-scene">
+          <defs>
+            <linearGradient id="cnyRoof" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#3f0d12"/><stop offset="100%" stop-color="#190407"/></linearGradient>
+          </defs>
+          <circle cx="400" cy="68" r="46" fill="rgba(254,240,138,0.14)" stroke="rgba(250,204,21,0.34)" stroke-width="1.4"/>
+          <path d="M120,162 Q220,130 320,162 L300,260 L140,260 Z M480,162 Q580,130 680,162 L660,260 L500,260 Z" fill="url(#cnyRoof)" opacity="0.9"/>
+          <path d="M260,126 Q400,82 540,126 L516,260 L284,260 Z" fill="#23060a" opacity="0.94"/>
+          <path d="M244,132 Q400,76 556,132" stroke="rgba(250,204,21,0.52)" stroke-width="2.2" fill="none"/>
+          <circle cx="172" cy="186" r="10" fill="rgba(239,68,68,0.75)" stroke="#facc15" stroke-width="1.4"/>
+          <circle cx="628" cy="186" r="10" fill="rgba(239,68,68,0.75)" stroke="#facc15" stroke-width="1.4"/>
+        </svg>`
+    },
+
     // 第1章：灰燼邊境 (Ashen Frontier — layered crags, ruined citadel towers, broken stone bridge & distant embers)
     ch1: {
       name: '灰燼邊境',
@@ -406,6 +428,7 @@ window.AetherSpire = window.AetherSpire || {};
 
     resolveBiomeKey(bgKey, specialStageId = null, towerRun = null) {
       if (towerRun) return 'tower';
+      if ((specialStageId && specialStageId.startsWith('special_cny')) || bgKey === 'cny') return 'cny';
       if (specialStageId === 'special_hell_nidhogg' || specialStageId === 'special_hell_dragon' || bgKey === 'hell') return 'hell';
       if (specialStageId === 'special_soul_ruins' || bgKey === 'soul') return 'soul';
       if (typeof bgKey === 'number' && bgKey >= 0 && bgKey <= 9) return `ch${bgKey + 1}`;

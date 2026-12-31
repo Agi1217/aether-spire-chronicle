@@ -1141,9 +1141,12 @@ window.AetherSpire = window.AetherSpire || {};
       const rawHp = this.heroes.reduce((sum, h) => sum + h.hp, 0);
       const leaderFx = this._getActiveLeaderEffects();
       this.dualLeaderFx = leaderFx;
-      this.maxHp = Math.round(rawHp * leaderFx.hpMult * (synFlags.synergyHpMult || 1.0) * (1 + (craftAgg.hpPct || 0)) * relicAgg.hpMult);
-      this.totalRcv = Math.round(this.heroes.reduce((sum, h) => sum + h.rcv, 0) * leaderFx.rcvMult * (synFlags.synergyRcvMult || 1.0) * (1 + (craftAgg.rcvPct || 0)) * relicAgg.rcvMult);
-      this.baseTeamMoveTime = NS.BASE_MOVE_TIME + leaderFx.timeBonus + (craftAgg.moveTimeBonus || 0) + relicAgg.moveTimeBonus;
+      const cnySyn = NS.computeCnyTeamSynergy ? NS.computeCnyTeamSynergy(this.heroes) : { active: false, statMult: 1.0, moveTimeBonus: 0, endTurnHealPct: 0, count: 0 };
+      this.cnySynergy = cnySyn;
+      const cnyStatM = cnySyn.statMult || 1.0;
+      this.maxHp = Math.round(rawHp * leaderFx.hpMult * (synFlags.synergyHpMult || 1.0) * (1 + (craftAgg.hpPct || 0)) * relicAgg.hpMult * cnyStatM);
+      this.totalRcv = Math.round(this.heroes.reduce((sum, h) => sum + h.rcv, 0) * leaderFx.rcvMult * (synFlags.synergyRcvMult || 1.0) * (1 + (craftAgg.rcvPct || 0)) * relicAgg.rcvMult * cnyStatM);
+      this.baseTeamMoveTime = NS.BASE_MOVE_TIME + leaderFx.timeBonus + (craftAgg.moveTimeBonus || 0) + relicAgg.moveTimeBonus + (cnySyn.moveTimeBonus || 0);
       if (this.board) {
         this.board.ameliorationThreshold = synFlags.ameliorationThreshold || 4;
         this.board.synergyBoostElement = synFlags.monoElement || null;
@@ -3432,8 +3435,22 @@ window.AetherSpire = window.AetherSpire || {};
       if (countEl) countEl.textContent = `${pity} / ${PITY_MAX}`;
       if (tipEl) tipEl.textContent = rem === 0 ? '★ 下一抽必定獲得【黑金限定】神卡！' : `距離必得【黑金限定】還差 ${rem} 次`;
 
-      // Featured UP Card showcase (rotates daily among the 3 Black-Gold gods)
-      const bgPool = (NS.GACHA_POOL || []).filter((p) => p.tier === 'blackgold' && NS.CARD_CATALOG[p.cardId]);
+      // Featured UP Card showcase (switches between All-Gods Pool & CNY Deity UP Pool!)
+      const isCnyMode = this.gachaPoolMode === 'cny';
+      const cnyToggleBtn = document.getElementById('btn-gacha-cny-toggle');
+      if (cnyToggleBtn) {
+        cnyToggleBtn.classList.toggle('is-cny-active', isCnyMode);
+        cnyToggleBtn.innerHTML = isCnyMode
+          ? '🏮 新春神祇 UP 池（點擊切回全卡池）'
+          : '🏮 切換【新春十神賀歲 UP 池】';
+      }
+      const subTitleEl = document.querySelector('#hub-view-gacha .gs-logo-sub');
+      if (subTitleEl) {
+        subTitleEl.textContent = isCnyMode ? '・天官賜福 新春神祇限定池・' : '・古神封印召喚壇・';
+      }
+      const bgPool = isCnyMode
+        ? (NS.GACHA_POOL || []).filter((p) => p.isCny && p.tier === 'blackgold' && NS.CARD_CATALOG[p.cardId])
+        : (NS.GACHA_POOL || []).filter((p) => p.tier === 'blackgold' && NS.CARD_CATALOG[p.cardId]);
       if (bgPool.length > 0) {
         const dayIdx = Math.floor(Date.now() / 86400000) % bgPool.length;
         const upCard = NS.CARD_CATALOG[bgPool[dayIdx].cardId];
@@ -3463,6 +3480,20 @@ window.AetherSpire = window.AetherSpire || {};
         bind('btn-gacha-events', () => this._openGachaSubModal('events'));
         bind('btn-gacha-rates', () => this._openGachaSubModal('rates'));
         bind('btn-gacha-history', () => this._openGachaSubModal('history'));
+        bind('btn-gacha-cny-toggle', () => {
+          this.gachaPoolMode = this.gachaPoolMode === 'cny' ? 'all' : 'cny';
+          if (NS.sound && NS.sound.starClick) NS.sound.starClick();
+          this._renderGachaMeta();
+          if (NS.showToast) {
+            NS.showToast(
+              this.gachaPoolMode === 'cny'
+                ? '🏮 已切換至【新春神祇賀歲 UP 池】！100% 抽中 10 位中國新年神明！'
+                : '✦ 已切回【星穹全卡池】！',
+              'gold',
+              2400
+            );
+          }
+        });
         bind('gacha-up-card', () => {
           if (this._featuredUpCardId && this._openCardZoomModal) this._openCardZoomModal(this._featuredUpCardId);
         });
@@ -3541,12 +3572,16 @@ window.AetherSpire = window.AetherSpire || {};
     }
 
     _drawWeightedCard(minSr = false, forceBlackGold = false) {
+      const basePool = this.gachaPoolMode === 'cny'
+        ? NS.GACHA_POOL.filter((p) => p.isCny)
+        : NS.GACHA_POOL;
+      const activeBase = basePool && basePool.length > 0 ? basePool : NS.GACHA_POOL;
       let pool = forceBlackGold
-        ? NS.GACHA_POOL.filter((p) => p.tier === 'blackgold')
+        ? activeBase.filter((p) => p.tier === 'blackgold')
         : minSr
-          ? NS.GACHA_POOL.filter((p) => p.tier !== 'r')
-          : NS.GACHA_POOL;
-      if (!pool || !pool.length) pool = NS.GACHA_POOL;
+          ? activeBase.filter((p) => p.tier !== 'r')
+          : activeBase;
+      if (!pool || !pool.length) pool = activeBase;
       const total = pool.reduce((s, p) => s + p.weight, 0);
       let roll = Math.random() * total;
       for (const entry of pool) {
@@ -6139,7 +6174,8 @@ window.AetherSpire = window.AetherSpire || {};
         8: 'assets/battle_bg/bg_ch9_dreamland.jpg?v=20261227_98',
         9: 'assets/battle_bg/bg_ch10_spirepeak.jpg?v=20261227_98',
         soul: 'assets/battle_bg/bg_soul_ruins.jpg?v=20261227_98',
-        hell: 'assets/battle_bg/bg_hell_dragon.jpg?v=20261227_98'
+        hell: 'assets/battle_bg/bg_hell_dragon.jpg?v=20261227_98',
+        cny: 'assets/battle_bg/bg_cny_palace.jpg?v=20261231_248'
       };
       const geminiUrl = GEMINI_STAGE_BG_MAP[bgKey] || GEMINI_STAGE_BG_MAP[0];
       this._currentStageBgUrl = geminiUrl;
@@ -6162,7 +6198,7 @@ window.AetherSpire = window.AetherSpire || {};
       if (this.dom.cathedralBg && NS.CHAPTER_BG_URLS && NS.CHAPTER_BG_URLS[bgKey]) {
         this.dom.cathedralBg.style.backgroundImage = `url("${NS.CHAPTER_BG_URLS[bgKey]}")`;
       }
-      const weatherMap = { 0: 'embers', 1: 'spores', 2: 'lava', 3: 'feathers', 4: 'bubbles', 5: 'feathers', 6: 'void', 7: 'lava', 8: 'spores', 9: 'starlight', hell: 'void', soul: 'starlight' };
+      const weatherMap = { 0: 'embers', 1: 'spores', 2: 'lava', 3: 'feathers', 4: 'bubbles', 5: 'feathers', 6: 'void', 7: 'lava', 8: 'spores', 9: 'starlight', hell: 'void', soul: 'starlight', cny: 'embers' };
       if (this.dom.ambientLayer) {
         this.dom.ambientLayer.dataset.weather = weatherMap[bgKey] || 'embers';
       }
@@ -7018,7 +7054,11 @@ window.AetherSpire = window.AetherSpire || {};
         : '';
 
       const dualTags = (this.dualLeaderFx && this.dualLeaderFx.dualTags) || [];
-      const dualHtml = craftRibbonHtml + (dualTags.length > 0
+      const cnySyn = this.cnySynergy;
+      const cnyRibbonHtml = (cnySyn && cnySyn.active)
+        ? `<span class="arch-live-pill cny-synergy-pill" style="--arch-accent:#f59e0b" title="${cnySyn.desc}">🏮天官賜福 ${cnySyn.count}神</span>`
+        : '';
+      const dualHtml = cnyRibbonHtml + craftRibbonHtml + (dualTags.length > 0
         ? `<span class="arch-live-pill" style="--arch-accent:#facc15" title="雙隊長技能連動：${dualTags.join('、')}">雙隊長：${dualTags[0]}</span>`
         : '');
 
@@ -8916,6 +8956,8 @@ window.AetherSpire = window.AetherSpire || {};
         default: {
           if (typeof NS.executeBg25Skill === 'function' && String(skillId || '').startsWith('bg25_')) {
             await NS.executeBg25Skill(this, hero, skillId, activeSkill, skillPow, CHAR_MAP);
+          } else if (NS.CnyEvent && String(skillId || '').startsWith('cny_')) {
+            await NS.CnyEvent.executeSkill(this, hero, skillId);
           }
           break;
         }
@@ -9880,6 +9922,7 @@ window.AetherSpire = window.AetherSpire || {};
             relicCombo7Mult *
             relicLowHpMult *
             (synFlags.synergyAtkMult || 1.0) *
+            ((this.cnySynergy && this.cnySynergy.statMult) || 1.0) *
             amelMult *
             formationAtkMult *
             routeCritMult *
@@ -10713,6 +10756,12 @@ window.AetherSpire = window.AetherSpire || {};
           this._spawnFloatingText(this.dom.partyRow, `+${regen.toLocaleString()} HP`, 'heal');
         }
       }
+      if (this.cnySynergy && this.cnySynergy.endTurnHealPct > 0 && this.hp > 0 && this.hp < this.maxHp) {
+        const cnyHeal = Math.round(this.maxHp * this.cnySynergy.endTurnHealPct);
+        this.hp = Math.min(this.maxHp, this.hp + cnyHeal);
+        this._updateHpBar();
+        this._spawnFloatingText(this.dom.partyRow, `🏮天官賜福 +${cnyHeal.toLocaleString()}`, 'heal');
+      }
 
       this.turnCount++;
       this.dom.statTurn.textContent = `${this.turnCount}`;
@@ -11024,6 +11073,9 @@ window.AetherSpire = window.AetherSpire || {};
           maxCombo: Math.max(prev ? prev.maxCombo : 0, this.maxComboRecord),
           clearedAt: Date.now()
         };
+        if (st.isCnyEvent && NS.CnyEvent && typeof NS.CnyEvent.recordClear === 'function') {
+          NS.CnyEvent.recordClear(st.id, this);
+        }
         this._saveProgress();
         if (NS.onboarding && typeof NS.onboarding.onStageCleared === 'function') {
           NS.onboarding.onStageCleared(this, st);

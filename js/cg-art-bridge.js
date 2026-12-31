@@ -71,7 +71,8 @@ window.AetherSpire = window.AetherSpire || {};
     8: makeCathedralBgUri('#051f14', '#144a2a', '#040e0a', '#4ade80'),
     9: makeCathedralBgUri('#0d061f', '#3b0764', '#05020d', '#facc15'),
     hell: makeCathedralBgUri('#1a0414', '#450a2c', '#07020a', '#e879f9'),
-    soul: makeCathedralBgUri('#0b1630', '#1d3a6e', '#060a18', '#fef08a')
+    soul: makeCathedralBgUri('#0b1630', '#1d3a6e', '#060a18', '#fef08a'),
+    cny: makeCathedralBgUri('#2d070a', '#6f1417', '#180406', '#facc15')
   };
 
   // 3. Battle Party Close-Up Avatar Resolver (assets/<name>.jpg -> assets/CG-S/<name>-S.jpg)
@@ -126,6 +127,17 @@ window.AetherSpire = window.AetherSpire || {};
     'boss_ch5_leviathan_cg',
     'boss_dracula',
     'boss_hell_nidhogg_cg',
+    'cny_doorgods_cg',
+    'cny_guanyin_cg',
+    'cny_guanyu_cg',
+    'cny_jade_emperor_cg',
+    'cny_mazu_cg',
+    'cny_nian_boss_cg',
+    'cny_tudigong_cg',
+    'cny_wealth_god_cg',
+    'cny_wenchang_cg',
+    'cny_zaojun_cg',
+    'cny_zhongkui_cg',
     'dragon_quetzal_cg',
     'fairy_titania_cg',
     'hero_arthur_cg',
@@ -218,7 +230,7 @@ window.AetherSpire = window.AetherSpire || {};
     'mob_zephyr_lion_cg',
     'soul_slime_gold_cg'
   ]);
-  // 3d. Boss Phase-2 Awakened Berserk Demon Form Cutout Map (ALL 11/11 Bosses complete!)
+  // 3d. Boss Phase-2 Awakened Berserk Demon Form Cutout Map (ALL 11/11 Bosses + CNY Year Beast!)
   NS.BOSS_PHASE2_MAP = {
     boss_ch1_dracula_cg:  'boss_ch1_dracula_p2',
     boss_dracula:         'boss_ch1_dracula_p2',
@@ -231,7 +243,8 @@ window.AetherSpire = window.AetherSpire || {};
     bg_surtur_cg:         'bg_surtur_p2',
     bg_oberon_cg:         'bg_oberon_p2',
     bg_nyarlathotep_cg:   'bg_nyarlathotep_p2',
-    boss_hell_nidhogg_cg: 'boss_hell_nidhogg_p2'
+    boss_hell_nidhogg_cg: 'boss_hell_nidhogg_p2',
+    cny_nian_boss_cg:     'cny_nian_boss_p2'
   };
 
   NS.getEnemyCutoutUrl = function (portraitUrl, isPhase2 = false) {
