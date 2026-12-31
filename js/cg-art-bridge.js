@@ -264,10 +264,10 @@ window.AetherSpire = window.AetherSpire || {};
     const m = clean.match(/^assets\/([^/]+)\.jpg$/i);
     if (!m) return portraitUrl;
     if (isPhase2 && NS.BOSS_PHASE2_MAP && NS.BOSS_PHASE2_MAP[m[1]]) {
-      return `assets/CG-cutout/${NS.BOSS_PHASE2_MAP[m[1]]}.webp?v=20261231_253`;
+      return `assets/CG-cutout/${NS.BOSS_PHASE2_MAP[m[1]]}.webp?v=20261231_256`;
     }
     if (NS.ENEMY_PNG_SET && NS.ENEMY_PNG_SET.has(m[1])) {
-      return `assets/CG-cutout/${m[1]}.webp?v=20261231_253`;
+      return `assets/CG-cutout/${m[1]}.webp?v=20261231_256`;
     }
     return `assets/CG-cutout/${m[1]}.webp?v=20261230_243`;
   };
