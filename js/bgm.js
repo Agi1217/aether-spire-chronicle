@@ -1028,6 +1028,20 @@ window.AetherSpire = window.AetherSpire || {};
     };
   }
 
+  // Chinese New Year Event Expansion Tracks (primary: Gemini Lyria MP3s cny_normal.mp3 & cny_boss.mp3)
+  TRACKS.cny_normal = {
+    ...TRACKS.ch4_a,
+    title: '🏮 天官賜福・新春神祇賀歲慶典曲',
+    shortMovieRef: 'Gemini Lyria Festive Chinese New Year',
+    isBoss: false
+  };
+  TRACKS.cny_boss = {
+    ...TRACKS.boss_final,
+    title: '🔥 赤焰太歲・天宮年獸決戰交響曲',
+    shortMovieRef: 'Gemini Lyria Celestial Jade Gate Boss',
+    isBoss: true
+  };
+
   // Group mapping: supports both custom scene-named MP3s (OPEN, city, 1..10, end-1..end-10)
   // and general fallback groups, crossfading smoothly over 2.0s!
   const AUDIO_GROUP_FALLBACK = {
@@ -1661,7 +1675,7 @@ window.AetherSpire = window.AetherSpire || {};
     }
 
     setTrack(trackKey, transposeSemi = 0, stageVariant = -1) {
-      const validKey = TRACKS[trackKey] ? trackKey : 'ch1_a';
+      const validKey = (TRACKS[trackKey] || AUDIO_GROUP_FALLBACK[trackKey]) ? trackKey : 'ch1_a';
       const varIdx = typeof stageVariant === 'number' && stageVariant >= 0
         ? (stageVariant % STAGE_VARIATIONS.length)
         : -1;
@@ -1733,12 +1747,13 @@ window.AetherSpire = window.AetherSpire || {};
     }
 
     getAllTrackKeys() {
-      // Return all 28 distinct canonical track keys (excluding legacy ch1..ch10 aliases)
+      // Return all 30 distinct canonical track keys (excluding legacy ch1..ch10 aliases)
       return [
         'title', 'map', 'gacha', 'victory',
         'ch1_a', 'ch1_b', 'ch2_a', 'ch2_b', 'ch3_a', 'ch3_b', 'ch4_a', 'ch4_b', 'ch5_a', 'ch5_b',
         'ch6_a', 'ch6_b', 'ch7_a', 'ch7_b', 'ch8_a', 'ch8_b', 'ch9_a', 'ch9_b', 'ch10_a', 'ch10_b',
-        'tower', 'boss', 'boss_final', 'dragoncraft'
+        'tower', 'boss', 'boss_final', 'dragoncraft',
+        'cny_normal', 'cny_boss'
       ];
     }
 
@@ -1754,7 +1769,8 @@ window.AetherSpire = window.AetherSpire || {};
         return { key: 'tower', semi: STAGE_VARIATIONS[v].semi, variant: v };
       }
       if (specialStageId && String(specialStageId).startsWith('special_cny')) {
-        const isCnyBoss = !!(isBossWave || specialStageId === 'special_cny_5');
+        const stObj = NS.SPECIAL_STAGES && NS.SPECIAL_STAGES[specialStageId];
+        const isCnyBoss = specialStageId === 'special_cny_5' || !!(stObj && stObj.isBossStage);
         return isCnyBoss
           ? { key: 'cny_boss', semi: 0, variant: -1 }
           : { key: 'cny_normal', semi: 0, variant: -1 };

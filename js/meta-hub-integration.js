@@ -629,6 +629,7 @@ window.AetherSpire = window.AetherSpire || {};
         if (modal) modal.classList.add('hidden');
         const hub = document.getElementById('chapter-modal');
         if (hub) hub.classList.add('hidden');
+        if (NS.bgm && NS.bgm.enabled) NS.bgm.unlockAndStart();
         if (g && typeof g.startSpecialStage === 'function') {
           g.startSpecialStage(sid);
         }
