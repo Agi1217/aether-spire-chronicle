@@ -1015,42 +1015,6 @@ window.AetherSpire = window.AetherSpire || {};
       const cleanName = enemy.name.replace(/^(菁英|魔王親衛)・/, '');
       const cardId = enemy.cardId || null;
       const cardKey = cardId || `${cleanName}_${enemy.element}_${dropInfo.rarity}`;
-      const existing = this.backpack.find((c) => c.cardKey === cardKey);
-      if (existing) {
-        existing.count++;
-        existing.portrait = enemy.portrait;
-        if (cardId) existing.cardId = cardId;
-        if (dropInfo.isUniversalMat) {
-          existing.isUniversalMat = true;
-          existing.expVal = Math.max(existing.expVal || 0, dropInfo.expVal || 0);
-          existing.skillExpVal = Math.max(existing.skillExpVal || 0, dropInfo.skillExpVal || 0);
-        }
-      } else {
-        this.backpack.push({
-          cardKey,
-          cardId,
-          name: cleanName,
-          element: enemy.element,
-          race: enemy.race,
-          rarity: dropInfo.rarity,
-          portrait: enemy.portrait,
-          expVal: dropInfo.expVal,
-          skillExpVal: dropInfo.skillExpVal,
-          isUniversalMat: !!dropInfo.isUniversalMat,
-          count: 1
-        });
-      }
-      if (cardId) {
-        const isFirstUnlock = this._unlockCardId(cardId);
-        // Auto-lock newly acquired SSR Boss / Black-Gold / CNY Deity cards for safety (NEVER auto-lock universal fusion mats like Golden Ram!)
-        const rarStr = String(dropInfo.rarity || '');
-        if (!dropInfo.isUniversalMat && isFirstUnlock && (enemy.isBoss || enemy.isHellBoss || rarStr.includes('黑金') || rarStr.includes('SSR'))) {
-          this.lockedCards.add(cardId);
-          this._saveLockedCards();
-        }
-      }
-      this._saveBackpack();
-      this._updateBackpackBadges();
 
       const tierKey = String(dropInfo.rarity || '').includes('黑金')
         ? 'blackgold'
@@ -1058,21 +1022,88 @@ window.AetherSpire = window.AetherSpire || {};
           ? 'ssr'
           : 'standard';
 
+      // Authentic ToS rule: hold dropped cards in pending run loot ONLY!
+      // They are committed to backpack & compendium ONLY upon Stage Victory.
+      // On Defeat / Retry / Retreat / Refresh, zero dropped cards are granted!
       const droppedSummary = {
+        cardKey,
         cardId,
         name: cleanName,
         element: enemy.element,
+        race: enemy.race,
         rarity: dropInfo.rarity,
         tierKey,
-        portrait: enemy.portrait
+        portrait: enemy.portrait,
+        expVal: dropInfo.expVal,
+        skillExpVal: dropInfo.skillExpVal,
+        isUniversalMat: !!dropInfo.isUniversalMat,
+        isBoss: !!enemy.isBoss,
+        isHellBoss: !!enemy.isHellBoss
       };
       enemy._droppedCard = droppedSummary;
       this.runDroppedCards.push(droppedSummary);
       this._syncLootHud();
       NS.sound.cardDrop();
-      this._spawnFloatingText(anchorEl || this.dom.enemiesArea, `🃏 捕獲卡片！【${cleanName}】`, 'card-drop');
-      this.log(`🃏 捕獲卡片：【${dropInfo.rarity}】${cleanName}（可於背包自由編隊上陣或融合強化！）`, 'gold');
+      this._spawnFloatingText(anchorEl || this.dom.enemiesArea, `🃏 暫獲卡片！【${cleanName}】`, 'card-drop');
+      this.log(`🃏 掉落暫存：【${dropInfo.rarity}】${cleanName}（通關勝利後方可正式收入背包！）`, 'gold');
       return droppedSummary;
+    }
+
+    _commitRunDroppedCards() {
+      if (this._pendingDropsCommitted || !Array.isArray(this.runDroppedCards) || this.runDroppedCards.length === 0) {
+        return 0;
+      }
+      this._pendingDropsCommitted = true;
+      let granted = 0;
+      for (const drop of this.runDroppedCards) {
+        if (!drop || !drop.cardKey) continue;
+        const existing = this.backpack.find((c) => c.cardKey === drop.cardKey);
+        if (existing) {
+          existing.count++;
+          if (drop.portrait) existing.portrait = drop.portrait;
+          if (drop.cardId) existing.cardId = drop.cardId;
+          if (drop.isUniversalMat) {
+            existing.isUniversalMat = true;
+            existing.expVal = Math.max(existing.expVal || 0, drop.expVal || 0);
+            existing.skillExpVal = Math.max(existing.skillExpVal || 0, drop.skillExpVal || 0);
+          }
+        } else {
+          this.backpack.push({
+            cardKey: drop.cardKey,
+            cardId: drop.cardId || null,
+            name: drop.name,
+            element: drop.element,
+            race: drop.race,
+            rarity: drop.rarity,
+            portrait: drop.portrait,
+            expVal: drop.expVal,
+            skillExpVal: drop.skillExpVal,
+            isUniversalMat: !!drop.isUniversalMat,
+            count: 1
+          });
+        }
+        if (drop.cardId) {
+          const isFirstUnlock = this._unlockCardId(drop.cardId);
+          const rarStr = String(drop.rarity || '');
+          // Auto-lock newly acquired SSR Boss / Black-Gold / CNY Deity cards (NEVER auto-lock universal fusion mats like Golden Ram!)
+          if (!drop.isUniversalMat && isFirstUnlock && (drop.isBoss || drop.isHellBoss || rarStr.includes('黑金') || rarStr.includes('SSR'))) {
+            this.lockedCards.add(drop.cardId);
+            this._saveLockedCards();
+          }
+        }
+        granted++;
+      }
+      this._saveBackpack();
+      this._updateBackpackBadges();
+      return granted;
+    }
+
+    _discardRunDroppedCards() {
+      const lostCount = Array.isArray(this.runDroppedCards) ? this.runDroppedCards.length : 0;
+      this.runDroppedCards = [];
+      this._pendingDropsCommitted = false;
+      this._syncLootHud();
+      return lostCount;
     }
 
     _loadStageStars() {
@@ -6309,6 +6340,7 @@ window.AetherSpire = window.AetherSpire || {};
 
     _openTowerRelicDraft(clearedFloor, stoneReward) {
       if (!this.towerRun || !this.dom.towerRelicModal) return;
+      this._commitRunDroppedCards();
       this.busy = true;
       this.battleState = 'victory';
       this.board.inputEnabled = false;
@@ -6468,6 +6500,7 @@ window.AetherSpire = window.AetherSpire || {};
       this.runExpGained = 0;
       this.runStonesGained = 0;
       this.runDroppedCards = [];
+      this._pendingDropsCommitted = false;
       this._syncLootHud();
       this.resonanceCharge = 35;
       // P2: Capture active Weekly Rift Affixes & Daily Trial rules for this run!
@@ -11505,6 +11538,9 @@ window.AetherSpire = window.AetherSpire || {};
       this.busy = true;
       this.battleState = isVictory ? 'victory' : 'defeat';
       this.board.inputEnabled = false;
+      const lostCardsOnDefeat = isVictory
+        ? (this._commitRunDroppedCards(), 0)
+        : this._discardRunDroppedCards();
       if (NS.bgm) {
         NS.bgm.setTensionMode(false);
         if (isVictory) {
@@ -11661,12 +11697,12 @@ window.AetherSpire = window.AetherSpire || {};
         `;
         this.dom.resultStats.appendChild(starBox);
       }
-      if (this.runDroppedCards.length > 0) {
+      if (isVictory && this.runDroppedCards.length > 0) {
         this.dom.resultDrops.classList.remove('hidden');
         this.dom.resultDrops.innerHTML = `
           <div class="rd-title">
             <img class="rd-title-ico" src="assets/settings_ui/set_ico_cards.webp?v=20261227_90" alt="" draggable="false" loading="lazy" decoding="async" />
-            <span>本關捕獲魔物卡片（共 ${this.runDroppedCards.length} 張，可於背包融合升級！）</span>
+            <span>本關成功捕獲卡片（共 ${this.runDroppedCards.length} 張，已收入背包！）</span>
           </div>
           <div class="rd-list">${this.runDroppedCards
             .map((c) => {
@@ -11678,6 +11714,14 @@ window.AetherSpire = window.AetherSpire || {};
               return `<div class="rd-chip ${tierCls}" title="${c.name} (${c.rarity || ''})"><div class="rd-card-frame"><img src="${artSrc}" alt="${c.name}" loading="lazy" decoding="async" /><span class="rd-rarity-pill">${c.rarity || 'SR'}</span><div class="rd-card-sheen" aria-hidden="true"></div></div><b>${c.name}</b></div>`;
             })
             .join('')}</div>
+        `;
+      } else if (!isVictory && lostCardsOnDefeat > 0) {
+        this.dom.resultDrops.classList.remove('hidden');
+        this.dom.resultDrops.innerHTML = `
+          <div class="rd-title" style="color:#fca5a5;">
+            <img class="rd-title-ico" src="assets/settings_ui/set_ico_cards.webp?v=20261227_90" alt="" draggable="false" loading="lazy" decoding="async" />
+            <span>挑戰失敗：本局中途掉落的 ${lostCardsOnDefeat} 張卡片未保留（通關勝利後方可獲得）</span>
+          </div>
         `;
       } else {
         this.dom.resultDrops.classList.add('hidden');
