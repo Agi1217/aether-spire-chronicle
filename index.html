@@ -16,7 +16,7 @@
   <noscript><link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Noto+Sans+TC:wght@500;700;900&family=Noto+Serif+TC:wght@500;700;900&display=swap" rel="stylesheet" /></noscript>
   <link rel="stylesheet" href="css/tokens.css?v=20261206_6" />
   <link rel="stylesheet" href="css/style.css?v=20261227_159" />
-  <link rel="stylesheet" href="css/sanctuary-theme.css?v=20261231_255" />
+  <link rel="stylesheet" href="css/sanctuary-theme.css?v=20261231_257" />
   <link rel="stylesheet" href="css/holo-card-3d.css?v=20261226_82" />
 </head>
 <body class="theme-ch1">
@@ -180,6 +180,13 @@
       </button>
     </div>
 
+    <!-- Battle Quick Controls moved inside Settings Gear drawer so enemy silhouettes stay 100% unobstructed -->
+    <div id="sv3-battle-tools" class="sv3-battle-tools" aria-label="戰鬥輔助快捷控制">
+      <button id="btn-battle-speed" type="button" class="tos-intel-btn tos-speed-btn sv3-tool-pill" title="切換戰鬥動畫速度（1× 標準 / 2× 極速，不縮短轉珠時間）">1×</button>
+      <button id="btn-fast-skill" type="button" class="tos-intel-btn tos-fastsk-btn sv3-tool-pill" title="切換大招快顯模式（開啟後連發主動技不播長動畫）">快技</button>
+      <button id="btn-stage-intel" type="button" class="tos-intel-btn sv3-tool-pill" title="查看本關全波次與王關護盾情報">關資</button>
+    </div>
+
     <!-- Hidden compatibility hooks for legacy listeners -->
     <div class="hidden" aria-hidden="true">
       <span id="bsp-active-slot-label">儲存槽 1</span>
@@ -214,10 +221,7 @@
           <span class="tls-item"><img class="tls-ico-img" src="assets/hub_ui/res_coin.png?v=20261226_76" alt="金幣" draggable="false" loading="lazy" decoding="async" /><b id="hud-loot-exp">0</b></span>
         </div>
         <div class="tos-topbar-right-actions">
-          <button id="btn-battle-speed" type="button" class="tos-intel-btn tos-speed-btn" title="切換戰鬥動畫速度（1× 標準 / 2× 極速，不縮短轉珠時間）">1×</button>
-          <button id="btn-fast-skill" type="button" class="tos-intel-btn tos-fastsk-btn" title="切換大招快顯模式（開啟後連發主動技不播長動畫）">快技</button>
-          <button id="btn-stage-intel" type="button" class="tos-intel-btn" title="查看本關全波次與王關護盾情報">關資</button>
-          <button id="btn-battle-settings" type="button" class="battle-settings-glow-btn is-minimal-gear is-tos-gear-plate" title="開啟其他選單與戰術側邊欄" aria-expanded="false">
+          <button id="btn-battle-settings" type="button" class="battle-settings-glow-btn is-minimal-gear is-tos-gear-plate" title="開啟其他選單、速度／快技／關資與戰術側邊欄" aria-expanded="false">
             <span class="bsg-aura" aria-hidden="true"></span>
             <img class="bsg-gear-img" src="assets/battle_tos/tos_gear_plate.webp?v=20261227_96" alt="設定" draggable="false" loading="lazy" decoding="async" />
           </button>
@@ -1628,7 +1632,7 @@
 
   <script defer src="js/save-vault.js?v=20261228_233"></script>
   <script defer src="js/onboarding-tutorial.js?v=20261228_236"></script>
-  <script defer src="js/game.js?v=20261231_251"></script>
+  <script defer src="js/game.js?v=20261231_257"></script>
   <script defer src="js/cny-pagoda-map.js?v=20261231_255"></script>
   <script defer src="js/meta-hub-integration.js?v=20261231_255"></script>
   <script defer src="js/holo-card-3d.js?v=20261230_240"></script>

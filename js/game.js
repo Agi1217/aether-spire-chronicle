@@ -2164,6 +2164,7 @@ window.AetherSpire = window.AetherSpire || {};
       const intelBtn = document.getElementById('btn-stage-intel');
       if (intelBtn) {
         intelBtn.addEventListener('click', () => {
+          toggleSettingsMenu(false);
           if (typeof NS.openStageIntelModal === 'function') NS.openStageIntelModal(this);
         });
       }
@@ -7271,8 +7272,9 @@ window.AetherSpire = window.AetherSpire || {};
         const lockedNow = this.board ? this.board.countLockedOrbs() : 0;
         const curRed = Math.min(0.65, (this.buffs && this.buffs.damageReduction) || 0);
         const intent = (typeof NS.computeEnemyIntent === 'function') ? NS.computeEnemyIntent(enemy, lockedNow, curRed) : null;
-        const intentHtml = intent
-          ? `<div class="enemy-intent-pill is-${intent.kind} ${intent.urgent ? 'is-urgent' : ''}" title="${intent.tooltip}">${intent.kind === 'charge' ? '⚡' : intent.kind === 'strike_disrupt' ? '⚠' : intent.urgent ? '⚔' : '⏳'} ${intent.short}${intent.breakHint ? ` · <b>${intent.breakHint}</b>` : ''}</div>`
+        // Clean HUD: hide calm "⏳ 蓄勢 XXXX" floating pills above enemies so character artwork stays unobstructed!
+        const intentHtml = (intent && intent.kind !== 'prepare')
+          ? `<div class="enemy-intent-pill is-${intent.kind} ${intent.urgent ? 'is-urgent' : ''}" title="${intent.tooltip}">${intent.kind === 'charge' ? '⚡' : intent.kind === 'strike_disrupt' ? '⚠' : '⚔'} ${intent.short}${intent.breakHint ? ` · <b>${intent.breakHint}</b>` : ''}</div>`
           : '';
 
         fig.innerHTML = `

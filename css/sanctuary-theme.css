@@ -15949,4 +15949,35 @@ button, .csh-wing-btn, .csh-hex-btn, .tos-dock-btn {
   transform: scale(0.95);
 }
 
+/* Battle quick controls (1× / 快技 / 關資) housed cleanly inside Settings Gear drawer */
+.sv3-battle-tools {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: min(92%, 340px);
+  margin: 8px auto 0;
+  padding: 8px 12px;
+  border-radius: 14px;
+  background: linear-gradient(135deg, rgba(14, 22, 42, 0.94), rgba(8, 12, 24, 0.96));
+  border: 1.5px solid rgba(250, 204, 21, 0.65);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.72);
+}
+.sv3-battle-tools .sv3-tool-pill {
+  flex: 1 1 0;
+  height: 36px;
+  min-width: 0;
+  font-size: 0.88rem;
+  font-weight: 900;
+  letter-spacing: 0.06em;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+}
+#battle-settings-popover.is-settings-v3 .sv3-stage {
+  max-height: calc(92dvh - 64px);
+}
+
+
 
