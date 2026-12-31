@@ -218,7 +218,7 @@ window.AetherSpire = window.AetherSpire || {};
     'mob_zephyr_lion_cg',
     'soul_slime_gold_cg'
   ]);
-  // 3d. Boss Phase-2 Awakened Berserk Demon Form Cutout Map (Ch1..Ch8 installed; Ch9/Ch10/Hell ready to drop in!)
+  // 3d. Boss Phase-2 Awakened Berserk Demon Form Cutout Map (ALL 11/11 Bosses complete!)
   NS.BOSS_PHASE2_MAP = {
     boss_ch1_dracula_cg:  'boss_ch1_dracula_p2',
     boss_dracula:         'boss_ch1_dracula_p2',
@@ -228,7 +228,10 @@ window.AetherSpire = window.AetherSpire || {};
     boss_ch5_leviathan_cg:'boss_ch5_leviathan_p2',
     bg_hyperion_mech_cg:  'bg_hyperion_mech_p2',
     bg_hades_cg:          'bg_hades_p2',
-    bg_surtur_cg:         'bg_surtur_p2'
+    bg_surtur_cg:         'bg_surtur_p2',
+    bg_oberon_cg:         'bg_oberon_p2',
+    bg_nyarlathotep_cg:   'bg_nyarlathotep_p2',
+    boss_hell_nidhogg_cg: 'boss_hell_nidhogg_p2'
   };
 
   NS.getEnemyCutoutUrl = function (portraitUrl, isPhase2 = false) {
