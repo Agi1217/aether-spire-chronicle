@@ -15661,3 +15661,292 @@ button, .csh-wing-btn, .csh-hex-btn, .tos-dock-btn {
   color: #fef08a;
 }
 
+/* ==================== 《天官賜福・新春神祇》專屬十層寶塔動態煙火地圖 ==================== */
+.cny-pagoda-map {
+  position: relative;
+  flex: 1 1 auto;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+  background: #140b0e;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.cny-pagoda-map.hidden {
+  display: none !important;
+}
+.cny-pagoda-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center bottom;
+  z-index: 1;
+  pointer-events: none;
+}
+.cny-fireworks-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 2;
+  pointer-events: none;
+  display: block;
+}
+.cny-pagoda-center-wrap {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding-bottom: 58px;
+  pointer-events: none;
+}
+.cny-pagoda-stage {
+  position: relative;
+  height: 100%;
+  max-height: 100%;
+  max-width: 100%;
+  aspect-ratio: 800 / 1280;
+  margin: 0 auto;
+  pointer-events: none;
+}
+.cny-pagoda-img {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: contain;
+  pointer-events: none;
+  filter: drop-shadow(0 6px 18px rgba(10, 5, 4, 0.55));
+}
+.cny-pagoda-nodes {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.cny-pagoda-node {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  aspect-ratio: 1 / 1;
+  min-width: 30px;
+  min-height: 30px;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  padding: 0;
+  cursor: pointer;
+  pointer-events: auto;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 0.16s ease;
+}
+.cny-pagoda-node:active {
+  transform: translate(-50%, -50%) scale(0.92);
+}
+.cny-pagoda-node .cpn-ring {
+  position: absolute;
+  inset: -4px;
+  border-radius: 50%;
+  border: 2px solid transparent;
+  pointer-events: none;
+  transition: border-color 0.18s ease, box-shadow 0.18s ease;
+}
+.cny-pagoda-node.is-selected .cpn-ring {
+  inset: -6px;
+  border: 2.5px solid #fef08a;
+  box-shadow: 0 0 14px rgba(254, 240, 138, 0.95), inset 0 0 10px rgba(251, 146, 60, 0.65);
+  animation: cnyNodePulse 1.15s ease-in-out infinite;
+}
+.cny-pagoda-node.is-frontier:not(.is-selected) .cpn-ring {
+  inset: -4px;
+  border: 2px solid rgba(253, 224, 71, 0.85);
+  box-shadow: 0 0 10px rgba(250, 204, 21, 0.72);
+  animation: cnyNodePulse 1.6s ease-in-out infinite;
+}
+@keyframes cnyNodePulse {
+  0%, 100% { transform: scale(0.96); opacity: 0.82; }
+  50%      { transform: scale(1.12); opacity: 1; }
+}
+.cny-pagoda-node .cpn-clear-seal {
+  position: absolute;
+  top: -5px;
+  width: 17px;
+  height: 17px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #16a34a, #065f46);
+  border: 1.5px solid #fef08a;
+  color: #fffbeb;
+  font-size: 10px;
+  font-weight: 900;
+  line-height: 14px;
+  text-align: center;
+  box-shadow: 0 1px 6px rgba(0, 0, 0, 0.8);
+  pointer-events: none;
+}
+.cny-pagoda-node.side-right .cpn-clear-seal { left: -7px; }
+.cny-pagoda-node.side-left  .cpn-clear-seal { right: -7px; }
+
+.cny-pagoda-node .cpn-frontier-pin {
+  position: absolute;
+  top: -18px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #dc2626, #b45309);
+  border: 1px solid #fef08a;
+  color: #fffbeb;
+  font-size: 9px;
+  font-weight: 900;
+  white-space: nowrap;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.75);
+  pointer-events: none;
+  animation: cnyPinFloat 1.1s ease-in-out infinite alternate;
+}
+@keyframes cnyPinFloat {
+  from { transform: translateX(-50%) translateY(0); }
+  to   { transform: translateX(-50%) translateY(-4px); }
+}
+
+/* Top Floating Festive Header Bar */
+.cny-pagoda-topbar {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  right: 8px;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  pointer-events: none;
+}
+.cny-top-pill {
+  pointer-events: auto;
+  padding: 5px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(250, 204, 21, 0.78);
+  background: linear-gradient(135deg, rgba(127, 29, 29, 0.9), rgba(40, 12, 16, 0.92));
+  color: #fef3c7;
+  font-size: 0.76rem;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  cursor: pointer;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.6);
+  white-space: nowrap;
+}
+.cny-top-pill:active {
+  transform: scale(0.95);
+}
+.cny-top-progress {
+  pointer-events: none;
+  padding: 4px 11px;
+  border-radius: 999px;
+  background: rgba(24, 10, 12, 0.82);
+  border: 1px solid rgba(250, 204, 21, 0.55);
+  color: #fde68a;
+  font-size: 0.72rem;
+  font-weight: 800;
+  text-shadow: 0 1px 3px #000;
+  white-space: nowrap;
+}
+
+/* Compact Bottom Selected Floor Action Drawer */
+.cny-pagoda-dock {
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  bottom: 6px;
+  z-index: 6;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, rgba(58, 12, 16, 0.94), rgba(22, 9, 14, 0.96));
+  border: 1.5px solid rgba(250, 204, 21, 0.78);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.75);
+}
+.cny-dock-avatar {
+  width: 44px;
+  height: 44px;
+  border-radius: 8px;
+  object-fit: cover;
+  border: 1.5px solid #facc15;
+  flex-shrink: 0;
+  background: #1a0d12;
+}
+.cny-dock-info {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.cny-dock-top {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-wrap: nowrap;
+  overflow: hidden;
+}
+.cny-dock-top strong {
+  color: #fffbeb;
+  font-size: 0.84rem;
+  font-weight: 900;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.cny-dock-diff {
+  flex-shrink: 0;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: rgba(185, 28, 28, 0.9);
+  border: 1px solid rgba(254, 240, 138, 0.65);
+  color: #fef08a;
+  font-size: 0.64rem;
+  font-weight: 800;
+  white-space: nowrap;
+}
+.cny-dock-info small {
+  color: #fde68a;
+  font-size: 0.68rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.cny-dock-launch-btn {
+  flex-shrink: 0;
+  min-width: 68px;
+  padding: 6px 10px;
+  border-radius: 10px;
+  border: 1.5px solid #fef08a;
+  background: linear-gradient(180deg, #ef4444 0%, #b91c1c 58%, #7f1d1d 100%);
+  color: #fffbeb;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  line-height: 1.1;
+  box-shadow: 0 2px 10px rgba(239, 68, 68, 0.55);
+}
+.cny-dock-launch-btn strong {
+  font-size: 0.9rem;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+}
+.cny-dock-launch-btn small {
+  font-size: 0.62rem;
+  color: #fef08a;
+  font-weight: 700;
+}
+.cny-dock-launch-btn:active {
+  transform: scale(0.95);
+}
+
+

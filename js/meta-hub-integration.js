@@ -655,7 +655,13 @@ window.AetherSpire = window.AetherSpire || {};
     `;
     mapView.insertBefore(bar, mapView.firstChild);
 
-    bar.querySelector('#btn-meta-cny').addEventListener('click', openCnyEventModal);
+    bar.querySelector('#btn-meta-cny').addEventListener('click', () => {
+      if (NS.CnyPagodaMap && typeof NS.CnyPagodaMap.open === 'function') {
+        NS.CnyPagodaMap.open();
+      } else {
+        openCnyEventModal();
+      }
+    });
     bar.querySelector('#btn-meta-trials').addEventListener('click', openDailyTrialsModal);
     bar.querySelector('#btn-meta-ascend').addEventListener('click', openAscensionModal);
     bar.querySelector('#btn-meta-forge').addEventListener('click', openCraftForgeModal);
@@ -665,7 +671,11 @@ window.AetherSpire = window.AetherSpire || {};
 
   // Expose API cleanly
   NS.MetaHub = {
-    openCnyEvent: openCnyEventModal,
+    openCnyEvent: () => {
+      if (NS.CnyPagodaMap && typeof NS.CnyPagodaMap.open === 'function') NS.CnyPagodaMap.open();
+      else openCnyEventModal();
+    },
+    openCnyListModal: openCnyEventModal,
     openDailyTrials: openDailyTrialsModal,
     openAscension: openAscensionModal,
     openCraftForge: openCraftForgeModal,

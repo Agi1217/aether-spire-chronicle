@@ -16,7 +16,7 @@
   <noscript><link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Noto+Sans+TC:wght@500;700;900&family=Noto+Serif+TC:wght@500;700;900&display=swap" rel="stylesheet" /></noscript>
   <link rel="stylesheet" href="css/tokens.css?v=20261206_6" />
   <link rel="stylesheet" href="css/style.css?v=20261227_159" />
-  <link rel="stylesheet" href="css/sanctuary-theme.css?v=20261231_248" />
+  <link rel="stylesheet" href="css/sanctuary-theme.css?v=20261231_255" />
   <link rel="stylesheet" href="css/holo-card-3d.css?v=20261226_82" />
 </head>
 <body class="theme-ch1">
@@ -648,6 +648,43 @@
               <button id="btn-toggle-classic-map" type="button" class="csh-worldmap-orb" title="切換至經典大陸世界地圖視角">
                 <img class="cwo-img" src="assets/hub_ui/ico_world_map.webp?v=20261226_76" alt="世界地圖" draggable="false" loading="lazy" decoding="async" />
                 <b>世界地圖</b>
+              </button>
+            </div>
+          </div>
+
+          <!-- Dedicated 《天官賜福・新春神祇》 10-Story Chinese Pagoda & Live Dual-Flank Fireworks Map -->
+          <div id="cny-pagoda-map" class="cny-pagoda-map hidden" aria-label="天官賜福・新春神祇十層寶塔地圖">
+            <img class="cny-pagoda-bg" src="assets/cny_map/cny_pagoda_bg.jpg?v=20261231_255" alt="" draggable="false" loading="lazy" decoding="async" />
+            <canvas id="cny-fireworks-canvas" class="cny-fireworks-canvas" aria-hidden="true"></canvas>
+
+            <!-- Top Floating Festive Header Bar -->
+            <div class="cny-pagoda-topbar">
+              <button id="btn-cny-pagoda-back" type="button" class="cny-top-pill is-back">◂ 返回聖塔</button>
+              <div id="cny-pagoda-progress" class="cny-top-progress">制霸進度 0 / 10</div>
+              <button id="btn-cny-pagoda-list" type="button" class="cny-top-pill is-list">📜 掉卡總覽</button>
+            </div>
+
+            <!-- Aspect-Locked 800:1280 Pagoda + 10 Exact Aligned Interactive Floor Nodes -->
+            <div class="cny-pagoda-center-wrap">
+              <div class="cny-pagoda-stage">
+                <img class="cny-pagoda-img" src="assets/cny_map/cny_pagoda_tower.webp?v=20261231_255" alt="新春神祇十層寶塔" draggable="false" loading="lazy" decoding="async" />
+                <div id="cny-pagoda-nodes" class="cny-pagoda-nodes" role="group" aria-label="新春神祇第 1 至第 10 關"></div>
+              </div>
+            </div>
+
+            <!-- Compact Bottom Selected Floor Action Drawer -->
+            <div id="cny-pagoda-dock" class="cny-pagoda-dock">
+              <img id="cny-dock-boss-img" class="cny-dock-avatar" src="assets/CG-T/cny_zaojun_cg-S.jpg" alt="魔王神明" draggable="false" />
+              <div class="cny-dock-info">
+                <div class="cny-dock-top">
+                  <strong id="cny-dock-title">第 1 關・司命灶神殿</strong>
+                  <span id="cny-dock-diff" class="cny-dock-diff">⭐⭐ 高難</span>
+                </div>
+                <small id="cny-dock-sub">10 連戰｜魔王雙血 550萬→750萬｜30% 掉神明</small>
+              </div>
+              <button id="btn-cny-pagoda-launch" type="button" class="cny-dock-launch-btn" data-stage-id="special_cny_1">
+                <strong>出擊</strong>
+                <small>第 1 關</small>
               </button>
             </div>
           </div>
@@ -1592,7 +1629,8 @@
   <script defer src="js/save-vault.js?v=20261228_233"></script>
   <script defer src="js/onboarding-tutorial.js?v=20261228_236"></script>
   <script defer src="js/game.js?v=20261231_251"></script>
-  <script defer src="js/meta-hub-integration.js?v=20261231_254"></script>
+  <script defer src="js/cny-pagoda-map.js?v=20261231_255"></script>
+  <script defer src="js/meta-hub-integration.js?v=20261231_255"></script>
   <script defer src="js/holo-card-3d.js?v=20261230_240"></script>
 </body>
 </html>
