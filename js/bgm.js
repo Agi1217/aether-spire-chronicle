@@ -1769,9 +1769,7 @@ window.AetherSpire = window.AetherSpire || {};
         return { key: 'tower', semi: STAGE_VARIATIONS[v].semi, variant: v };
       }
       if (specialStageId && String(specialStageId).startsWith('special_cny')) {
-        const stObj = NS.SPECIAL_STAGES && NS.SPECIAL_STAGES[specialStageId];
-        const isCnyBoss = specialStageId === 'special_cny_5' || !!(stObj && stObj.isBossStage);
-        return isCnyBoss
+        return isBossWave
           ? { key: 'cny_boss', semi: 0, variant: -1 }
           : { key: 'cny_normal', semi: 0, variant: -1 };
       }

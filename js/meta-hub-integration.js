@@ -591,20 +591,22 @@ window.AetherSpire = window.AetherSpire || {};
     const g = getGame();
     const clears = NS.CnyEvent.getClears();
     const clearedCnt = NS.CNY_EVENT_STAGES.filter((st) => !!clears[st.id]).length;
+    const totalStages = NS.CNY_EVENT_STAGES.length;
     const stageCards = NS.CNY_EVENT_STAGES.map((st) => {
       const done = !!clears[st.id];
       const rewardCard = NS.CARD_CATALOG && NS.CARD_CATALOG[st.rewardCardId];
       const thumb = rewardCard ? (NS.getCardThumbUrl ? NS.getCardThumbUrl(rewardCard.portrait) : rewardCard.portrait) : '';
+      const diffBadge = st.diffTag ? `<span class="meta-badge" style="background:rgba(185,28,28,0.85);color:#fef08a;margin-right:4px;">${st.diffTag}</span>` : '';
       return `
         <div class="meta-card cny-stage-card ${done ? 'is-done' : 'is-claimable'}">
           <div class="meta-card-head">
             <strong>${st.title}</strong>
-            <span class="meta-badge">${done ? '✓ 已首通' : `第 ${st.order}/5 關`}</span>
+            <span>${diffBadge}<span class="meta-badge">${done ? '✓ 已首通' : `第 ${st.order}/${totalStages} 關`}</span></span>
           </div>
           <small>${st.subtitle}</small>
           <div class="meta-card-foot cny-stage-foot">
             <div class="cny-reward-chip">
-              ${thumb ? `<img src="${thumb}?v=20261231_248" alt="" />` : ''}
+              ${thumb ? `<img src="${thumb}?v=20261231_254" alt="" />` : ''}
               <span>${st.rewardLabel}</span>
             </div>
             <button type="button" class="gothic-btn gold-btn meta-act-btn" data-launch-cny="${st.id}">${done ? '再次挑戰' : '立即出戰'}</button>
@@ -615,13 +617,13 @@ window.AetherSpire = window.AetherSpire || {};
 
     const html = `
       <div class="cny-event-banner">
-        <strong>🏮 天官賜福・新春十神 ＆ 十大神兵鬼神高難 7 連戰</strong>
-        <p>全 5 大關共 <b>35 波 100% 純中國神話陣容</b>！單體主神明擊破隨機約 <b>30% 掉卡</b>，前哨全新 <b>10 大中國風神兵／鬼神（黑白無常、九天雷公、牛頭馬面、巨靈神、兵馬俑、巡海夜叉等）</b> 亦有 <b>25%～35% 機率收編入隊</b>，更會必遇＆奇遇亂入頂級練等神獸 <b>🐑【金福羊】</b>（100% 必掉，全屬 +54,000／新春神魔 +72,000 EXP）！</p>
-        <div class="cny-progress-pill">制霸進度：<b>${clearedCnt} / 5 大關</b>（全破獲稱號「天官賜福・歲除英雄」＋大量魔法石＆魂石）</div>
+        <strong>🏮 天官賜福・十神終局 10 大關 × 10 連戰（共 100 波）</strong>
+        <p>全面升級 <b>10 大關 × 10 小關（Wave 1/10～10/10）</b>超高難終局副本！前 9 波由 <b>10 大中國神兵／鬼神（25%～35% 掉卡）</b>與專屬單體小魔王把關，第 10 波直面 <b>10 位中國神明雙血條大魔王（30% 隨機掉卡，進王關切換新春魔王交響曲）</b>！大關 3／7 固定必遇且全關卡 40% 奇遇亂入頂級練等神獸 <b>🐑【金福羊】</b>！</p>
+        <div class="cny-progress-pill">制霸進度：<b>${clearedCnt} / ${totalStages} 大關</b>（制霸大關 10 或全破 10 關獲稱號「天官賜福・歲除英雄」＋海量魔法石＆魂石）</div>
       </div>
       ${stageCards}
     `;
-    renderUtilityFrame('🏮 《歲除迎神錄》新春五福特別關卡', html);
+    renderUtilityFrame('🏮 《歲除迎神錄》新春十神終局 10 大關', html);
     document.querySelectorAll('[data-launch-cny]').forEach((btn) => {
       btn.addEventListener('click', () => {
         const sid = btn.dataset.launchCny;
