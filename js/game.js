@@ -7227,7 +7227,7 @@ window.AetherSpire = window.AetherSpire || {};
               </div>
               ${enemy.inPhase2 ? '<div class="boss-frenzy-ring" aria-hidden="true"></div>' : ''}
               <div class="enemy-ground-shadow" aria-hidden="true"></div>
-              <img src="${(typeof NS.getEnemyCutoutUrl === 'function' ? NS.getEnemyCutoutUrl(enemy.portrait) : enemy.portrait)}" onerror="this.onerror=null;this.src='${enemy.portrait}'" alt="${enemy.name}" class="enemy-full-sprite is-cutout-sprite ${String(enemy.portrait || '').includes('_cg.jpg') ? 'is-cg-art' : ''}" loading="lazy" decoding="async" />
+              <img src="${(typeof NS.getEnemyCutoutUrl === 'function' ? NS.getEnemyCutoutUrl(enemy.portrait, !!enemy.inPhase2) : enemy.portrait)}" onerror="this.onerror=null;this.src='${enemy.portrait}'" alt="${enemy.name}" class="enemy-full-sprite is-cutout-sprite ${enemy.inPhase2 ? 'is-phase2-sprite' : ''} ${String(enemy.portrait || '').includes('_cg.jpg') ? 'is-cg-art' : ''}" loading="lazy" decoding="async" />
               ${shieldAuraHtml}
               <div class="enemy-card-fx-overlay" aria-hidden="true"></div>
               <div class="enemy-spark-field" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
@@ -8166,10 +8166,26 @@ window.AetherSpire = window.AetherSpire || {};
       overlay.style.setProperty('--bt-bg', theme.bgDark);
       overlay.style.setProperty('--bt-flash', theme.flash);
 
+      const p1CutoutUrl = (typeof NS.getEnemyCutoutUrl === 'function')
+        ? NS.getEnemyCutoutUrl(enemy.portrait, false)
+        : enemy.portrait;
+      const p2CutoutUrl = (typeof NS.getEnemyCutoutUrl === 'function')
+        ? NS.getEnemyCutoutUrl(enemy.portrait, true)
+        : enemy.portrait;
+      // Preload Phase-2 berserk demon sprite right at start of shatter so flash swap is 0ms instant!
+      if (p2CutoutUrl && p2CutoutUrl !== p1CutoutUrl) {
+        const preP2 = new Image();
+        preP2.src = p2CutoutUrl;
+      }
+
       this.dom.btKicker.textContent = theme.kicker;
       this.dom.btTitle.textContent = enemy.name;
       this.dom.btBanner.textContent = enemy.phase2.banner || '狂暴第二形態覺醒!!';
-      this.dom.btBossImg.src = enemy.portrait;
+      this.dom.btBossImg.onerror = () => {
+        this.dom.btBossImg.onerror = null;
+        this.dom.btBossImg.src = enemy.portrait;
+      };
+      this.dom.btBossImg.src = p1CutoutUrl;
       this.dom.btBossImg.alt = enemy.name;
       this.dom.btQuote.textContent = theme.quote;
       this.dom.btPhaseBadge.classList.add('hidden');
@@ -8234,6 +8250,10 @@ window.AetherSpire = window.AetherSpire || {};
 
             this.dom.btBossFrame.classList.remove('is-shattering');
             void this.dom.btBossFrame.offsetWidth;
+            // Dramatic Climax Swap: reveal the Awakened Phase-2 Berserk Demon PNG at peak flash!
+            if (p2CutoutUrl) {
+              this.dom.btBossImg.src = p2CutoutUrl;
+            }
             this.dom.btBossFrame.classList.add('is-awakened');
             this.dom.btPhaseBadge.classList.remove('hidden');
             this.dom.btHpBox.classList.remove('hidden');

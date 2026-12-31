@@ -218,11 +218,27 @@ window.AetherSpire = window.AetherSpire || {};
     'mob_zephyr_lion_cg',
     'soul_slime_gold_cg'
   ]);
-  NS.getEnemyCutoutUrl = function (portraitUrl) {
+  // 3d. Boss Phase-2 Awakened Berserk Demon Form Cutout Map (Ch1..Ch8 installed; Ch9/Ch10/Hell ready to drop in!)
+  NS.BOSS_PHASE2_MAP = {
+    boss_ch1_dracula_cg:  'boss_ch1_dracula_p2',
+    boss_dracula:         'boss_ch1_dracula_p2',
+    boss_ch2_lilith_cg:   'boss_ch2_lilith_p2',
+    boss_ch3_bahamut_cg:  'boss_ch3_bahamut_p2',
+    boss_ch4_lucifer_cg:  'boss_ch4_lucifer_p2',
+    boss_ch5_leviathan_cg:'boss_ch5_leviathan_p2',
+    bg_hyperion_mech_cg:  'bg_hyperion_mech_p2',
+    bg_hades_cg:          'bg_hades_p2',
+    bg_surtur_cg:         'bg_surtur_p2'
+  };
+
+  NS.getEnemyCutoutUrl = function (portraitUrl, isPhase2 = false) {
     if (!portraitUrl || typeof portraitUrl !== 'string') return portraitUrl;
     const clean = portraitUrl.split('?')[0];
     const m = clean.match(/^assets\/([^/]+)\.jpg$/i);
     if (!m) return portraitUrl;
+    if (isPhase2 && NS.BOSS_PHASE2_MAP && NS.BOSS_PHASE2_MAP[m[1]]) {
+      return `assets/CG-cutout/${NS.BOSS_PHASE2_MAP[m[1]]}.webp?v=20261228_218`;
+    }
     if (NS.ENEMY_PNG_SET && NS.ENEMY_PNG_SET.has(m[1])) {
       return `assets/CG-cutout/${m[1]}.webp?v=20261228_218`;
     }
