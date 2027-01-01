@@ -8678,6 +8678,7 @@ window.AetherSpire = window.AetherSpire || {};
       const relicAgg = this._getTowerRelicAgg();
       // Anti-oneshot tactical rebalance: skills set up the board & chip HP, while actual orb-matching wins the wave!
       const boostedRaw = Math.round(rawDirectDmg * 0.26 * (relicAgg.skillDmgMult || 1.0));
+      let triggeredPhase2 = false;
       for (const enemy of this.enemies) {
         if (!enemy.alive) continue;
         // Enemies protected by an active shield block direct skill nukes (authentic Tower of Saviors rule!)
@@ -8700,7 +8701,9 @@ window.AetherSpire = window.AetherSpire || {};
         this._spawnDamageOnEnemy(enemy.id, finalDmg, element, mult > 1);
         if (enemy.hp <= 0) {
           if (enemy.phase2 && !enemy.inPhase2) {
+            triggeredPhase2 = true;
             await this._triggerBossPhase2(enemy);
+            break; // Stop remaining direct-damage ticks on Phase 2 transform!
           } else {
             this._triggerEnemyDefeatShatter(enemy);
             enemy.alive = false;
@@ -8717,6 +8720,7 @@ window.AetherSpire = window.AetherSpire || {};
       this._syncBossEncounterMode();
       this._syncBoardPuzzleShield();
       this.dom.statTotalDmg.textContent = this.totalDamageDealt.toLocaleString();
+      return triggeredPhase2;
     }
 
     async _applyMatrixPattern(charRows, charMap, enhancePredicate = () => true) {
@@ -10062,6 +10066,8 @@ window.AetherSpire = window.AetherSpire || {};
     }
 
     async _handleBoardResolved(summary) {
+      let phase2TriggeredDuringHits = false;
+      let bossPhase2EndedTurn = false;
       const runId = this.stageRunId;
       this.busy = true;
       this.battleState = 'resolving';
@@ -10414,7 +10420,7 @@ window.AetherSpire = window.AetherSpire || {};
         });
 
         let atkSeqIdx = 0;
-        let phase2TriggeredDuringHits = false;
+        phase2TriggeredDuringHits = false;
         this._turnTotalDmg = 0;
         this._lastTotalDmgAnchor = null;
         for (const atkEntry of attackingHeroes) {
@@ -10581,7 +10587,9 @@ window.AetherSpire = window.AetherSpire || {};
             if (target.hp <= 0) {
               if (target.phase2 && !target.inPhase2) {
                 phase2TriggeredDuringHits = true;
+                bossPhase2EndedTurn = true;
                 await this._triggerBossPhase2(target);
+                break; // Stop hitting any other targets during Phase 2 transform!
               } else {
                 this._triggerEnemyDefeatShatter(target);
                 target.alive = false;
@@ -10617,6 +10625,12 @@ window.AetherSpire = window.AetherSpire || {};
           this._syncBoardPuzzleShield();
           this.dom.statTotalDmg.textContent = this.totalDamageDealt.toLocaleString();
 
+          // Stop remaining party members from attacking/chasing after Boss Phase 2 transformation!
+          if (bossPhase2EndedTurn) {
+            this.log('⏳ 【魔王二段變身・回合結束】停止我方後續攻擊與追打，直接進入新回合開始轉珠！', 'gold');
+            break;
+          }
+
           // Clear, rhythmic stagger cadence with dramatic KO Hitstop breath!
           const postCurve = [165, 145, 130, 118, 108, 100];
           const postHitDelay = hitDidKill
@@ -10632,64 +10646,68 @@ window.AetherSpire = window.AetherSpire || {};
           this._showTurnTotalDamageBanner(this._turnTotalDmg);
         }
 
-        // Party Status Post-Attack Hooks (Double Strike Follow-up & Vampiric Life-Steal!)
-        if (this.partyStatuses && this.partyStatuses.double_strike && this.partyStatuses.double_strike.turns > 0 && attackingHeroes.length > 0 && this.enemies.some((e) => e.alive)) {
-          const totalTeamAtk = this.heroes.reduce((s, h) => s + (h.atk || 0), 0);
-          const followDmg = Math.round(totalTeamAtk * 5.0);
-          this._spawnFloatingText(this.dom.partyRow, '⚔ 雙倍追打・全體連攜斬擊!!', 'gold');
-          this.log(`⚔ 【雙倍追打】觸發額外連攜追擊，對敵全體造成 ${followDmg.toLocaleString()} 無視防禦傷害！`, 'gold');
-          await this._dealSkillDirectDamage(this.heroes[0]?.element || 'fire', followDmg, true);
-        }
-        if (!vineBlockedHeal && this.partyStatuses && this.partyStatuses.vamp && this.partyStatuses.vamp.turns > 0 && attackingHeroes.length > 0 && this.hp > 0) {
-          const stVampAmt = Math.round(this.maxHp * 0.20);
-          this.hp = Math.min(this.maxHp, this.hp + stVampAmt);
-          this._updateHpBar();
-          this._spawnFloatingText(this.dom.partyRow, `🩸 嗜血汲取 +${stVampAmt.toLocaleString()}`, 'heal');
-        }
-
-        // Tower Relic Post-Attack Hooks (Ten-Starburst Followup & Blood Axe Vampiric Heal!)
-        if (relicAgg.combo7Followup && totalCombo >= 7 && this.enemies.some((e) => e.alive)) {
-          const totalTeamAtk = this.heroes.reduce((s, h) => s + (h.atk || 0), 0);
-          const starDmg = Math.round(totalTeamAtk * 6.0);
-          this._spawnFloatingText(this.dom.partyRow, '✨ 十連星爆聖書・全體真實追擊!!', 'gold');
-          this.log(`✨ 【十連星爆聖書】達成 ${totalCombo} Combo，降下 ${starDmg.toLocaleString()} 全體真實星爆追擊！`, 'gold');
-          await this._dealSkillDirectDamage('light', starDmg, true);
-        }
-        if (!vineBlockedHeal && relicAgg.vampHealPct > 0 && attackingHeroes.length > 0 && this.hp > 0) {
-          const vampAmt = Math.round(this.maxHp * relicAgg.vampHealPct);
-          this.hp = Math.min(this.maxHp, this.hp + vampAmt);
-          this._updateHpBar();
-          this._spawnFloatingText(this.dom.partyRow, `🩸 嗜血汲取 +${vampAmt.toLocaleString()}`, 'heal');
-        }
-
-        // Archetype 3: Mecha Overdrive Charge & Auto-Barrage at 100%!
-        if (archFlags.mechaOverdrive) {
-          this.mechaOverdriveCharge = Math.min(100, (this.mechaOverdriveCharge || 0) + totalCombo * 10);
-          if (this.mechaOverdriveCharge >= 100 && this.enemies.some((e) => e.alive)) {
-            this.mechaOverdriveCharge = 0;
-            const totalHeroAtk = this.heroes.reduce((s, h) => s + (h.atk || 0), 0);
-            const laserDmg = Math.round(totalHeroAtk * 4.5);
-            this._spawnFloatingText(this.dom.partyRow, '⚙ 機械過載 100%・軌道離子齊射!!', 'gold');
-            this.log(`⚙ 【機械蓄能過載流】核心充能 100%！自動發動「軌道離子齊射」造成全體 ${laserDmg.toLocaleString()} 無視防禦真實傷害！`, 'gold');
-            await this._dealSkillDirectDamage('light', laserDmg, true);
+        if (!bossPhase2EndedTurn) {
+          // Party Status Post-Attack Hooks (Double Strike Follow-up & Vampiric Life-Steal!)
+          if (this.partyStatuses && this.partyStatuses.double_strike && this.partyStatuses.double_strike.turns > 0 && attackingHeroes.length > 0 && this.enemies.some((e) => e.alive)) {
+            const totalTeamAtk = this.heroes.reduce((s, h) => s + (h.atk || 0), 0);
+            const followDmg = Math.round(totalTeamAtk * 5.0);
+            this._spawnFloatingText(this.dom.partyRow, '⚔ 雙倍追打・全體連攜斬擊!!', 'gold');
+            this.log(`⚔ 【雙倍追打】觸發額外連攜追擊，對敵全體造成 ${followDmg.toLocaleString()} 無視防禦傷害！`, 'gold');
+            if (await this._dealSkillDirectDamage(this.heroes[0]?.element || 'fire', followDmg, true)) bossPhase2EndedTurn = true;
           }
-        }
+          if (!bossPhase2EndedTurn && !vineBlockedHeal && this.partyStatuses && this.partyStatuses.vamp && this.partyStatuses.vamp.turns > 0 && attackingHeroes.length > 0 && this.hp > 0) {
+            const stVampAmt = Math.round(this.maxHp * 0.20);
+            this.hp = Math.min(this.maxHp, this.hp + stVampAmt);
+            this._updateHpBar();
+            this._spawnFloatingText(this.dom.partyRow, `🩸 嗜血汲取 +${stVampAmt.toLocaleString()}`, 'heal');
+          }
 
-        // Boss Charge Attack BREAK Check (interrupt lethal charge if Combo >= breakCombo or >= 18% HP burst!)
-        for (const e of this.enemies) {
-          if (e.alive && e.isCharging && e.cd <= 1) {
-            const reqC = e.breakCombo || 7;
-            const dmgPct = (e._turnDmgTaken || 0) / Math.max(1, e.maxHp);
-            if (totalCombo >= reqC || dmgPct >= 0.18) {
-              e.isCharging = false;
-              e.cd = Math.max(2, e.cd + 1);
-              const eEl = this.dom.enemiesArea.querySelector(`[data-enemy-id="${e.id}"]`);
-              this._spawnFloatingText(eEl || this.dom.enemiesArea, '⚡ BREAK!! 蓄力打斷 CD+1', 'gold');
-              NS.sound.victory();
-              this.log(`⚡ 【蓄力打斷 BREAK】成功以高連擊擊破 ${e.name} 的毀滅蓄力，使其暈眩延遲至 CD ${e.cd}！`, 'gold');
+          // Tower Relic Post-Attack Hooks (Ten-Starburst Followup & Blood Axe Vampiric Heal!)
+          if (!bossPhase2EndedTurn && relicAgg.combo7Followup && totalCombo >= 7 && this.enemies.some((e) => e.alive)) {
+            const totalTeamAtk = this.heroes.reduce((s, h) => s + (h.atk || 0), 0);
+            const starDmg = Math.round(totalTeamAtk * 6.0);
+            this._spawnFloatingText(this.dom.partyRow, '✨ 十連星爆聖書・全體真實追擊!!', 'gold');
+            this.log(`✨ 【十連星爆聖書】達成 ${totalCombo} Combo，降下 ${starDmg.toLocaleString()} 全體真實星爆追擊！`, 'gold');
+            if (await this._dealSkillDirectDamage('light', starDmg, true)) bossPhase2EndedTurn = true;
+          }
+          if (!bossPhase2EndedTurn && !vineBlockedHeal && relicAgg.vampHealPct > 0 && attackingHeroes.length > 0 && this.hp > 0) {
+            const vampAmt = Math.round(this.maxHp * relicAgg.vampHealPct);
+            this.hp = Math.min(this.maxHp, this.hp + vampAmt);
+            this._updateHpBar();
+            this._spawnFloatingText(this.dom.partyRow, `🩸 嗜血汲取 +${vampAmt.toLocaleString()}`, 'heal');
+          }
+
+          // Archetype 3: Mecha Overdrive Charge & Auto-Barrage at 100%!
+          if (!bossPhase2EndedTurn && archFlags.mechaOverdrive) {
+            this.mechaOverdriveCharge = Math.min(100, (this.mechaOverdriveCharge || 0) + totalCombo * 10);
+            if (this.mechaOverdriveCharge >= 100 && this.enemies.some((e) => e.alive)) {
+              this.mechaOverdriveCharge = 0;
+              const totalHeroAtk = this.heroes.reduce((s, h) => s + (h.atk || 0), 0);
+              const laserDmg = Math.round(totalHeroAtk * 4.5);
+              this._spawnFloatingText(this.dom.partyRow, '⚙ 機械過載 100%・軌道離子齊射!!', 'gold');
+              this.log(`⚙ 【機械蓄能過載流】核心充能 100%！自動發動「軌道離子齊射」造成全體 ${laserDmg.toLocaleString()} 無視防禦真實傷害！`, 'gold');
+              if (await this._dealSkillDirectDamage('light', laserDmg, true)) bossPhase2EndedTurn = true;
             }
           }
-          e._turnDmgTaken = 0;
+
+          // Boss Charge Attack BREAK Check (interrupt lethal charge if Combo >= breakCombo or >= 18% HP burst!)
+          if (!bossPhase2EndedTurn) {
+            for (const e of this.enemies) {
+              if (e.alive && e.isCharging && e.cd <= 1) {
+                const reqC = e.breakCombo || 7;
+                const dmgPct = (e._turnDmgTaken || 0) / Math.max(1, e.maxHp);
+                if (totalCombo >= reqC || dmgPct >= 0.18) {
+                  e.isCharging = false;
+                  e.cd = Math.max(2, e.cd + 1);
+                  const eEl = this.dom.enemiesArea.querySelector(`[data-enemy-id="${e.id}"]`);
+                  this._spawnFloatingText(eEl || this.dom.enemiesArea, '⚡ BREAK!! 蓄力打斷 CD+1', 'gold');
+                  NS.sound.victory();
+                  this.log(`⚡ 【蓄力打斷 BREAK】成功以高連擊擊破 ${e.name} 的毀滅蓄力，使其暈眩延遲至 CD ${e.cd}！`, 'gold');
+                }
+              }
+              e._turnDmgTaken = 0;
+            }
+          }
         }
         this._renderEnemies();
         this._renderBattleTacticalRibbon();
@@ -10735,6 +10753,24 @@ window.AetherSpire = window.AetherSpire || {};
       this._renderBuffs();
 
       if (runId !== this.stageRunId) return;
+      // Boss Phase 2 Transformation ends this turn immediately: skip bomb detonation, enrage & enemy turn, start a fresh player turn!
+      if (bossPhase2EndedTurn) {
+        this.enemies.forEach((e) => { if (e) e._turnDmgTaken = 0; });
+        if (!this.enemies.some((e) => e.alive && e.id === this.selectedEnemyId)) {
+          const nextAlive = this.enemies.find((e) => e.alive);
+          if (nextAlive) this.selectedEnemyId = nextAlive.id;
+        }
+        this.turnCount++;
+        this.dom.statTurn.textContent = `${this.turnCount}`;
+        if (NS.onboarding && typeof NS.onboarding.syncBattleCoach === 'function') {
+          NS.onboarding.syncBattleCoach(this);
+        }
+        this._renderBattleTacticalRibbon();
+        this.busy = false;
+        this.battleState = 'player_turn';
+        this.board.inputEnabled = true;
+        return;
+      }
       // P3: 5-Turn Boss Raid Dummy tracking & completion
       if (this.currentStage && this.currentStage.isRaidDummy) {
         this.raidPeakTurnDmg = Math.max(this.raidPeakTurnDmg || 0, this._turnTotalDmg || 0);
@@ -11192,6 +11228,7 @@ window.AetherSpire = window.AetherSpire || {};
             if (enemy.hp <= 0) {
               if (enemy.phase2 && !enemy.inPhase2) {
                 await this._triggerBossPhase2(enemy);
+                break; // Stop remaining DoT ticks on Phase 2 transform!
               } else {
                 this._triggerEnemyDefeatShatter(enemy);
                 enemy.alive = false;
