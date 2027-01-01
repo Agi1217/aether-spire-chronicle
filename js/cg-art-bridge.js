@@ -275,14 +275,14 @@ window.AetherSpire = window.AetherSpire || {};
     if (isPhase2 && NS.BOSS_PHASE2_MAP && NS.BOSS_PHASE2_MAP[m[1]]) {
       const p2Stem = NS.BOSS_PHASE2_MAP[m[1]];
       const ver = p2Stem.startsWith('cny_') ? NS.CNY_ART_VER : '20261231_248';
-      return `assets/CG-cutout/${p2Stem}.webp?v=20270101_260`;
+      return `assets/CG-cutout/${p2Stem}.webp?v=${ver}`;
     }
     if (NS.ENEMY_PNG_SET && NS.ENEMY_PNG_SET.has(m[1])) {
       const ver = (NS.ENEMY_ART_VER_OVERRIDES && NS.ENEMY_ART_VER_OVERRIDES[m[1]])
         || (m[1].startsWith('cny_')
           ? NS.CNY_ART_VER
           : (m[1].startsWith('hero_') ? NS.HERO_ART_VER : '20261231_248'));
-      return `assets/CG-cutout/${m[1]}.webp?v=20270101_260`;
+      return `assets/CG-cutout/${m[1]}.webp?v=${ver}`;
     }
     return `assets/CG-cutout/${m[1]}.webp?v=20261230_243`;
   };
