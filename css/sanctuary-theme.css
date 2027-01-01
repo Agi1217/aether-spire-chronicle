@@ -2714,7 +2714,7 @@ body.is-orb-dragging .battle-settings-glow-btn {
 
 /* Static background (tower, lightning sky remain completely steady) */
 .title-screen-overlay .ts-sky-layer {
-  background: url('../assets/title_cover_portrait_cg.jpg?v=20261213_57') center center / cover no-repeat !important;
+  background: url('../assets/title_cover_portrait_cg.jpg?v=20270102_288') center center / cover no-repeat !important;
   transform: none !important;
   animation: none !important;
 }
@@ -2724,7 +2724,7 @@ body.is-orb-dragging .battle-settings-glow-btn {
   inset: 0 !important;
   z-index: 2 !important;
   pointer-events: none !important;
-  background: url('../assets/title_cover_portrait_cg.jpg?v=20261213_57') center center / cover no-repeat !important;
+  background: url('../assets/title_cover_portrait_cg.jpg?v=20270102_288') center center / cover no-repeat !important;
   -webkit-mask-image: radial-gradient(
     ellipse 62% 24% at 54% 28%,
     #000 0%,
@@ -2753,7 +2753,7 @@ body.is-orb-dragging .battle-settings-glow-btn {
   inset: 0 !important;
   z-index: 3 !important;
   pointer-events: none !important;
-  background: url('../assets/title_cover_portrait_cg.jpg?v=20261213_57') center center / cover no-repeat !important;
+  background: url('../assets/title_cover_portrait_cg.jpg?v=20270102_288') center center / cover no-repeat !important;
   -webkit-mask-image: linear-gradient(
     180deg,
     transparent 0%,
