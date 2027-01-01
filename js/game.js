@@ -3113,6 +3113,7 @@ window.AetherSpire = window.AetherSpire || {};
       if (this.stageEnvBg && typeof this.stageEnvBg.stop === 'function') this.stageEnvBg.stop();
       if (NS.battleAmbient && typeof NS.battleAmbient._stopLoop === 'function') NS.battleAmbient._stopLoop();
       if (this.bossTransformVfx && typeof this.bossTransformVfx.stop === 'function') this.bossTransformVfx.stop();
+      if (this.board && typeof this.board.pauseVfx === 'function') this.board.pauseVfx();
       if (this.dom.stageFrame) this.dom.stageFrame.classList.remove('enemy-charge-dim');
       this.dom.skillModal.classList.add('hidden');
       this.dom.resultModal.classList.add('hidden');
@@ -6565,6 +6566,7 @@ window.AetherSpire = window.AetherSpire || {};
     _initBattleRunState(bgKey, pillLabel, logTitle, bgmTrack, showIntro) {
       // Increment stageRunId to immediately abort ANY stale async wave/skill/turn timers!
       this.stageRunId++;
+      if (this.board && typeof this.board.resumeVfx === 'function') this.board.resumeVfx();
       this._recycleHeavyHubGrids();
       this._stopDungeonAdvanceTransition();
       if (typeof this._bossTransformSkip === 'function') this._bossTransformSkip();

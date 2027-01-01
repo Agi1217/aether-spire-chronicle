@@ -16486,6 +16486,22 @@ button, .csh-wing-btn, .csh-hex-btn, .tos-dock-btn {
   100% { opacity: 0; }
 }
 
+/* =====================================================================
+   v=20270101_279: ROUTE-1 GPU CONTAINMENT (ISOLATE BOARD & VFX REPAINTS)
+   Prevents orb drags, particle bursts & skyfalls from thrashing full-page layout!
+   ===================================================================== */
+.board-grid,
+.board-terrain-layer,
+.board-fog-layer,
+.board-hazard-canvas,
+.battle-ambient-canvas {
+  contain: layout style paint;
+}
+.board-hazard-canvas,
+.battle-ambient-canvas {
+  transform: translateZ(0);
+}
+
 
 
 

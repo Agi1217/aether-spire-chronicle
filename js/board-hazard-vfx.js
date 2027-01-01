@@ -18,7 +18,7 @@ window.AetherSpire = window.AetherSpire || {};
     }
   })();
 
-  const MAX_PARTICLES = IS_MOBILE ? 65 : 140;
+  const MAX_PARTICLES = IS_MOBILE ? 95 : 220;
   const ELEMENT_COLORS = {
     water: '#38bdf8',
     fire: '#fb7185',
@@ -41,7 +41,70 @@ window.AetherSpire = window.AetherSpire || {};
       this.emitters = [];
       this.rafId = null;
       this.lastTs = 0;
+      this.paused = false;
+      this.glowSprites = this._buildGlowSprites();
       this._ensureCanvas();
+      if (typeof document !== 'undefined') {
+        document.addEventListener('visibilitychange', () => {
+          if (document.hidden) this.pause();
+          else this.resume();
+        });
+      }
+    }
+
+    // Pre-rendered 32x32 radial glow stamps (0 shadowBlur -> silky 60fps on iPhone!)
+    _buildGlowSprites() {
+      const specs = {
+        water: ['#ffffff', '#bae6fd', '#38bdf8', 'rgba(2,132,199,0)'],
+        fire:  ['#fffbeb', '#fde047', '#fb923c', 'rgba(220,38,38,0)'],
+        wood:  ['#ffffff', '#d9f99d', '#4ade80', 'rgba(21,128,61,0)'],
+        light: ['#ffffff', '#fef08a', '#facc15', 'rgba(217,119,6,0)'],
+        dark:  ['#ffffff', '#f5d0fe', '#c084fc', 'rgba(107,33,168,0)'],
+        heart: ['#ffffff', '#fbcfe8', '#f472b6', 'rgba(190,24,93,0)']
+      };
+      const out = {};
+      if (typeof document === 'undefined') return out;
+      Object.keys(specs).forEach((k) => {
+        const c = document.createElement('canvas');
+        c.width = 32;
+        c.height = 32;
+        const g = c.getContext('2d');
+        if (!g) return;
+        const rg = g.createRadialGradient(16, 16, 0.5, 16, 16, 16);
+        rg.addColorStop(0.0, specs[k][0]);
+        rg.addColorStop(0.32, specs[k][1]);
+        rg.addColorStop(0.68, specs[k][2]);
+        rg.addColorStop(1.0, specs[k][3]);
+        g.fillStyle = rg;
+        g.fillRect(0, 0, 32, 32);
+        out[k] = c;
+      });
+      return out;
+    }
+
+    pause() {
+      this.paused = true;
+      if (this.rafId) {
+        cancelAnimationFrame(this.rafId);
+        this.rafId = null;
+      }
+    }
+
+    resume() {
+      this.paused = false;
+      if (this.emitters.length > 0 || this.particles.length > 0) {
+        this._ensureLoop();
+      }
+    }
+
+    releaseIfIdle() {
+      if (IS_MOBILE && this.emitters.length === 0 && this.particles.length === 0 && this.canvas) {
+        this.stop();
+        this.canvas.width = 1;
+        this.canvas.height = 1;
+        this.width = 0;
+        this.height = 0;
+      }
     }
 
     _ensureCanvas() {
@@ -240,12 +303,65 @@ window.AetherSpire = window.AetherSpire || {};
       this._ensureLoop();
     }
 
+    // GPU-accelerated orb match shatter burst (replaces 270+ DOM divs per cascade!)
+    burstShatterCells(cells, elementType, comboNum = 1) {
+      if (!Array.isArray(cells) || cells.length === 0 || !this.canvas) return;
+      this.resize();
+      const cellW = this.width / this.cols;
+      const cellH = this.height / this.rows;
+      const col = ELEMENT_COLORS[elementType] || '#fde68a';
+      const shardCount = IS_MOBILE ? (comboNum >= 6 ? 6 : 4) : (comboNum >= 6 ? 8 : 6);
+      const distBoost = Math.min(28, comboNum * 2.5);
+
+      for (let ci = 0; ci < cells.length; ci++) {
+        const cell = cells[ci];
+        const cx = (cell.c + 0.5) * cellW;
+        const cy = (cell.r + 0.5) * cellH;
+
+        // Soft glowing core flash stamp (pre-baked radial sprite, zero shadowBlur!)
+        if (this.particles.length < MAX_PARTICLES) {
+          this.particles.push({
+            x: cx, y: cy, vx: 0, vy: 0,
+            r: Math.max(cellW, cellH) * 0.58,
+            life: 0.24, max: 0.24,
+            col, glowEl: elementType, glowStamp: true
+          });
+        }
+        // Crisp expanding shatter ring
+        if (this.particles.length < MAX_PARTICLES) {
+          this.particles.push({
+            x: cx, y: cy, vx: 0, vy: 0,
+            r: Math.min(cellW, cellH) * 0.18,
+            grow: Math.min(cellW, cellH) * 2.0,
+            life: 0.28, max: 0.28, col, shockwave: true
+          });
+        }
+        // Sparkling crystal shards & white core sparks
+        for (let i = 0; i < shardCount && this.particles.length < MAX_PARTICLES; i++) {
+          const ang = (Math.PI * 2 * i) / shardCount + Math.random() * 0.6;
+          const spd = 72 + Math.random() * (68 + distBoost);
+          this.particles.push({
+            x: cx, y: cy,
+            vx: Math.cos(ang) * spd,
+            vy: Math.sin(ang) * spd,
+            r: (i % 3 === 0 ? 2.6 : 3.2) + Math.random() * 1.4,
+            life: 0.34 + Math.random() * 0.14,
+            max: 0.46,
+            col: i % 3 === 0 ? '#ffffff' : col,
+            diamond: true,
+            drag: 0.91
+          });
+        }
+      }
+      this._ensureLoop();
+    }
+
     _ensureLoop() {
-      if (this.rafId) return;
+      if (this.rafId || this.paused) return;
       this.lastTs = performance.now();
       const tick = (now) => {
         this.rafId = null;
-        if (!this.ctx || !this.canvas) return;
+        if (this.paused || !this.ctx || !this.canvas) return;
         const dt = Math.min(0.05, Math.max(0.008, (now - this.lastTs) / 1000));
         this.lastTs = now;
 
@@ -268,9 +384,18 @@ window.AetherSpire = window.AetherSpire || {};
             continue;
           }
           const alpha = Math.max(0, Math.min(1, p.life / p.max));
+          if (p.glowStamp) {
+            const sp = this.glowSprites && (this.glowSprites[p.glowEl] || this.glowSprites.light);
+            if (sp) {
+              const rad = p.r * (1.15 - alpha * 0.35);
+              ctx.globalAlpha = alpha * 0.78;
+              ctx.drawImage(sp, p.x - rad, p.y - rad, rad * 2, rad * 2);
+            }
+            continue;
+          }
           if (p.shockwave) {
             p.r += (p.grow || 110) * dt;
-            ctx.globalAlpha = alpha * 0.85;
+            ctx.globalAlpha = alpha * 0.88;
             ctx.strokeStyle = p.col;
             ctx.lineWidth = 2.6 * alpha + 0.8;
             ctx.beginPath();
@@ -280,10 +405,24 @@ window.AetherSpire = window.AetherSpire || {};
           }
           p.x += p.vx * dt;
           p.y += p.vy * dt;
+          if (p.drag) {
+            p.vx *= p.drag;
+            p.vy *= p.drag;
+          }
           if (p.gravity) p.vy += p.gravity * dt;
 
-          ctx.globalAlpha = alpha * 0.9;
-          if (p.ring) {
+          ctx.globalAlpha = alpha * 0.94;
+          if (p.diamond) {
+            const d = p.r * (0.55 + alpha * 0.65);
+            ctx.fillStyle = p.col;
+            ctx.beginPath();
+            ctx.moveTo(p.x, p.y - d);
+            ctx.lineTo(p.x + d * 0.72, p.y);
+            ctx.lineTo(p.x, p.y + d);
+            ctx.lineTo(p.x - d * 0.72, p.y);
+            ctx.closePath();
+            ctx.fill();
+          } else if (p.ring) {
             ctx.strokeStyle = p.col;
             ctx.lineWidth = 1.4;
             ctx.beginPath();
@@ -307,6 +446,8 @@ window.AetherSpire = window.AetherSpire || {};
 
         if (this.emitters.length > 0 || this.particles.length > 0) {
           this.rafId = requestAnimationFrame(tick);
+        } else {
+          this.releaseIfIdle();
         }
       };
       this.rafId = requestAnimationFrame(tick);

@@ -1825,37 +1825,30 @@ window.AetherSpire = window.AetherSpire || {};
       setTimeout(() => pop.remove(), 920);
     }
 
+    pauseVfx() {
+      if (this.hazardVfx && typeof this.hazardVfx.pause === 'function') this.hazardVfx.pause();
+    }
+
+    resumeVfx() {
+      if (this.hazardVfx && typeof this.hazardVfx.resume === 'function') this.hazardVfx.resume();
+    }
+
     _spawnShatterParticles(cells, elementType, comboNum = 1) {
+      // GPU Route 1 Upgrade: render ALL shatter pop-rings, diamond shards & glow stamps on 1 single Canvas (0 DOM churn!)
+      if (this.hazardVfx && typeof this.hazardVfx.burstShatterCells === 'function') {
+        this.hazardVfx.burstShatterCells(cells, elementType, comboNum);
+        return;
+      }
+      // Minimal DOM fallback only if Canvas VFX engine failed to load
       const color = NS.ELEMENTS[elementType]?.color || '#fde68a';
-      const shardCount = comboNum >= 6 ? 8 : 6;
       for (const cell of cells) {
-        const cx = ((cell.c + 0.5) / this.cols) * 100;
-        const cy = ((cell.r + 0.5) / this.rows) * 100;
-        // Bright crisp expanding pop ring (Tower-of-Saviors clear flash!)
         const ring = document.createElement('div');
         ring.className = 'orb-pop-ring';
-        ring.style.left = `${cx}%`;
-        ring.style.top = `${cy}%`;
+        ring.style.left = `${((cell.c + 0.5) / this.cols) * 100}%`;
+        ring.style.top = `${((cell.r + 0.5) / this.rows) * 100}%`;
         ring.style.borderColor = color;
-        ring.style.boxShadow = `0 0 12px ${color}, inset 0 0 8px #ffffff`;
         this.boardEl.appendChild(ring);
-        setTimeout(() => ring.remove(), 290);
-
-        // Sparkling radial crystal shards + bright core sparks
-        for (let i = 0; i < shardCount; i++) {
-          const p = document.createElement('div');
-          p.className = 'orb-shard-particle';
-          const angle = (Math.PI * 2 * i) / shardCount + Math.random() * 0.65;
-          const dist = 28 + Math.random() * (32 + Math.min(20, comboNum * 2));
-          p.style.left = `${cx}%`;
-          p.style.top = `${cy}%`;
-          p.style.background = i % 3 === 0 ? '#ffffff' : color;
-          p.style.boxShadow = `0 0 10px ${color}`;
-          p.style.setProperty('--dx', `${Math.cos(angle) * dist}px`);
-          p.style.setProperty('--dy', `${Math.sin(angle) * dist}px`);
-          this.boardEl.appendChild(p);
-          setTimeout(() => p.remove(), 460);
-        }
+        setTimeout(() => ring.remove(), 260);
       }
     }
 
