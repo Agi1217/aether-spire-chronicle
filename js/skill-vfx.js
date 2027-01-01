@@ -312,12 +312,18 @@ window.AetherSpire = window.AetherSpire || {};
         const halfLen = this.w * 0.68 * Math.min(1, st * 2.2);
         const thickness = 34 * slashAlpha;
 
-        ctx.shadowColor = '#fbbf24';
-        ctx.shadowBlur = 32;
         const slashGrad = ctx.createLinearGradient(-halfLen, 0, halfLen, 0);
         slashGrad.addColorStop(0, 'rgba(254, 240, 138, 0)');
         slashGrad.addColorStop(0.5, `rgba(255, 255, 245, ${0.98 * slashAlpha})`);
         slashGrad.addColorStop(1, 'rgba(251, 191, 36, 0)');
+        // Soft outer golden halo (zero shadowBlur!)
+        ctx.fillStyle = `rgba(251, 191, 36, ${0.32 * slashAlpha})`;
+        ctx.beginPath();
+        ctx.moveTo(-halfLen * 1.06, 0);
+        ctx.quadraticCurveTo(0, -thickness * 1.65, halfLen * 1.06, 0);
+        ctx.quadraticCurveTo(0, thickness * 1.65, -halfLen * 1.06, 0);
+        ctx.fill();
+        // Crisp bright core blade
         ctx.fillStyle = slashGrad;
         ctx.beginPath();
         ctx.moveTo(-halfLen, 0);
@@ -366,19 +372,18 @@ window.AetherSpire = window.AetherSpire || {};
         ctx.restore();
       }
 
-      // Swirling Sakura & Emerald Petals rising across the screen
+      // Swirling Sakura & Emerald Petals rising across the screen (pre-baked glow stamp, zero shadowBlur!)
       for (const p of s.petals) {
         const ang = p.angle + t * 2.6;
         const rad = p.radius * (1 - t * 0.22);
         const x = s.cx + Math.cos(ang) * rad;
         const y = p.yStart - t * p.speedY * 2.2;
+        this._stampGlow(p.color === '#6ee7b7' ? 'wood' : p.color === '#fef08a' ? 'light' : 'white', x, y, p.size * 1.85, 0.36 * fadeOut);
         ctx.save();
         ctx.translate(x, y);
         ctx.rotate(p.rot + t * p.rotSpeed);
         ctx.fillStyle = p.color;
         ctx.globalAlpha = 0.88 * fadeOut;
-        ctx.shadowColor = p.color;
-        ctx.shadowBlur = 10;
         ctx.beginPath();
         ctx.moveTo(0, -p.size);
         ctx.quadraticCurveTo(p.size * 0.75, 0, 0, p.size);
@@ -427,14 +432,15 @@ window.AetherSpire = window.AetherSpire || {};
         ctx.fillStyle = flashGrad;
         ctx.fillRect(0, 0, this.w, this.h);
 
-        // Fiery shockwave ring
+        // Fiery shockwave ring (double-pass bloom, zero shadowBlur!)
         ctx.save();
-        ctx.strokeStyle = `rgba(251, 146, 60, ${(1 - bt) * 0.95})`;
-        ctx.lineWidth = 18 * (1 - bt) + 2;
-        ctx.shadowColor = '#f43f5e';
-        ctx.shadowBlur = 28;
+        ctx.strokeStyle = `rgba(244, 63, 94, ${(1 - bt) * 0.36})`;
+        ctx.lineWidth = (18 * (1 - bt) + 2) * 2.1;
         ctx.beginPath();
         ctx.arc(s.cx, s.cy, blastR * 0.85, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.strokeStyle = `rgba(251, 146, 60, ${(1 - bt) * 0.95})`;
+        ctx.lineWidth = 18 * (1 - bt) + 2;
         ctx.stroke();
         ctx.restore();
 
@@ -485,15 +491,15 @@ window.AetherSpire = window.AetherSpire || {};
         if (bt < 0 || bt > 1) return;
         const alpha = Math.sin(bt * Math.PI);
         ctx.save();
-        ctx.shadowColor = '#38bdf8';
-        ctx.shadowBlur = 24;
-        ctx.strokeStyle = `rgba(56, 189, 248, ${0.92 * alpha})`;
-        ctx.lineWidth = 7;
         ctx.lineJoin = 'round';
         ctx.beginPath();
         pts.forEach((pt, i) => (i === 0 ? ctx.moveTo(pt.x, pt.y) : ctx.lineTo(pt.x, pt.y)));
+        ctx.strokeStyle = `rgba(56, 189, 248, ${0.28 * alpha})`;
+        ctx.lineWidth = 18;
         ctx.stroke();
-
+        ctx.strokeStyle = `rgba(56, 189, 248, ${0.92 * alpha})`;
+        ctx.lineWidth = 7;
+        ctx.stroke();
         ctx.strokeStyle = `rgba(240, 249, 255, ${alpha})`;
         ctx.lineWidth = 2.6;
         ctx.stroke();
@@ -529,12 +535,13 @@ window.AetherSpire = window.AetherSpire || {};
         if (rt <= 0) continue;
         const rad = 24 + rt * Math.min(this.w, this.h) * 0.62;
         ctx.save();
-        ctx.strokeStyle = `rgba(232, 121, 249, ${(1 - rt) * 0.92})`;
-        ctx.lineWidth = 10 * (1 - rt) + 2;
-        ctx.shadowColor = '#a855f7';
-        ctx.shadowBlur = 24;
         ctx.beginPath();
         ctx.arc(s.cx, s.cy, rad, 0, Math.PI * 2);
+        ctx.strokeStyle = `rgba(168, 85, 247, ${(1 - rt) * 0.34})`;
+        ctx.lineWidth = (10 * (1 - rt) + 2) * 2.1;
+        ctx.stroke();
+        ctx.strokeStyle = `rgba(232, 121, 249, ${(1 - rt) * 0.92})`;
+        ctx.lineWidth = 10 * (1 - rt) + 2;
         ctx.stroke();
         ctx.restore();
       }
@@ -544,13 +551,12 @@ window.AetherSpire = window.AetherSpire || {};
         const d = sh.distStart + (sh.distEnd - sh.distStart) * Math.pow(t, 0.7);
         const x = s.cx + Math.cos(sh.ang) * d;
         const y = s.cy + Math.sin(sh.ang) * d;
+        this._stampGlow('dark', x, y, sh.len * 0.95, 0.42 * fadeOut);
         ctx.save();
         ctx.translate(x, y);
         ctx.rotate(sh.ang);
         ctx.fillStyle = sh.color;
         ctx.globalAlpha = 0.9 * fadeOut;
-        ctx.shadowColor = '#c084fc';
-        ctx.shadowBlur = 12;
         ctx.beginPath();
         ctx.moveTo(sh.len * 0.6, 0);
         ctx.lineTo(0, -sh.width);
@@ -579,13 +585,14 @@ window.AetherSpire = window.AetherSpire || {};
       ctx.save();
       ctx.translate(s.cx, s.cy);
 
-      // Outer ornate rings
-      ctx.strokeStyle = `rgba(253, 224, 71, ${0.9 * fadeOut})`;
-      ctx.shadowColor = '#f59e0b';
-      ctx.shadowBlur = 22;
-      ctx.lineWidth = 4;
+      // Outer ornate rings (double-pass bloom, zero shadowBlur!)
       ctx.beginPath();
       ctx.arc(0, 0, dialR, 0, Math.PI * 2);
+      ctx.strokeStyle = `rgba(245, 158, 11, ${0.30 * fadeOut})`;
+      ctx.lineWidth = 12;
+      ctx.stroke();
+      ctx.strokeStyle = `rgba(253, 224, 71, ${0.9 * fadeOut})`;
+      ctx.lineWidth = 4;
       ctx.stroke();
 
       ctx.lineWidth = 2;
@@ -2451,12 +2458,20 @@ window.AetherSpire = window.AetherSpire || {};
         ctx.save();
         ctx.translate(x1, y1);
         ctx.rotate(-0.34);
-        ctx.globalAlpha = fade;
-        ctx.shadowColor = pal.spark;
-        ctx.shadowBlur = 26;
         const offsets = isBoss ? [-44, 0, 44] : [-20, 20];
         offsets.forEach((oy, idx) => {
           const halfLen = (spanW * 0.56) * reach * (idx === 1 ? 1.12 : 0.94);
+          // Soft outer bloom layer (zero shadowBlur!)
+          ctx.globalAlpha = fade * 0.30;
+          ctx.fillStyle = pal.spark;
+          ctx.beginPath();
+          ctx.moveTo(-halfLen * 1.05, oy - 12);
+          ctx.quadraticCurveTo(0, oy - 32, halfLen * 1.05, oy + 14);
+          ctx.quadraticCurveTo(0, oy + 16, -halfLen * 1.05, oy - 12);
+          ctx.closePath();
+          ctx.fill();
+
+          ctx.globalAlpha = fade;
           ctx.fillStyle = pal.main;
           ctx.beginPath();
           ctx.moveTo(-halfLen, oy - 6);
@@ -2476,22 +2491,25 @@ window.AetherSpire = window.AetherSpire || {};
         ctx.restore();
       } else if (style === 'boss_slash') {
         // Sweeping colossal guillotine crescent blade wave cleaving horizontally across party!
-        const sweep = Math.min(1, t * 2.4);
         ctx.save();
-        ctx.globalAlpha = fade;
-        ctx.shadowColor = pal.main;
-        ctx.shadowBlur = 32;
+        ctx.lineCap = 'round';
         [-18, 18].forEach((dy, idx) => {
           const lt = Math.max(0, Math.min(1, (t - idx * 0.1) * 2.5));
           if (lt <= 0) return;
           const xStart = partyRect.left - 36;
           const xEnd = xStart + (spanW + 72) * lt;
-          ctx.strokeStyle = idx === 0 ? pal.main : pal.spark;
-          ctx.lineWidth = (isBoss ? 18 : 10) * (1 - t * 0.55);
-          ctx.lineCap = 'round';
           ctx.beginPath();
           ctx.moveTo(xStart, y1 + dy - 16);
           ctx.quadraticCurveTo(x1, y1 + dy + 28, xEnd, y1 + dy - 12);
+
+          ctx.globalAlpha = fade * 0.30;
+          ctx.strokeStyle = pal.main;
+          ctx.lineWidth = (isBoss ? 36 : 20) * (1 - t * 0.55);
+          ctx.stroke();
+
+          ctx.globalAlpha = fade;
+          ctx.strokeStyle = idx === 0 ? pal.main : pal.spark;
+          ctx.lineWidth = (isBoss ? 18 : 10) * (1 - t * 0.55);
           ctx.stroke();
 
           ctx.strokeStyle = '#ffffff';
@@ -2505,23 +2523,23 @@ window.AetherSpire = window.AetherSpire || {};
         const beamW = (isBoss ? 86 : 42) * (t < 0.3 ? (t / 0.3) : Math.max(0.15, 1 - (t - 0.3) / 0.7));
         const curY = y0 + (y1 - y0) * beamGrow;
         ctx.save();
-        ctx.globalAlpha = fade;
-        ctx.shadowColor = pal.main;
-        ctx.shadowBlur = 36;
-        // Outer beam
-        ctx.strokeStyle = pal.main;
-        ctx.lineWidth = beamW;
         ctx.lineCap = 'round';
         ctx.beginPath();
         ctx.moveTo(x0, y0);
         ctx.lineTo(x1, curY);
+        // Wide translucent outer halo (zero shadowBlur!)
+        ctx.globalAlpha = fade * 0.28;
+        ctx.strokeStyle = pal.main;
+        ctx.lineWidth = beamW * 1.55;
+        ctx.stroke();
+        // Main beam
+        ctx.globalAlpha = fade;
+        ctx.strokeStyle = pal.main;
+        ctx.lineWidth = beamW;
         ctx.stroke();
         // White-hot inner core
         ctx.strokeStyle = '#ffffff';
         ctx.lineWidth = beamW * 0.42;
-        ctx.beginPath();
-        ctx.moveTo(x0, y0);
-        ctx.lineTo(x1, curY);
         ctx.stroke();
 
         // Blazing impact flare across hero row
@@ -2542,33 +2560,37 @@ window.AetherSpire = window.AetherSpire || {};
         // Violent Seismic Earthquake Fissures & Shockwave erupting across hero line & board top!
         const crackProg = Math.min(1, t * 2.6);
         ctx.save();
-        ctx.globalAlpha = fade;
-        // Expanding seismic tremor shockwaves
+        // Expanding seismic tremor shockwaves (double-pass bloom, zero shadowBlur!)
         [0, 0.14].forEach((d) => {
           if (t < d) return;
           const lt = (t - d) / (1 - d);
-          ctx.strokeStyle = d === 0 ? pal.main : pal.core;
-          ctx.lineWidth = (isBoss ? 7 : 4) * (1 - lt * 0.7);
-          ctx.shadowColor = pal.main;
-          ctx.shadowBlur = 20;
           ctx.beginPath();
           ctx.ellipse(x1, y1 + 14, (spanW * 0.55) * lt + 24, 58 * lt + 12, 0, 0, Math.PI * 2);
+          ctx.globalAlpha = fade * 0.28;
+          ctx.strokeStyle = pal.main;
+          ctx.lineWidth = (isBoss ? 15 : 9) * (1 - lt * 0.7);
+          ctx.stroke();
+          ctx.globalAlpha = fade;
+          ctx.strokeStyle = d === 0 ? pal.main : pal.core;
+          ctx.lineWidth = (isBoss ? 7 : 4) * (1 - lt * 0.7);
           ctx.stroke();
         });
         // Jagged glowing magma/energy earth cracks
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
         for (const pts of cracks) {
           const maxIdx = Math.max(1, Math.floor(pts.length * crackProg));
-          ctx.strokeStyle = pal.main;
-          ctx.lineWidth = isBoss ? 6.5 : 4;
-          ctx.lineCap = 'round';
-          ctx.lineJoin = 'round';
-          ctx.shadowColor = pal.spark;
-          ctx.shadowBlur = 18;
           ctx.beginPath();
           ctx.moveTo(pts[0].x, pts[0].y);
           for (let k = 1; k < maxIdx; k++) ctx.lineTo(pts[k].x, pts[k].y);
+          ctx.globalAlpha = fade * 0.3;
+          ctx.strokeStyle = pal.spark;
+          ctx.lineWidth = isBoss ? 14 : 9;
           ctx.stroke();
-
+          ctx.globalAlpha = fade;
+          ctx.strokeStyle = pal.main;
+          ctx.lineWidth = isBoss ? 6.5 : 4;
+          ctx.stroke();
           ctx.strokeStyle = '#fffbeb';
           ctx.lineWidth = 2.2;
           ctx.stroke();
@@ -2594,24 +2616,24 @@ window.AetherSpire = window.AetherSpire || {};
         ctx.restore();
       }
 
-      // Flying impact sparks & debris across the 6 hero cards!
+      // Flying impact sparks & debris across the 6 hero cards (pre-baked glow stamp, zero shadowBlur!)
       if (t >= 0.12) {
         const spT = (t - 0.12) / 0.88;
         const spAlpha = Math.max(0, 1 - spT);
+        const spEl = (st.element && this.glowSprites[st.element]) ? st.element : 'fire';
         for (const sp of sparks) {
           const dist = sp.spd * Math.pow(spT, 0.72);
           const sx = sp.x + Math.cos(sp.ang) * dist;
           const sy = sp.y + Math.sin(sp.ang) * dist + spT * spT * 42;
-          ctx.save();
+          const sz = Math.max(1.2, sp.size * (1 - spT * 0.55));
+          this._stampGlow(spEl, sx, sy, sz * 2.8, spAlpha * 0.65);
           ctx.globalAlpha = spAlpha;
           ctx.fillStyle = sp.size > 5 ? pal.core : pal.main;
-          ctx.shadowColor = pal.spark;
-          ctx.shadowBlur = 10;
           ctx.beginPath();
-          ctx.arc(sx, sy, Math.max(1.2, sp.size * (1 - spT * 0.55)), 0, Math.PI * 2);
+          ctx.arc(sx, sy, sz, 0, Math.PI * 2);
           ctx.fill();
-          ctx.restore();
         }
+        ctx.globalAlpha = 1;
       }
     }
   }
