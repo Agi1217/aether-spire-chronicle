@@ -398,12 +398,16 @@ window.AetherSpire = window.AetherSpire || {};
         const dKinds = typeof NS.getEnemyDisruptKinds === 'function' ? NS.getEnemyDisruptKinds(e).slice(0, 2) : [];
         const dHtml = dKinds.map((dk) => NS.renderTosDisruptIcon(dk, 'is-insp-mini')).join('');
         const roleBadge = e.isMiniBoss ? '<span class="tqm-pill is-boss">小魔王</span>' : e.isSoloGiant ? '<span class="tqm-pill is-warn">巨獸</span>' : e.isBoss ? '<span class="tqm-pill is-boss">魔王</span>' : '';
+        const dropPct = typeof NS.getEnemyCardDropInfo === 'function'
+          ? Math.round((NS.getEnemyCardDropInfo(e, game.chapterIndex).dropChance || 0) * 100)
+          : null;
+        const dropBadge = dropPct !== null ? `・掉卡 ${dropPct}%` : '';
         return `
           <div class="tqm-wave-enemy">
             <img src="${e.portrait}" alt="${e.name}" class="tqm-mini-avatar" loading="lazy" />
             <div class="tqm-we-info">
               <div class="tqm-we-top"><strong>${e.name}</strong> ${roleBadge}</div>
-              <div class="tqm-we-stats">HP ${Number(e.hp || 0).toLocaleString()}・攻 ${Number(e.atk || 0).toLocaleString()}・CD ${e.cdMax || e.cd || 2}</div>
+              <div class="tqm-we-stats">HP ${Number(e.hp || 0).toLocaleString()}・攻 ${Number(e.atk || 0).toLocaleString()}・CD ${e.cdMax || e.cd || 2}${dropBadge}</div>
               <div class="tqm-we-shields">${shHtml} ${dHtml}</div>
             </div>
           </div>

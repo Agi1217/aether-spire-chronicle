@@ -63,12 +63,13 @@ window.AetherSpire = window.AetherSpire || {};
       return { dropChance: 1.0, rarity: 'SSR 素材', expVal: 2400, skillExpVal: 320 };
     }
     if (enemy.isHellBoss) {
-      return { dropChance: 1.0, rarity: '黑金 魔王', expVal: 4200, skillExpVal: 450 };
+      return { dropChance: 0.30, rarity: '黑金 魔王', expVal: 4200, skillExpVal: 450 };
     }
     const chMult = [1.0, 1.6, 2.4, 3.6, 5.2][chapterIndex] || 1.0;
     const isBoss = !!enemy.isBoss;
     const isElite = !isBoss && !!enemy.shield;
-    const dropChance = isBoss ? 1.0 : isElite ? 0.72 : 0.48;
+    // Plan B drop rates: Normal 24%, Elite 36%, All Bosses 30% (must clear stage to keep drops!)
+    const dropChance = isBoss ? 0.30 : isElite ? 0.36 : 0.24;
     const rarity = isBoss ? 'SSR 魔王' : isElite ? 'SR 菁英' : 'R 魔物';
     const expVal = Math.round((isBoss ? 520 : isElite ? 220 : 120) * chMult);
     const skillExpVal = isBoss ? 160 : isElite ? 85 : 50;
@@ -2005,7 +2006,7 @@ window.AetherSpire = window.AetherSpire || {};
         {
           waveNum: 4,
           title: '🔥 地獄級終戰（Wave 4/4）：虛空黑龍王・尼德霍格 降臨！',
-          subtitle: '極限地獄級雙血條＋越攻越強！通關必掉黑金限定卡【虛空黑龍王】＋ 15 顆魔法石！',
+          subtitle: '極限地獄級雙血條＋越攻越強！擊敗約 30% 機率掉落黑金限定卡【虛空黑龍王】（須通關獲得）＋ 15 顆魔法石！',
           isBossWave: true,
           enemies: [
             {

@@ -479,7 +479,7 @@ window.AetherSpire = window.AetherSpire || {};
             skill: { name: '超載全盤電鎖', effects: [{ kind: 'shock', count: 4 }, { kind: 'lock', count: 3 }] }
           },
           titleBanner: '星穹殲滅機皇・海伯利昂 啟動！',
-          subtitleBanner: '第六封印黑金機械魔王！通關必掉黑金卡【殲滅機皇】！',
+          subtitleBanner: '第六封印黑金機械魔王！擊敗約 30% 機率掉落黑金卡【殲滅機皇】（須通關獲得）！',
           desc: '鎮守雷霆機械神都的終極機械皇帝，二階段開啟 300% 超載 T 型拼圖盾！'
         }
       })
@@ -526,7 +526,7 @@ window.AetherSpire = window.AetherSpire || {};
             skill: { name: '永夜日蝕降臨', effects: [{ kind: 'obscure', count: 5 }, { kind: 'weather', count: 2 }] }
           },
           titleBanner: '冥界至尊神皇・黑帝斯 降臨！',
-          subtitleBanner: '第七封印黑金冥神！通關必掉黑金卡【冥皇黑帝斯】！',
+          subtitleBanner: '第七封印黑金冥神！擊敗約 30% 機率掉落黑金卡【冥皇黑帝斯】（須通關獲得）！',
           desc: '執掌冥府萬靈的暗黑至尊神皇，擁有極致迷霧與二階段五屬同消盾！'
         }
       })
@@ -573,7 +573,7 @@ window.AetherSpire = window.AetherSpire || {};
             skill: { name: '黃昏焚世火海', effects: [{ kind: 'burn', count: 5 }] }
           },
           titleBanner: '末日炎魔皇・蘇爾特爾 降臨！',
-          subtitleBanner: '第八封印黑金炎魔！通關必掉黑金卡【末日炎魔皇】！',
+          subtitleBanner: '第八封印黑金炎魔！擊敗約 30% 機率掉落黑金卡【末日炎魔皇】（須通關獲得）！',
           desc: '燃盡九界的末日炎魔皇，二階段攻勢毀天滅地，水屬與聖盾減傷是致勝關鍵！'
         }
       })
@@ -620,7 +620,7 @@ window.AetherSpire = window.AetherSpire || {};
             skill: { name: '仲夏極限風暴', effects: [{ kind: 'weather', count: 3 }, { kind: 'lock', count: 3 }] }
           },
           titleBanner: '永恆妖精帝王・奧伯龍 降臨！',
-          subtitleBanner: '第九封印黑金妖精王！通關必掉黑金卡【妖精王奧伯龍】！',
+          subtitleBanner: '第九封印黑金妖精王！擊敗約 30% 機率掉落黑金卡【妖精王奧伯龍】（須通關獲得）！',
           desc: '統御幻夢仙境的妖精帝王，精通五屬結界與十字拼圖領域！'
         }
       })
@@ -673,7 +673,7 @@ window.AetherSpire = window.AetherSpire || {};
             skill: { name: '創世終焉大崩壞', effects: [{ kind: 'weather', count: 3 }, { kind: 'burn', count: 3 }, { kind: 'lock', count: 3 }] }
           },
           titleBanner: '👑 第 100 關最終決戰：混沌千面邪皇 降臨！',
-          subtitleBanner: '十章百關終極黑金大魔王！擊敗必掉最強黑金卡【混沌邪皇】！',
+          subtitleBanner: '十章百關終極黑金大魔王！擊敗約 30% 機率掉落最強黑金卡【混沌邪皇】（須通關獲得）！',
           desc: '盤踞星穹聖塔第一百層的終極無貌混沌邪皇，擁有最頂級雙血條與全災厄干擾，唯有極致編隊與黑金絕招能征服！'
         }
       })
