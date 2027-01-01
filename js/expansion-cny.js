@@ -1600,7 +1600,7 @@ window.AetherSpire = window.AetherSpire || {};
         }
         case 'cny_wenchang_ink': {
           game.heroes.forEach((h) => {
-            if (h && h.id !== hero.id && h.cd > 0) h.cd = Math.max(0, h.cd - 2);
+            if (h && h !== hero && h.cd > 0) h.cd = Math.max(0, h.cd - 2);
           });
           game.buffs.timeBonus = (game.buffs.timeBonus || 0) + 4;
           game.buffs.lightBoost = Math.max(game.buffs.lightBoost || 1, 1.9);
@@ -1669,7 +1669,7 @@ window.AetherSpire = window.AetherSpire || {};
           game.hp = game.maxHp;
           game._updateHpBar();
           game.heroes.forEach((h) => {
-            if (h && h.id !== hero.id && h.cd > 0) h.cd = Math.max(0, h.cd - 2);
+            if (h && h !== hero && h.cd > 0) h.cd = Math.max(0, h.cd - 2);
           });
           game._renderParty();
           game.log('🪷 【黑金・無量星蓮】淨化全障、無視連擊/黑白/強化盾、回滿＋80% 減傷 2T、隊友 CD -2、全隊 2.4x！', 'heal');

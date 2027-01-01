@@ -877,6 +877,25 @@ window.AetherSpire = window.AetherSpire || {};
       this._writeSaveSlot();
     }
 
+    _getOwnedCardCopyCount(cardId) {
+      if (!cardId || !NS.CARD_CATALOG || !NS.CARD_CATALOG[cardId]) return 0;
+      let bpCount = 0;
+      if (Array.isArray(this.backpack)) {
+        for (const item of this.backpack) {
+          if (item && item.cardId === cardId && (item.count || 0) > 0) {
+            bpCount += item.count;
+          }
+        }
+      }
+      const starters = NS.STARTER_UNLOCKED_IDS || NS.DEFAULT_TEAM_IDS || (NS.HEROES ? NS.HEROES.map((h) => h.id) : []);
+      const isStarter = Array.isArray(starters) && starters.includes(cardId);
+      const total = bpCount + (isStarter ? 1 : 0);
+      if (total > 0) return total;
+      const isUnlocked = (this.unlockedCards && this.unlockedCards.has(cardId)) ||
+        (Array.isArray(this.teamIds) && this.teamIds.includes(cardId));
+      return isUnlocked ? 1 : 0;
+    }
+
     _getOwnedPlayableCardIds() {
       const set = new Set(NS.STARTER_UNLOCKED_IDS || NS.DEFAULT_TEAM_IDS || NS.HEROES.map((h) => h.id));
       if (this.unlockedCards) {
@@ -984,6 +1003,7 @@ window.AetherSpire = window.AetherSpire || {};
       const cdRed = ((this.teamSynergy && this.teamSynergy.flags && this.teamSynergy.flags.startCdReduction) || 0) + (asc.cdReduce || 0);
       return {
         ...baseHero,
+        slotIndex,
         roleLabel,
         evolved,
         ascensionTier: asc.tier || 0,
@@ -1253,7 +1273,8 @@ window.AetherSpire = window.AetherSpire || {};
         this._recalcPartyVitals(true);
         NS.sound.levelUp();
         for (const item of leveledUpHeroes) {
-          const cardEl = this.dom.partyRow.querySelector(`[data-hero-id="${item.hero.id}"]`);
+          const cardEl = this.dom.partyRow.querySelector(`[data-slot-idx="${item.hero.slotIndex}"]`) ||
+            this.dom.partyRow.querySelector(`[data-hero-id="${item.hero.id}"]`);
           if (cardEl) {
             cardEl.classList.add('just-leveled-up');
             setTimeout(() => cardEl.classList.remove('just-leveled-up'), 1100);
@@ -1992,7 +2013,8 @@ window.AetherSpire = window.AetherSpire || {};
           NS.sound.amelioration();
           const hero = this.heroes[colIdx];
           if (hero) {
-            const cardEl = this.dom.partyRow.querySelector(`[data-hero-id="${hero.id}"]`);
+            const cardEl = this.dom.partyRow.querySelector(`[data-slot-idx="${colIdx}"]`) ||
+              this.dom.partyRow.querySelector(`[data-hero-id="${hero.id}"]`);
             if (cardEl) {
               cardEl.classList.add('ameliorated-card');
               setTimeout(() => cardEl.classList.remove('ameliorated-card'), 950);
@@ -5092,10 +5114,19 @@ window.AetherSpire = window.AetherSpire || {};
       tbSorted.forEach(({ cardId, base, inst, tier, skillRating, power, teamPos }) => {
         const elMeta = NS.ELEMENTS[base.element];
         const deployedIdx = teamPos;
-        const isDeployed = deployedIdx !== -1;
+        const ownedQty = this._getOwnedCardCopyCount(cardId);
+        const deployedCount = this.teamIds.reduce((n, id) => n + (id === cardId ? 1 : 0), 0);
+        const isDeployed = deployedCount > 0;
         const isLocked = this._isCardLocked(cardId);
         const primarySkill = (base.skills && base.skills[0]) || null;
         const metricHtml = this._formatCardMetricBadge(this.tbFilter.sort, inst, skillRating, power);
+        const badgeHtml = isDeployed
+          ? (ownedQty > 1
+            ? `<span class="tbc-in-badge" title="持有 ${ownedQty} 張，已上陣 ${deployedCount} 張（數量足夠可繼續重複編入！）">上陣 ${deployedCount}/${ownedQty}</span>`
+            : `<span class="tbc-in-badge">上陣#${deployedIdx + 1}</span>`)
+          : (ownedQty > 1
+            ? `<span class="tbc-add-badge">＋上陣 ×${ownedQty}</span>`
+            : '<span class="tbc-add-badge">＋上陣</span>');
         const cardBtn = document.createElement('div');
         cardBtn.setAttribute('role', 'button');
         cardBtn.tabIndex = 0;
@@ -5115,7 +5146,7 @@ window.AetherSpire = window.AetherSpire || {};
               <button type="button" class="card-lock-btn ${isLocked ? 'locked' : ''}" title="${isLocked ? '點擊解鎖卡片' : '點擊上鎖保護卡片（防止誤融合）'}">${NS.UiIcons ? NS.UiIcons.svg(isLocked ? 'lock' : 'unlock', 13) : (isLocked ? '🔒' : '🔓')}</button>
             </div>
             <span class="tbc-lv-pill">Lv.${inst.level}・技${inst.skillLv}</span>
-            ${isDeployed ? `<span class="tbc-in-badge">上陣#${deployedIdx + 1}</span>` : '<span class="tbc-add-badge">＋上陣</span>'}
+            ${badgeHtml}
           </div>
           <div class="tbc-meta-foot">
             <div class="tbc-name" title="${base.name}">${base.shortName}</div>
@@ -5141,13 +5172,23 @@ window.AetherSpire = window.AetherSpire || {};
         }
         cardBtn.addEventListener('click', () => {
           const targetSlot = this.selectedTeamSlot;
-          const prevSlot = this.teamIds.indexOf(cardId);
-          if (prevSlot !== -1) {
-            const oldInTarget = this.teamIds[targetSlot];
+          const ownedCopies = this._getOwnedCardCopyCount(cardId);
+          const deployedElsewhere = this.teamIds.reduce((n, id, idx) => n + (idx !== targetSlot && id === cardId ? 1 : 0), 0);
+          if (deployedElsewhere < ownedCopies) {
+            // Allow unlimited duplicate deployment up to actual owned card copy count!
             this.teamIds[targetSlot] = cardId;
-            this.teamIds[prevSlot] = oldInTarget;
           } else {
-            this.teamIds[targetSlot] = cardId;
+            const prevSlot = this.teamIds.indexOf(cardId);
+            if (prevSlot !== -1 && prevSlot !== targetSlot) {
+              const oldInTarget = this.teamIds[targetSlot];
+              this.teamIds[targetSlot] = cardId;
+              this.teamIds[prevSlot] = oldInTarget;
+              if (NS.showToast) {
+                NS.showToast(`${base.shortName || base.name} 持有 ${ownedCopies} 張已全數上陣，已與 #${prevSlot + 1} 號位交換`, 'muted', 1800);
+              }
+            } else {
+              this.teamIds[targetSlot] = cardId;
+            }
           }
           NS.sound.fusionSuccess();
           this._applyTeamChange();
@@ -7078,6 +7119,7 @@ window.AetherSpire = window.AetherSpire || {};
         card.type = 'button';
         card.className = `hero-card el-${hero.element} rarity-${tier.key} ${ready ? 'skill-ready' : 'on-cooldown'} ${hero.evolved ? 'is-evolved-card' : ''} ${fatigued ? 'is-fatigued' : ''} ${usedHeroRune ? 'is-hero-rune-used' : ''}`;
         card.dataset.heroId = hero.id;
+        card.dataset.slotIdx = String(slotIdx);
         card.title = `${hero.name}｜${ready ? '必殺技可施放（點擊發動）' : `冷卻中 CD ${hero.cd}`}${eqCraft ? `｜武裝：${eqCraft.name}` : ''}${fatigued ? '｜疲憊中（本回合無法攻擊）' : '｜按住往下滑拉出角色珠'}`;
         const avatarUrl = NS.getBattleAvatarUrl ? NS.getBattleAvatarUrl(hero.portrait) : hero.portrait;
         card.innerHTML = `
@@ -7088,7 +7130,7 @@ window.AetherSpire = window.AetherSpire || {};
             ${ready ? '' : `<span class="hero-cd-badge">CD ${hero.cd}</span>`}
             ${fatigued ? '<span class="hero-fatigue-badge">疲憊</span>' : ''}
           </div>
-          <div class="hero-atk-pop" id="hero-pop-${hero.id}"></div>
+          <div class="hero-atk-pop" id="hero-pop-slot-${slotIdx}"></div>
         `;
 
         card.addEventListener('mouseenter', () => this._showInspectorForHero(hero));
@@ -7748,12 +7790,14 @@ window.AetherSpire = window.AetherSpire || {};
       }
 
       const skills = hero.skills || [{ id: hero.skillType, icon: '✦', name: hero.skillName, tag: hero.skillTag, desc: hero.skillDesc }];
+      const slotIdx = typeof hero.slotIndex === 'number' ? hero.slotIndex : this.heroes.indexOf(hero);
       if (this.instantCast) {
-        this.executeHeroSkill(hero.id, skills[0].id);
+        this.executeHeroSkill(hero.id, skills[0].id, slotIdx);
         return;
       }
 
       this.pendingSkillHeroId = hero.id;
+      this.pendingSkillSlotIdx = slotIdx;
       let selectedSkill = skills[0];
       this.dom.skillModalPortrait.src = hero.portrait;
       this.dom.skillModalHero.textContent = `${hero.name}（${hero.race}）`;
@@ -7794,9 +7838,11 @@ window.AetherSpire = window.AetherSpire || {};
 
       if (confirmBtn) {
         confirmBtn.onclick = () => {
+          const targetSlot = this.pendingSkillSlotIdx;
           this.pendingSkillHeroId = null;
+          this.pendingSkillSlotIdx = null;
           this.dom.skillModal.classList.add('hidden');
-          this.executeHeroSkill(hero.id, selectedSkill.id);
+          this.executeHeroSkill(hero.id, selectedSkill.id, targetSlot);
         };
       }
 
@@ -8546,8 +8592,10 @@ window.AetherSpire = window.AetherSpire || {};
       await this.board.applyFixedPattern(matrix);
     }
 
-    async executeHeroSkill(heroId, chosenSkillId = null) {
-      const hero = this.heroes.find((h) => h.id === heroId);
+    async executeHeroSkill(heroId, chosenSkillId = null, slotIdx = null) {
+      const hero = (typeof slotIdx === 'number' && this.heroes[slotIdx] && this.heroes[slotIdx].id === heroId)
+        ? this.heroes[slotIdx]
+        : this.heroes.find((h) => h.id === heroId && h.cd <= 0) || this.heroes.find((h) => h.id === heroId);
       if (!hero || hero.cd > 0 || this.busy) return;
       const runId = this.stageRunId;
 
@@ -9943,7 +9991,8 @@ window.AetherSpire = window.AetherSpire || {};
         const attackingHeroes = [];
         this.heroes.forEach((hero, slotIdx) => {
           if (hero.fatigueTurns > 0) {
-            const cardEl = this.dom.partyRow.querySelector(`[data-hero-id="${hero.id}"]`);
+            const cardEl = this.dom.partyRow.querySelector(`[data-slot-idx="${slotIdx}"]`) ||
+              this.dom.partyRow.querySelector(`[data-hero-id="${hero.id}"]`);
             this._spawnFloatingText(cardEl || this.dom.partyRow, '疲憊中', 'muted');
             return;
           }
@@ -10039,7 +10088,8 @@ window.AetherSpire = window.AetherSpire || {};
             const runeMult = 2.0 + ((eqCraft && eqCraft.heroRuneBonus) || 0);
             rawAtk *= runeMult;
             hero._pendingFatigue = true;
-            const heroCardEl = this.dom.partyRow.querySelector(`[data-hero-id="${hero.id}"]`);
+            const heroCardEl = this.dom.partyRow.querySelector(`[data-slot-idx="${slotIdx}"]`) ||
+              this.dom.partyRow.querySelector(`[data-hero-id="${hero.id}"]`);
             const pctLabel = Math.round((runeMult - 1) * 100);
             this._spawnFloatingText(heroCardEl || this.dom.partyRow, `角色珠 +${pctLabel}%追打!`, 'levelup');
             this.log(`✦ 【角色珠追打】${hero.shortName || hero.name} 首消角色珠追加 ${pctLabel}% 追打攻擊（下回合進入疲憊 1T）！`, 'gold');
@@ -10064,8 +10114,10 @@ window.AetherSpire = window.AetherSpire || {};
           const livingEnemies = this.enemies.filter((e) => e.alive);
           if (livingEnemies.length === 0) break;
 
-          const popEl = document.getElementById(`hero-pop-${atkEntry.hero.id}`);
-          const heroCardEl = this.dom.partyRow.querySelector(`[data-hero-id="${atkEntry.hero.id}"]`);
+          const popEl = document.getElementById(`hero-pop-slot-${atkEntry.slotIdx}`) ||
+            document.getElementById(`hero-pop-${atkEntry.hero.id}`);
+          const heroCardEl = this.dom.partyRow.querySelector(`[data-slot-idx="${atkEntry.slotIdx}"]`) ||
+            this.dom.partyRow.querySelector(`[data-hero-id="${atkEntry.hero.id}"]`);
           const atkStyle = this._resolveHeroAttackStyle(atkEntry.hero);
           // Signature ToS escalating "ting!" charge sound as each hero hops & launches!
           if (NS.sound && typeof NS.sound.heroAttackCharge === 'function') {
