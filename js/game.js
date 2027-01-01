@@ -7094,21 +7094,68 @@ window.AetherSpire = window.AetherSpire || {};
       if (this.board && typeof this.board.clearAllTerrains === 'function') {
         this.board.clearAllTerrains();
       }
-      if (this.board && Array.isArray(waveData.initialObstacles)) {
-        waveData.initialObstacles.forEach((ob) => {
-          if (ob && ob.kind && ob.count) {
-            this.board.applyRandomObstacles(ob.kind, ob.count);
-          }
-        });
+      // Centralized 0..2 Hazard & Terrain Matrix (preserves Training Lab exact presets!)
+      let matrixPlan = null;
+      if (!(this.currentStage && this.currentStage.isTraining)) {
+        if (this.towerRun && typeof NS.getTowerFloorHazardPlan === 'function') {
+          matrixPlan = NS.getTowerFloorHazardPlan(this.towerRun.floor || 1);
+        } else if (this.specialStageId && typeof NS.getSpecialHazardPlan === 'function') {
+          matrixPlan = NS.getSpecialHazardPlan(this.specialStageId, waveData.waveNum || (index + 1), waves.length);
+        } else if (!this.specialStageId && typeof NS.getMainStageHazardPlan === 'function') {
+          matrixPlan = NS.getMainStageHazardPlan(this.chapterIndex, this.stageIndex, index, waves.length);
+        }
       }
-      if (this.board && waveData.initialTerrains) {
-        const it = waveData.initialTerrains;
-        if (Array.isArray(it.sticky)) it.sticky.forEach(([r, c]) => this.board.setCellTerrain(r, c, { sticky: true }));
-        if (Array.isArray(it.burnTile)) it.burnTile.forEach(([r, c]) => this.board.setCellTerrain(r, c, { burnTile: true }));
-        if (Array.isArray(it.hellfire)) it.hellfire.forEach(([r, c]) => this.board.setCellTerrain(r, c, { hellfire: true }));
-        if (Array.isArray(it.fog)) this.board.applyFogArea(it.fog);
-        if (it.orderPath && it.orderPath.start && it.orderPath.end) this.board.setOrderPath(it.orderPath.start, it.orderPath.end);
-        if (Array.isArray(it.shiftZones)) it.shiftZones.forEach((z) => this.board.setShiftZone(z.cells, z.element));
+      if (matrixPlan) {
+        // Clear leftover orb obstacles from the previous wave so waves never stack > 2 hazard kinds
+        if (this.board && Array.isArray(this.board.grid) && typeof this.board.clearOrbObstacles === 'function') {
+          let clearedAny = false;
+          for (let rr = 0; rr < this.board.rows; rr++) {
+            for (let cc = 0; cc < this.board.cols; cc++) {
+              const o = this.board.grid[rr][cc];
+              if (o && typeof this.board.hasAnyObstacle === 'function' && this.board.hasAnyObstacle(o)) {
+                this.board.clearOrbObstacles(o);
+                const oEl = this.board.orbElements && this.board.orbElements.get(o.id);
+                if (oEl && typeof this.board._updateOrbVisual === 'function') this.board._updateOrbVisual(oEl, o);
+                clearedAny = true;
+              }
+            }
+          }
+          if (clearedAny && typeof this.board._syncHazardVfx === 'function') this.board._syncHazardVfx();
+        }
+        if (this.board && Array.isArray(matrixPlan.obstacles)) {
+          matrixPlan.obstacles.forEach((ob) => {
+            if (ob && ob.kind && ob.count) this.board.applyRandomObstacles(ob.kind, ob.count);
+          });
+        }
+        if (this.board && matrixPlan.terrains) {
+          const mt = matrixPlan.terrains;
+          if (Array.isArray(mt.sticky)) mt.sticky.forEach(([r, c]) => this.board.setCellTerrain(r, c, { sticky: true }));
+          if (Array.isArray(mt.burnTile)) mt.burnTile.forEach(([r, c]) => this.board.setCellTerrain(r, c, { burnTile: true }));
+          if (Array.isArray(mt.hellfire)) mt.hellfire.forEach(([r, c]) => this.board.setCellTerrain(r, c, { hellfire: true }));
+          if (Array.isArray(mt.fog)) this.board.applyFogArea(mt.fog);
+          if (mt.orderPath && mt.orderPath.start && mt.orderPath.end) this.board.setOrderPath(mt.orderPath.start, mt.orderPath.end);
+          if (Array.isArray(mt.shiftZones)) mt.shiftZones.forEach((z) => this.board.setShiftZone(z.cells, z.element));
+        }
+        if (Array.isArray(matrixPlan.labels) && matrixPlan.labels.length > 0) {
+          this.log(`⚠ 本波妨礙／地形（${matrixPlan.labels.length}/2）：${matrixPlan.labels.join(' ＋ ')}`, 'danger');
+        }
+      } else {
+        if (this.board && Array.isArray(waveData.initialObstacles)) {
+          waveData.initialObstacles.forEach((ob) => {
+            if (ob && ob.kind && ob.count) {
+              this.board.applyRandomObstacles(ob.kind, ob.count);
+            }
+          });
+        }
+        if (this.board && waveData.initialTerrains) {
+          const it = waveData.initialTerrains;
+          if (Array.isArray(it.sticky)) it.sticky.forEach(([r, c]) => this.board.setCellTerrain(r, c, { sticky: true }));
+          if (Array.isArray(it.burnTile)) it.burnTile.forEach(([r, c]) => this.board.setCellTerrain(r, c, { burnTile: true }));
+          if (Array.isArray(it.hellfire)) it.hellfire.forEach(([r, c]) => this.board.setCellTerrain(r, c, { hellfire: true }));
+          if (Array.isArray(it.fog)) this.board.applyFogArea(it.fog);
+          if (it.orderPath && it.orderPath.start && it.orderPath.end) this.board.setOrderPath(it.orderPath.start, it.orderPath.end);
+          if (Array.isArray(it.shiftZones)) it.shiftZones.forEach((z) => this.board.setShiftZone(z.cells, z.element));
+        }
       }
       this._showInspectorForEnemy(this.enemies[0]);
 

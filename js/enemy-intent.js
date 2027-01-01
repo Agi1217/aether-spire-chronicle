@@ -96,15 +96,15 @@ window.AetherSpire = window.AetherSpire || {};
     ch10: {
       id: 'ch10',
       name: '創世古神終極律令',
-      short: '終局極難・每2回合輪替障礙・8C+爆發+35%',
-      desc: '第十封印百關之巔：每 2 回合輪替施放燃燒／風化／電擊障礙；達成 8+ Combo 全隊增傷 +35%！',
+      short: '終局極難・每2回合雙重障礙・8C+爆發+35%',
+      desc: '第十封印百關之巔：每 2 回合輪替施放最多 2 種進階障礙；達成 8+ Combo 全隊增傷 +35%！',
       comboThreshold: 8,
       comboBonusMult: 1.35,
       hazardEvery: 2,
       rotatingHazards: [
         [{ kind: 'burn', count: 2 }, { kind: 'weaken', count: 2 }],
-        [{ kind: 'weather', count: 1 }, { kind: 'shock', count: 1 }, { kind: 'blood', count: 1 }],
-        [{ kind: 'freeze', count: 2 }, { kind: 'petrify', count: 2 }, { kind: 'bomb', count: 1 }]
+        [{ kind: 'weather', count: 1 }, { kind: 'shock', count: 1 }],
+        [{ kind: 'blood', count: 1 }, { kind: 'bomb', count: 1 }]
       ]
     }
   };
