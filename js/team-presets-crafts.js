@@ -207,7 +207,7 @@ window.AetherSpire = window.AetherSpire || {};
   // Preset Persistence Helpers
   // =====================================================================
   NS.createDefaultPresets = function (initialTeamIds, initialCrafts, initialSealId) {
-    const validTeam = (Array.isArray(initialTeamIds) && initialTeamIds.length === 6 && initialTeamIds.every((id) => NS.CARD_CATALOG && NS.CARD_CATALOG[id]))
+    const validTeam = (Array.isArray(initialTeamIds) && initialTeamIds.length === 6 && initialTeamIds.every((id) => NS.CARD_CATALOG && NS.CARD_CATALOG[String(id || '').split('__')[0]]))
       ? initialTeamIds.slice()
       : ((NS.DEFAULT_TEAM_IDS || (NS.HEROES || []).map((h) => h.id)).slice(0, 6));
     const list = [];
@@ -238,7 +238,7 @@ window.AetherSpire = window.AetherSpire || {};
       const p = rawList[i];
       if (!p || typeof p !== 'object') continue;
       const cleanName = String(p.name || base[i].name).trim().slice(0, 10) || base[i].name;
-      const validIds = Array.isArray(p.teamIds) && p.teamIds.length === 6 && p.teamIds.every((id) => NS.CARD_CATALOG && NS.CARD_CATALOG[id])
+      const validIds = Array.isArray(p.teamIds) && p.teamIds.length === 6 && p.teamIds.every((id) => NS.CARD_CATALOG && NS.CARD_CATALOG[String(id || '').split('__')[0]])
         ? p.teamIds.slice()
         : (i === 0 ? base[0].teamIds : null);
       base[i] = {

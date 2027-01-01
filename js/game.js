@@ -24,6 +24,20 @@ window.AetherSpire = window.AetherSpire || {};
     return new Promise((res) => setTimeout(res, Math.max(20, Math.round(ms * scale))));
   }
 
+  const MAX_EXPANDED_COPIES_PER_CARD = 12;
+
+  NS.getBaseCardId = function (instKey) {
+    return String(instKey || '').split('__')[0];
+  };
+  NS.getCopyNumber = function (instKey) {
+    const parts = String(instKey || '').split('__');
+    const n = parts.length > 1 ? parseInt(parts[1], 10) : 1;
+    return Number.isFinite(n) && n >= 1 ? n : 1;
+  };
+  NS.makeCopyKey = function (baseId, copyNo) {
+    return copyNo <= 1 ? baseId : `${baseId}__${copyNo}`;
+  };
+
   // Unified non-blocking luxury Toast notification (replaces all browser alert() dialogs!)
   NS.showToast = function (msg, kind = 'info', durationMs = 2600) {
     try {
@@ -385,14 +399,16 @@ window.AetherSpire = window.AetherSpire || {};
 
       const hpMap = this._createFreshHeroProgress();
       if (snap.heroProgress && typeof snap.heroProgress === 'object') {
-        (NS.ALL_CARDS || NS.HEROES).forEach((h) => {
-          const p = snap.heroProgress[h.id];
+        Object.keys(snap.heroProgress).forEach((key) => {
+          const baseId = NS.getBaseCardId(key);
+          if (!NS.CARD_CATALOG[baseId]) return;
+          const p = snap.heroProgress[key];
           if (p && typeof p.level === 'number') {
             const lv = Math.max(1, Math.min(NS.MAX_LEVEL, Math.floor(p.level)));
             const exp = lv >= NS.MAX_LEVEL ? 0 : Math.max(0, Math.floor(p.exp || 0));
             const slv = Math.max(1, Math.min(NS.MAX_SKILL_LEVEL, Math.floor(p.skillLv || 1)));
             const sexp = slv >= NS.MAX_SKILL_LEVEL ? 0 : Math.max(0, Math.floor(p.skillExp || 0));
-            hpMap[h.id] = { level: lv, exp, skillLv: slv, skillExp: sexp, evolved: !!p.evolved };
+            hpMap[key] = { level: lv, exp, skillLv: slv, skillExp: sexp, evolved: !!p.evolved };
           }
         });
       }
@@ -417,7 +433,7 @@ window.AetherSpire = window.AetherSpire || {};
       this.magicStones = (typeof snap.magicStones === 'number' && snap.magicStones >= 0) ? Math.floor(snap.magicStones) : 15;
 
       const fallbackTeam = (NS.DEFAULT_TEAM_IDS || NS.HEROES.map((h) => h.id)).slice();
-      this.teamIds = (Array.isArray(snap.teamIds) && snap.teamIds.length === 6 && snap.teamIds.every((id) => NS.CARD_CATALOG[id]))
+      this.teamIds = (Array.isArray(snap.teamIds) && snap.teamIds.length === 6 && snap.teamIds.every((id) => NS.CARD_CATALOG[NS.getBaseCardId(id)]))
         ? snap.teamIds.slice()
         : fallbackTeam;
       this.teamCrafts = NS.normalizeTeamCrafts
@@ -861,7 +877,7 @@ window.AetherSpire = window.AetherSpire || {};
         const raw = localStorage.getItem(TEAM_SAVE_KEY);
         if (!raw) return fallback;
         const parsed = JSON.parse(raw);
-        if (Array.isArray(parsed) && parsed.length === 6 && parsed.every((id) => NS.CARD_CATALOG[id])) {
+        if (Array.isArray(parsed) && parsed.length === 6 && parsed.every((id) => NS.CARD_CATALOG[NS.getBaseCardId(id)])) {
           return parsed;
         }
       } catch {
@@ -892,17 +908,38 @@ window.AetherSpire = window.AetherSpire || {};
       const total = bpCount + (isStarter ? 1 : 0);
       if (total > 0) return total;
       const isUnlocked = (this.unlockedCards && this.unlockedCards.has(cardId)) ||
-        (Array.isArray(this.teamIds) && this.teamIds.includes(cardId));
+        (Array.isArray(this.teamIds) && this.teamIds.some((id) => NS.getBaseCardId(id) === cardId));
       return isUnlocked ? 1 : 0;
+    }
+
+    _getCardCopyKeys(cardId) {
+      const cnt = Math.min(MAX_EXPANDED_COPIES_PER_CARD, this._getOwnedCardCopyCount(cardId));
+      const out = [];
+      for (let i = 1; i <= cnt; i++) out.push(NS.makeCopyKey(cardId, i));
+      return out;
+    }
+
+    _getAllOwnedCopyKeys() {
+      const baseIds = this._getOwnedPlayableCardIds();
+      const keys = [];
+      for (const baseId of baseIds) {
+        const copies = this._getCardCopyKeys(baseId);
+        for (const k of copies) keys.push(k);
+      }
+      return keys;
     }
 
     _getOwnedPlayableCardIds() {
       const set = new Set(NS.STARTER_UNLOCKED_IDS || NS.DEFAULT_TEAM_IDS || NS.HEROES.map((h) => h.id));
       if (this.unlockedCards) {
-        this.unlockedCards.forEach((id) => { if (NS.CARD_CATALOG[id]) set.add(id); });
+        this.unlockedCards.forEach((id) => {
+          const base = NS.getBaseCardId(id);
+          if (NS.CARD_CATALOG[base]) set.add(base);
+        });
       }
       this.teamIds.forEach((id) => {
-        if (NS.CARD_CATALOG[id]) set.add(id);
+        const base = NS.getBaseCardId(id);
+        if (NS.CARD_CATALOG[base]) set.add(base);
       });
       this.backpack.forEach((item) => {
         if (item.cardId && NS.CARD_CATALOG[item.cardId] && item.count > 0) {
@@ -991,8 +1028,10 @@ window.AetherSpire = window.AetherSpire || {};
       this.log('↺ 所有卡片等級、潛能解放、隊伍、魔法石與背包已重置（贈送 15 魔法石）。', 'muted');
     }
 
-    _buildHeroInstance(baseHero, slotIndex = 0) {
-      const prog = this.heroProgress[baseHero.id] || { level: 1, exp: 0, skillLv: 1, skillExp: 0, evolved: false };
+    _buildHeroInstance(baseHero, slotIndex = 0, instKey = null) {
+      const key = instKey || baseHero.id;
+      const copyNo = NS.getCopyNumber(key);
+      const prog = this.heroProgress[key] || { level: 1, exp: 0, skillLv: 1, skillExp: 0, evolved: false };
       const evolved = !!prog.evolved;
       const scaled = NS.getHeroStatsAtLevel(baseHero, prog.level, evolved);
       const asc = (NS.CardAscension && typeof NS.CardAscension.getBonuses === 'function')
@@ -1003,6 +1042,8 @@ window.AetherSpire = window.AetherSpire || {};
       const cdRed = ((this.teamSynergy && this.teamSynergy.flags && this.teamSynergy.flags.startCdReduction) || 0) + (asc.cdReduce || 0);
       return {
         ...baseHero,
+        instKey: key,
+        copyNo,
         slotIndex,
         roleLabel,
         evolved,
@@ -1228,7 +1269,8 @@ window.AetherSpire = window.AetherSpire || {};
       const leveledUpHeroes = [];
 
       for (const hero of this.heroes) {
-        const prog = this.heroProgress[hero.id] || { level: 1, exp: 0 };
+        const pKey = hero.instKey || hero.id;
+        const prog = this.heroProgress[pKey] || { level: 1, exp: 0, skillLv: hero.skillLv || 1, skillExp: hero.skillExp || 0, evolved: !!hero.evolved };
         if (prog.level >= NS.MAX_LEVEL) {
           hero.level = NS.MAX_LEVEL;
           hero.exp = 0;
@@ -1253,7 +1295,7 @@ window.AetherSpire = window.AetherSpire || {};
           prog.exp = 0;
         }
 
-        this.heroProgress[hero.id] = prog;
+        this.heroProgress[pKey] = prog;
         hero.level = prog.level;
         hero.exp = prog.exp;
 
@@ -4702,9 +4744,10 @@ window.AetherSpire = window.AetherSpire || {};
         this.teamPresets[this.activeTeamPresetIdx].teamCrafts = NS.normalizeTeamCrafts ? NS.normalizeTeamCrafts(this.teamCrafts) : this.teamCrafts;
         if (NS.saveTeamPresets) NS.saveTeamPresets(this.teamPresets);
       }
-      this.heroes = this.teamIds.map((id, idx) => {
-        const base = NS.CARD_CATALOG[id] || NS.HEROES[idx];
-        return this._buildHeroInstance(base, idx);
+      this.heroes = this.teamIds.map((instKey, idx) => {
+        const baseId = NS.getBaseCardId(instKey);
+        const base = NS.CARD_CATALOG[baseId] || NS.HEROES[idx];
+        return this._buildHeroInstance(base, idx, instKey);
       });
       if (!this.teamIds.includes(this.fusionHeroId)) {
         this.fusionHeroId = this.teamIds[0];
@@ -4993,6 +5036,7 @@ window.AetherSpire = window.AetherSpire || {};
         const slotBtn = document.createElement('button');
         slotBtn.type = 'button';
         slotBtn.className = `tb-slot-btn rarity-${tier.key} ${isSelected ? 'is-selected-slot' : ''}`;
+        const copyTag = h.copyNo > 1 ? ` #${h.copyNo}` : '';
         slotBtn.innerHTML = `
           <div class="tbs-art">
             <img src="${NS.getCardThumbUrl ? NS.getCardThumbUrl(h.portrait) : h.portrait}" alt="${h.shortName}" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='${h.portrait}'" />
@@ -5000,7 +5044,7 @@ window.AetherSpire = window.AetherSpire || {};
             ${NS.renderElementGemBadge(h.element, 'tbs-el')}
             ${h.evolved ? '<span class="evo-mini-tag">解放</span>' : ''}
             <div class="tbs-overlay-foot">
-              <div class="tbs-name">${h.shortName}</div>
+              <div class="tbs-name">${h.shortName}${copyTag}</div>
             </div>
           </div>
         `;
@@ -5065,21 +5109,24 @@ window.AetherSpire = window.AetherSpire || {};
       }
 
       const ownedIds = this._getOwnedPlayableCardIds();
+      const ownedKeys = this._getAllOwnedCopyKeys();
       const totalCatalog = (NS.ALL_CARDS || NS.HEROES).length;
-      this.dom.tbCollectionTitle.textContent = `2. 我的卡片背包（已解鎖 ${ownedIds.length} / ${totalCatalog} 張，點擊卡片編入第 ${this.selectedTeamSlot + 1} 格）`;
+      this.dom.tbCollectionTitle.textContent = `2. 我的卡片背包（共 ${ownedKeys.length} 張・圖鑑 ${ownedIds.length}/${totalCatalog} 種，點擊卡片編入第 ${this.selectedTeamSlot + 1} 格）`;
 
       const tbEntries = [];
-      ownedIds.forEach((cardId, origIdx) => {
+      ownedKeys.forEach((instKey, origIdx) => {
+        const cardId = NS.getBaseCardId(instKey);
+        const copyNo = NS.getCopyNumber(instKey);
         const base = NS.CARD_CATALOG[cardId];
         if (!base) return;
-        const inst = this._buildHeroInstance(base, 1);
+        const inst = this._buildHeroInstance(base, 1, instKey);
         const tier = NS.getCardRarityTier(base, inst.evolved);
         const rarityRank = this._getRarityRank(base, inst.evolved);
         const skillRating = this._getCardSkillRating(base, inst);
         const power = this._getCardPowerScore(inst, skillRating.score);
-        const teamPos = this.teamIds.indexOf(cardId);
+        const teamPos = this.teamIds.indexOf(instKey);
         const cardNum = this._getCardNumber(base);
-        tbEntries.push({ cardId, base, inst, tier, rarityRank, skillRating, power, teamPos, cardNum, origIdx });
+        tbEntries.push({ instKey, copyNo, cardId, base, inst, tier, rarityRank, skillRating, power, teamPos, cardNum, origIdx });
       });
 
       const tbFiltered = tbEntries.filter((e) => {
@@ -5124,27 +5171,23 @@ window.AetherSpire = window.AetherSpire || {};
       }
 
       const sortedCardObjs = tbSorted.map((e) => e.base);
-      tbSorted.forEach(({ cardId, base, inst, tier, skillRating, power, teamPos }) => {
+      tbSorted.forEach(({ instKey, copyNo, cardId, base, inst, tier, skillRating, power, teamPos }) => {
         const elMeta = NS.ELEMENTS[base.element];
         const deployedIdx = teamPos;
-        const ownedQty = this._getOwnedCardCopyCount(cardId);
-        const deployedCount = this.teamIds.reduce((n, id) => n + (id === cardId ? 1 : 0), 0);
-        const isDeployed = deployedCount > 0;
+        const isDeployed = deployedIdx !== -1;
         const isLocked = this._isCardLocked(cardId);
         const primarySkill = (base.skills && base.skills[0]) || null;
         const metricHtml = this._formatCardMetricBadge(this.tbFilter.sort, inst, skillRating, power);
         const badgeHtml = isDeployed
-          ? (ownedQty > 1
-            ? `<span class="tbc-in-badge" title="持有 ${ownedQty} 張，已上陣 ${deployedCount} 張（數量足夠可繼續重複編入！）">上陣 ${deployedCount}/${ownedQty}</span>`
-            : `<span class="tbc-in-badge">上陣#${deployedIdx + 1}</span>`)
-          : (ownedQty > 1
-            ? `<span class="tbc-add-badge">＋上陣 ×${ownedQty}</span>`
-            : '<span class="tbc-add-badge">＋上陣</span>');
+          ? `<span class="tbc-in-badge">上陣#${deployedIdx + 1}</span>`
+          : '<span class="tbc-add-badge">＋上陣</span>';
+        const copyTag = copyNo > 1 ? ` #${copyNo}` : '';
         const cardBtn = document.createElement('div');
         cardBtn.setAttribute('role', 'button');
         cardBtn.tabIndex = 0;
         cardBtn.className = `tb-box-card rarity-${tier.key} ${isDeployed ? 'is-deployed' : ''} ${isLocked ? 'is-locked-card' : ''}`;
         cardBtn.dataset.cardId = cardId;
+        cardBtn.dataset.instKey = instKey;
         cardBtn.dataset.element = base.element;
         cardBtn.dataset.rarity = tier.key;
         cardBtn.dataset.level = String(inst.level);
@@ -5152,7 +5195,7 @@ window.AetherSpire = window.AetherSpire || {};
         cardBtn.innerHTML = `
           <div class="tbc-art-wrap">
             <img src="${NS.getCardThumbUrl ? NS.getCardThumbUrl(base.portrait) : base.portrait}" alt="${base.name}" loading="lazy" onerror="this.onerror=null;this.src='${base.portrait}';" />
-            <span class="tbc-no-badge">${base.cardNo || 'No.000'}</span>
+            <span class="tbc-no-badge">${base.cardNo || 'No.000'}${copyTag}</span>
             ${NS.renderElementGemBadge(base.element, 'tbc-el-badge')}
             <div class="tbc-float-tools">
               <button type="button" class="card-zoom-mini-btn" title="點擊觀看卡片放大圖">${NS.UiIcons ? NS.UiIcons.svg('zoom', 13) : '🔍'}</button>
@@ -5162,7 +5205,7 @@ window.AetherSpire = window.AetherSpire || {};
             ${badgeHtml}
           </div>
           <div class="tbc-meta-foot">
-            <div class="tbc-name" title="${base.name}">${base.shortName}</div>
+            <div class="tbc-name" title="${base.name}${copyTag}">${base.shortName}${copyTag}</div>
             <div class="tbc-sub">${base.race}・${tier.label}</div>
             ${metricHtml}
             ${primarySkill ? `<div class="tbc-skill-chip" title="${primarySkill.name}">${primarySkill.icon}${primarySkill.name}</div>` : ''}
@@ -5185,23 +5228,13 @@ window.AetherSpire = window.AetherSpire || {};
         }
         cardBtn.addEventListener('click', () => {
           const targetSlot = this.selectedTeamSlot;
-          const ownedCopies = this._getOwnedCardCopyCount(cardId);
-          const deployedElsewhere = this.teamIds.reduce((n, id, idx) => n + (idx !== targetSlot && id === cardId ? 1 : 0), 0);
-          if (deployedElsewhere < ownedCopies) {
-            // Allow unlimited duplicate deployment up to actual owned card copy count!
-            this.teamIds[targetSlot] = cardId;
+          const prevSlot = this.teamIds.indexOf(instKey);
+          if (prevSlot !== -1 && prevSlot !== targetSlot) {
+            const oldInTarget = this.teamIds[targetSlot];
+            this.teamIds[targetSlot] = instKey;
+            this.teamIds[prevSlot] = oldInTarget;
           } else {
-            const prevSlot = this.teamIds.indexOf(cardId);
-            if (prevSlot !== -1 && prevSlot !== targetSlot) {
-              const oldInTarget = this.teamIds[targetSlot];
-              this.teamIds[targetSlot] = cardId;
-              this.teamIds[prevSlot] = oldInTarget;
-              if (NS.showToast) {
-                NS.showToast(`${base.shortName || base.name} 持有 ${ownedCopies} 張已全數上陣，已與 #${prevSlot + 1} 號位交換`, 'muted', 1800);
-              }
-            } else {
-              this.teamIds[targetSlot] = cardId;
-            }
+            this.teamIds[targetSlot] = instKey;
           }
           NS.sound.fusionSuccess();
           this._applyTeamChange();
@@ -5215,10 +5248,12 @@ window.AetherSpire = window.AetherSpire || {};
        TOWER OF SAVIORS 2-STEP CARD FUSION (10-CARD CAP + STACKING FLASH CEREMONY!)
        ======================================================= */
     _getFusionTargetHero() {
-      const liveHero = this.heroes.find((h) => h.id === this.fusionHeroId);
+      const targetKey = this.fusionHeroId || (this.heroes[0] && (this.heroes[0].instKey || this.heroes[0].id));
+      const liveHero = this.heroes.find((h) => (h.instKey || h.id) === targetKey);
       if (liveHero) return liveHero;
-      const catCard = this.fusionHeroId && NS.CARD_CATALOG && NS.CARD_CATALOG[this.fusionHeroId];
-      if (catCard) return this._buildHeroInstance(catCard, 1);
+      const baseId = NS.getBaseCardId(targetKey);
+      const catCard = baseId && NS.CARD_CATALOG && NS.CARD_CATALOG[baseId];
+      if (catCard) return this._buildHeroInstance(catCard, 1, targetKey);
       return this.heroes[0];
     }
 
@@ -5330,30 +5365,32 @@ window.AetherSpire = window.AetherSpire || {};
       if (this.dom.fusionStep1) this.dom.fusionStep1.classList.toggle('hidden', step !== 1);
       if (this.dom.fusionStep2) this.dom.fusionStep2.classList.toggle('hidden', step !== 2);
 
-      // ========== STEP 1: CHOOSE MAIN TARGET CARD TO POWER UP ==========
+      // ========== STEP 1: CHOOSE MAIN TARGET CARD TO POWER UP (ALL COPIES EXPANDED!) ==========
       if (step === 1) {
         this.dom.fusionHeroList.innerHTML = '';
-        const ownedIds = this._getOwnedPlayableCardIds();
+        const ownedKeys = this._getAllOwnedCopyKeys();
         const teamSet = new Set(this.teamIds);
-        const orderedIds = [
+        const orderedKeys = [
           ...this.teamIds,
-          ...ownedIds.filter((id) => !teamSet.has(id))
+          ...ownedKeys.filter((k) => !teamSet.has(k))
         ];
 
         const s1Entries = [];
-        orderedIds.forEach((cid, origIdx) => {
-          const liveHero = this.heroes.find((h) => h.id === cid);
+        orderedKeys.forEach((instKey, origIdx) => {
+          const cid = NS.getBaseCardId(instKey);
+          const copyNo = NS.getCopyNumber(instKey);
+          const liveHero = this.heroes.find((h) => (h.instKey || h.id) === instKey);
           const catCard = NS.CARD_CATALOG && NS.CARD_CATALOG[cid];
-          const inst = liveHero || (catCard ? this._buildHeroInstance(catCard, 1) : null);
+          const inst = liveHero || (catCard ? this._buildHeroInstance(catCard, 1, instKey) : null);
           if (!inst) return;
           const base = catCard || inst;
           const tier = NS.getCardRarityTier(base, inst.evolved);
           const rarityRank = this._getRarityRank(base, inst.evolved);
           const skillRating = this._getCardSkillRating(base, inst);
           const power = this._getCardPowerScore(inst, skillRating.score);
-          const teamPos = this.teamIds.indexOf(cid);
+          const teamPos = this.teamIds.indexOf(instKey);
           const cardNum = this._getCardNumber(base);
-          s1Entries.push({ cid, base, inst, tier, rarityRank, skillRating, power, teamPos, cardNum, origIdx });
+          s1Entries.push({ instKey, copyNo, cid, base, inst, tier, rarityRank, skillRating, power, teamPos, cardNum, origIdx });
         });
 
         const s1Filtered = s1Entries.filter((e) => {
@@ -5388,16 +5425,18 @@ window.AetherSpire = window.AetherSpire || {};
           return;
         }
 
-        for (const { inst: h, tier, skillRating, power, teamPos } of s1Sorted) {
+        for (const { instKey, copyNo, inst: h, tier, skillRating, power, teamPos } of s1Sorted) {
           const elMeta = NS.ELEMENTS[h.element];
           const inTeam = teamPos !== -1;
           const roleTag = teamPos === 0 ? '♛ 隊長' : teamPos === 5 ? '★ 戰友' : inTeam ? '⚔ 上陣中' : '';
+          const copyTag = copyNo > 1 ? ` #${copyNo}` : '';
           const metricHtml = this._formatCardMetricBadge(this.fusionS1Filter.sort, h, skillRating, power);
           const rarShort = tier.key === 'blackgold' ? '👑 黑金' : tier.key === 'ssr' ? 'SSR' : tier.key === 'sr' ? 'SR' : 'R';
           const btn = document.createElement('button');
           btn.type = 'button';
-          btn.className = `fusion-main-pick-card ${h.id === targetHero.id ? 'selected' : ''} ${inTeam ? 'is-in-team' : ''}`;
+          btn.className = `fusion-main-pick-card ${instKey === (targetHero.instKey || targetHero.id) ? 'selected' : ''} ${inTeam ? 'is-in-team' : ''}`;
           btn.dataset.heroId = h.id;
+          btn.dataset.instKey = instKey;
           btn.dataset.element = h.element;
           btn.dataset.rarity = tier.key;
           btn.dataset.level = String(h.level);
@@ -5412,7 +5451,7 @@ window.AetherSpire = window.AetherSpire || {};
               <span class="fmp-lv-chip">Lv.${h.level}</span>
             </div>
             <div class="fmp-body">
-              <div class="fmp-name">${h.shortName || h.name}</div>
+              <div class="fmp-name">${h.shortName || h.name}${copyTag}</div>
               <div class="fmp-sub">技 Lv.${h.skillLv}/${NS.MAX_SKILL_LEVEL}・CD ${h.cdMax}</div>
               ${metricHtml}
               <div class="fmp-cta">點擊作為主卡 ▸</div>
@@ -5420,7 +5459,7 @@ window.AetherSpire = window.AetherSpire || {};
           `;
           btn.addEventListener('click', () => {
             NS.sound.starClick();
-            this.fusionHeroId = h.id;
+            this.fusionHeroId = instKey;
             this.fusionSelected = {};
             this.fusionStep = 2;
             this._renderFusionView();
@@ -5632,7 +5671,8 @@ window.AetherSpire = window.AetherSpire || {};
       const totals = this._getSelectedFusionTotals();
       const sacrificeCards = this._getSelectedSacrificeList();
       if (!targetHero || totals.totalCards <= 0 || sacrificeCards.length === 0) return;
-      this.fusionHeroId = targetHero.id;
+      const targetKey = targetHero.instKey || targetHero.id;
+      this.fusionHeroId = targetKey;
 
       // Snapshot BEFORE stats for the Tower of Saviors stacking -> flash -> level-up ceremony!
       const prevLv = targetHero.level;
@@ -5658,8 +5698,16 @@ window.AetherSpire = window.AetherSpire || {};
       }
       this.fusionSelected = {};
 
-      // Apply Hero Level & Skill Level upgrades
-      this.heroProgress[targetHero.id] = {
+      // Sanitize any deployed copyKey whose copyNo now exceeds remaining owned count after sacrifice
+      this.teamIds = this.teamIds.map((tk) => {
+        const bId = NS.getBaseCardId(tk);
+        const cNo = NS.getCopyNumber(tk);
+        if (cNo > 1 && cNo > this._getOwnedCardCopyCount(bId)) return bId;
+        return tk;
+      });
+
+      // Apply Hero Level & Skill Level upgrades independently to this exact card copy (instKey)!
+      this.heroProgress[targetKey] = {
         level: sim.lv,
         exp: sim.exp,
         skillLv: sim.slv,
@@ -5673,8 +5721,8 @@ window.AetherSpire = window.AetherSpire || {};
       );
       const newCdMax = NS.getEffectiveSkillCd({ cdMax: targetHero.baseCdMax }, sim.slv, targetHero.evolved);
 
-      // Update live party hero if this card is currently on the active team
-      const liveHero = this.heroes.find((h) => h.id === targetHero.id);
+      // Update ONLY the exact live party copy if this card copy is currently on the active team
+      const liveHero = this.heroes.find((h) => (h.instKey || h.id) === targetKey);
       if (liveHero) {
         liveHero.level = sim.lv;
         liveHero.exp = sim.exp;
@@ -6160,21 +6208,22 @@ window.AetherSpire = window.AetherSpire || {};
     _evolveSelectedHero() {
       const targetHero = this._getFusionTargetHero();
       if (!targetHero || targetHero.evolved) return;
-      this.fusionHeroId = targetHero.id;
+      const targetKey = targetHero.instKey || targetHero.id;
+      this.fusionHeroId = targetKey;
       if (targetHero.level < 5 || this.magicStones < 5) {
         NS.sound.shieldBlock();
         return;
       }
       this.magicStones -= 5;
       this._saveMagicStones();
-      const prog = this.heroProgress[targetHero.id] || {
+      const prog = this.heroProgress[targetKey] || {
         level: targetHero.level,
         exp: targetHero.exp,
         skillLv: targetHero.skillLv,
         skillExp: targetHero.skillExp
       };
       prog.evolved = true;
-      this.heroProgress[targetHero.id] = prog;
+      this.heroProgress[targetKey] = prog;
 
       const scaled = NS.getHeroStatsAtLevel(
         { hp: targetHero.baseHp, atk: targetHero.baseAtk, rcv: targetHero.baseRcv },
@@ -6182,7 +6231,7 @@ window.AetherSpire = window.AetherSpire || {};
         true
       );
       const newCdMax = NS.getEffectiveSkillCd({ cdMax: targetHero.baseCdMax }, targetHero.skillLv, true);
-      const liveHero = this.heroes.find((h) => h.id === targetHero.id);
+      const liveHero = this.heroes.find((h) => (h.instKey || h.id) === targetKey);
       if (liveHero) {
         liveHero.evolved = true;
         liveHero.hp = scaled.hp;
@@ -6606,9 +6655,10 @@ window.AetherSpire = window.AetherSpire || {};
       this.board.setPuzzleShield(null);
       this.dom.freeArrangeBar.classList.add('hidden');
 
-      this.heroes = this.teamIds.map((id, idx) => {
-        const base = NS.CARD_CATALOG[id] || NS.HEROES[idx];
-        return this._buildHeroInstance(base, idx);
+      this.heroes = this.teamIds.map((instKey, idx) => {
+        const baseId = NS.getBaseCardId(instKey);
+        const base = NS.CARD_CATALOG[baseId] || NS.HEROES[idx];
+        return this._buildHeroInstance(base, idx, instKey);
       });
       this.runStartLevels = {};
       this.heroes.forEach((h) => {
