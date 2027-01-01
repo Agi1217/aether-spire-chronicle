@@ -264,7 +264,30 @@ window.AetherSpire = window.AetherSpire || {};
   };
 
   NS.ENEMY_ART_VER_OVERRIDES = {
-    mob_cerberus_cg: '20270101_284'
+    mob_cerberus_cg:       '20270101_284',
+    bg_uranus_cg:          '20270101_285',
+    mob_star_owl_cg:       '20270101_285',
+    mob_mist_nymph_cg:     '20270101_285',
+    boss_dracula:          '20270101_285',
+    bg_excalibur_cg:       '20270101_285',
+    bg_byakko_cg:          '20270101_285',
+    bg_undine_queen_cg:    '20270101_285',
+    bg_hyperion_mech_cg:   '20270101_285',
+    bg_cocytus_cg:         '20270101_285',
+    mob_obsidian_tiger_cg: '20270101_285',
+    bg_zeus_cg:            '20270101_285',
+    mob_jelly_queen_cg:    '20270101_285',
+    human_merlin_cg:       '20270101_285',
+    bg_artemis_cg:         '20270101_285',
+    bg_amaterasu_cg:       '20270101_285',
+    mob_dullahan_cg:       '20270101_285',
+    mob_reaper_charon_cg:  '20270101_285',
+    mob_ghost_captain_cg:  '20270101_285',
+    boss_ch2_lilith_p2:    '20270101_285',
+    mob_thorn_knight_cg:   '20270101_285',
+    mob_mantis_cg:         '20270101_285',
+    mob_shadow_ninja_cg:   '20270101_285',
+    mob_kraken_cg:         '20270101_285'
   };
 
   NS.getEnemyCutoutUrl = function (portraitUrl, isPhase2 = false) {
@@ -274,7 +297,8 @@ window.AetherSpire = window.AetherSpire || {};
     if (!m) return portraitUrl;
     if (isPhase2 && NS.BOSS_PHASE2_MAP && NS.BOSS_PHASE2_MAP[m[1]]) {
       const p2Stem = NS.BOSS_PHASE2_MAP[m[1]];
-      const ver = p2Stem.startsWith('cny_') ? NS.CNY_ART_VER : '20261231_248';
+      const ver = (NS.ENEMY_ART_VER_OVERRIDES && NS.ENEMY_ART_VER_OVERRIDES[p2Stem])
+        || (p2Stem.startsWith('cny_') ? NS.CNY_ART_VER : '20261231_248');
       return `assets/CG-cutout/${p2Stem}.webp?v=${ver}`;
     }
     if (NS.ENEMY_PNG_SET && NS.ENEMY_PNG_SET.has(m[1])) {
