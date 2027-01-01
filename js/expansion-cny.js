@@ -71,22 +71,31 @@ window.AetherSpire = window.AetherSpire || {};
       shortName: '媽祖',
       element: 'water',
       race: '神族',
-      rarity: 'SSR',
-      tier: 'ssr',
-      weight: 4.5,
-      hp: 5680, atk: 2420, rcv: 890, cdMax: 5, startCd: 1,
+      rarity: '黑金',
+      tier: 'blackgold',
+      weight: 2.2,
+      hp: 6580, atk: 2960, rcv: 960, cdMax: 5, startCd: 1,
       atkStyle: 'aqua_surge',
-      quote: '「紅燈引航，海波不興——願慈航聖浪護佑旅人平安歸來。」',
-      leaderSkillName: '慈航定海聖浪',
-      leaderSkillDesc: '水屬與神族 4.8x 攻、2.0x 生命、2.2x 回復，全隊常駐減傷！',
-      leaderRule: { teamAtk: 4.8, teamHp: 2.0, elBoost: 'water', elMult: 1.35, rcvBoost: 2.2 },
+      quote: '「黑金聖燈照四海，狂瀾盡伏——願慈航之光護佑萬民平安歸港！」',
+      leaderSkillName: '慈航定海・四海聖浪',
+      leaderSkillDesc: '全隊攻擊 5.6x、生命 2.2x、回復 2.5x；水屬／神族額外 1.4x；轉珠 +2 秒並常駐減傷！',
+      leaderRule: { teamAtk: 5.6, teamHp: 2.2, elBoost: 'water', elMult: 1.4, rcvBoost: 2.5, moveTimeBonus: 2 },
       skillId: 'cny_mazu_aegis',
       skillName: '千里定海・慈航護佑',
       skillTag: '解冰凍風化燃燒・回80%・減傷75%(2T)・無視水全消',
       skillDesc: '立即解除全盤冰凍／風化／燃燒珠，回復 80% HP 並展開 2T 75% 減傷護盾，本回合無視水屬全消盾，暗木轉水強化與心強化！',
-      origin: '東海湄洲・聖母天壇',
-      bio: '春節走春萬民祈福的護海聖母，手提紅蓮引航寶燈，以碧海聖浪平息一切災厄風暴。',
-      story: '凡聞星穹旅人陷入絕境，媽祖便提燈踏浪現身，溫柔卻堅定地築起連魔王絕殺也無法擊穿的碧海守護。'
+      extraSkills: [
+        {
+          id: 'cny_mazu_lantern',
+          icon: '🏮',
+          name: '紅燈破浪・四海歸瀾',
+          tag: '無視拼圖/強化盾・55x水直傷・水心強化陣・全隊2.6x',
+          desc: '本回合無視拼圖盾與強化盾，轟出 55x 水屬無視防禦全體直傷，將盤面轉為水強化＋心強化交錯高連擊陣，全隊爆發 2.6x 並展開 2T 基礎 +2 Combo！'
+        }
+      ],
+      origin: '東海湄洲・黑金聖母天壇',
+      bio: '晉升黑金聖格的護海聖母，掌懸紅蓮引航寶燈、腳踏萬里碧波，既是守望蒼生的慈航巨盾，亦具號令四海怒濤的破盾威能。',
+      story: '當狂潮與冰封籠罩十層寶塔，媽祖娘娘燃起照徹三界的黑金蓮燈，一手築起不滅定海護盾、一手掀起粉碎拼圖結界的驚天歸瀾，誓護同舟旅人平安凱旋。'
     },
     {
       id: 'card_cny_guanyu',
@@ -96,22 +105,31 @@ window.AetherSpire = window.AetherSpire || {};
       shortName: '關聖帝君',
       element: 'wood',
       race: '神族',
-      rarity: 'SSR',
-      tier: 'ssr',
-      weight: 4.5,
-      hp: 5820, atk: 3120, rcv: 460, cdMax: 6, startCd: 1,
+      rarity: '黑金',
+      tier: 'blackgold',
+      weight: 2.2,
+      hp: 6640, atk: 3520, rcv: 540, cdMax: 6, startCd: 1,
       atkStyle: 'blade_cross',
-      quote: '「青龍偃月在此——區區妖邪結界，一刀斬之！」',
-      leaderSkillName: '過關斬將・青龍威',
-      leaderSkillDesc: '木屬與神族 5.0x 攻、1.9x 生命；達成 ≥5 Combo 追加 1.45x！',
-      leaderRule: { teamAtk: 5.0, teamHp: 1.9, elBoost: 'wood', elMult: 1.4, comboMin: 5, comboAtk: 1.45 },
+      quote: '「忠義貫日月，青龍裂乾坤——阻我前路者，皆斬於偃月刀下！」',
+      leaderSkillName: '過關斬將・青龍霸威',
+      leaderSkillDesc: '全隊攻擊 5.8x、生命 2.15x；木屬／神族額外 1.45x；首消 ≥5 Combo 再 1.45x！',
+      leaderRule: { teamAtk: 5.8, teamHp: 2.15, elBoost: 'wood', elMult: 1.45, comboMin: 5, comboAtk: 1.45 },
       skillId: 'cny_guanyu_cleave',
       skillName: '青龍偃月・單刀斬盾',
       skillTag: '無視拼圖盾與防禦・75x重斬・破甲2T・全隊2.4x',
       skillDesc: '本回合無視拼圖盾與防禦力，對敵降下 75x 木屬青龍重斬並附加破甲（2T），全隊爆發 2.4x 並將中間橫排轉為木強化！',
-      origin: '武聖神殿・春秋義堂',
-      bio: '身披翡翠青龍戰袍的忠義武聖，亦為商界信奉的武財守護神，擅以絕世刀氣一斬破局。',
-      story: '無論多艱澀的拼圖結界，在青龍偃月刀的浩然正氣之前皆如紙糊般應聲碎裂。'
+      extraSkills: [
+        {
+          id: 'cny_guanyu_dragon',
+          icon: '🐉',
+          name: '義薄雲天・五關斬將',
+          tag: '無視強化/連擊/全消・90x霸斬・雙倍追打2T・2.8x',
+          desc: '本回合無視強化盾／Combo 盾／屬性全消盾，對全體敵人轟出 90x 木屬青龍霸斬，全隊爆發 2.8x 並獲得 2T 雙倍追打，星穹龍刻充能立即 +35%！'
+        }
+      ],
+      origin: '武聖神殿・黑金春秋義堂',
+      bio: '晉升黑金武聖之位的忠義戰神，身纏翠綠真龍、手握青龍偃月刀，以睥睨三界的單體極限爆發與破盾刀威問鼎新春巔峰。',
+      story: '歷經十塔戰鼓洗禮，關聖帝君將浩然正氣凝為黑金龍刃——一招斬破拼圖絕界、二招橫掃五關多重神盾，見證不背初心、義薄雲天的無上武魂。'
     },
     {
       id: 'card_cny_zhongkui',
@@ -121,22 +139,31 @@ window.AetherSpire = window.AetherSpire || {};
       shortName: '鍾馗',
       element: 'dark',
       race: '神族',
-      rarity: 'SSR',
-      tier: 'ssr',
-      weight: 4.5,
-      hp: 5540, atk: 2980, rcv: 510, cdMax: 6, startCd: 1,
+      rarity: '黑金',
+      tier: 'blackgold',
+      weight: 2.2,
+      hp: 6480, atk: 3360, rcv: 580, cdMax: 6, startCd: 1,
       atkStyle: 'void_slash',
-      quote: '「判官筆落，鬼魅伏誅！除夕鎮宅，豈容妖邪放肆！」',
-      leaderSkillName: '鐵面判官鎮百鬼',
-      leaderSkillDesc: '暗屬與神族 4.9x 攻、1.95x 生命；基礎轉珠 +2 秒！',
-      leaderRule: { teamAtk: 4.9, teamHp: 1.95, elBoost: 'dark', elMult: 1.4, moveTimeBonus: 2 },
+      quote: '「七星出鞘，萬鬼伏誅——吾以黑金天師法印，掃盡天下不義邪祟！」',
+      leaderSkillName: '鐵面判官・伏魔聖威',
+      leaderSkillDesc: '全隊攻擊 5.7x、生命 2.15x；暗屬／神族額外 1.45x；基礎轉珠 +3 秒！',
+      leaderRule: { teamAtk: 5.7, teamHp: 2.15, elBoost: 'dark', elMult: 1.45, moveTimeBonus: 3 },
       skillId: 'cny_zhongkui_exorcise',
       skillName: '判官筆落・百鬼退散',
       skillTag: '解黑白/鎖珠/迷霧・全體50x直傷・延遲CD+2',
       skillDesc: '解除全盤鎖定／迷霧／黑白棋盾效果，對全體敵人造成 50x 暗屬無視防禦直傷並延遲全體敵人行動 CD +2，暗珠全轉強化！',
-      origin: '終南伏魔壇',
-      bio: '除夕家家戶戶張貼鎮宅的驅魔天師，身伴五福金蝠，鐵面無私專斬世間邪祟。',
-      story: '鍾馗一筆定陰陽、七星劍斬妖氛，對付擅長迷霧、鎖珠與黑白幻術的魔王有奇效。'
+      extraSkills: [
+        {
+          id: 'cny_zhongkui_seal',
+          icon: '⚔',
+          name: '七星斬妖・陰陽定鼎',
+          tag: '無視4大護盾・80x直傷・易傷+45%(2T)・暗光強化',
+          desc: '本回合無視強化盾／黑白棋盾／拼圖盾與防禦力，降下 80x 暗屬破邪直傷並附加敵全體易傷（+45%，2T），上下排轉暗強化、左右行轉光強化，全隊 2.6x 爆發！'
+        }
+      ],
+      origin: '終南伏魔壇・黑金天師殿',
+      bio: '晉升黑金聖格的驅魔天師，左手判官朱筆定生死、右手七星寶劍斬妖氛，兼具極致控場淨化與全護盾貫穿裁決力。',
+      story: '黑金印光映照終南夜月，鍾馗於陰陽交界立下鐵面法度：一筆退散百鬼鎖霧、一劍破盡四大神盾，誓守世間正氣長存。'
     },
     {
       id: 'card_cny_guanyin',
@@ -146,22 +173,31 @@ window.AetherSpire = window.AetherSpire || {};
       shortName: '觀世音菩薩',
       element: 'water',
       race: '神族',
-      rarity: 'SSR',
-      tier: 'ssr',
-      weight: 4.5,
-      hp: 5450, atk: 2560, rcv: 920, cdMax: 6, startCd: 1,
+      rarity: '黑金',
+      tier: 'blackgold',
+      weight: 2.2,
+      hp: 6520, atk: 3020, rcv: 990, cdMax: 6, startCd: 1,
       atkStyle: 'holy_nova',
-      quote: '「楊柳甘露灑人間，願眾生離苦得樂，歲歲平安。」',
-      leaderSkillName: '大悲甘露無量界',
-      leaderSkillDesc: '全隊 4.6x 攻、2.5x 回復；轉珠時間 +3 秒！',
-      leaderRule: { teamAtk: 4.6, teamHp: 2.0, rcvBoost: 2.5, moveTimeBonus: 3 },
+      quote: '「千手金蓮照苦海，楊柳甘露定乾坤——願眾生安泰，歲歲光明。」',
+      leaderSkillName: '大悲甘露・無量金蓮界',
+      leaderSkillDesc: '全隊攻擊 5.5x、生命 2.25x、回復 2.8x；轉珠時間 +4 秒並大幅強化心水！',
+      leaderRule: { teamAtk: 5.5, teamHp: 2.25, rcvBoost: 2.8, moveTimeBonus: 4 },
       skillId: 'cny_guanyin_zen',
       skillName: '玉淨楊柳・時空禪定',
       skillTag: '10秒自由排珠・回滿100%・全隊加2C(2T)',
       skillDesc: '進入 10 秒自由排珠（可多次放手重抓），立即回復 100% 生命並賦予全隊 2T「基礎 Combo +2」與水心強化轉換！',
-      origin: '南海普陀・紫竹林',
-      bio: '除夕初一頭香家家祈福的大慈大悲菩薩，手持白玉淨瓶與楊柳枝，化甘露為無上靜心之力。',
-      story: '在菩薩慈悲星光籠罩下，時間彷彿歸於禪定，讓旅人從容排出完美十連破盾陣勢。'
+      extraSkills: [
+        {
+          id: 'cny_guanyin_lotus',
+          icon: '🪷',
+          name: '千手大悲・無量星蓮',
+          tag: '淨化全障・無視連擊/黑白/強化・減傷80%・隊友CD-2',
+          desc: '淨化全盤異常障礙，本回合無視 Combo 盾／黑白棋盾／強化盾，回滿 100% 生命並展開 2T 80% 減傷金蓮結界，其他隊友 CD -2 且全隊爆發 2.4x！'
+        }
+      ],
+      origin: '南海普陀・黑金紫竹金蓮境',
+      bio: '晉升黑金法相的大慈大悲菩薩，執白玉淨瓶、沐萬丈金蓮佛光，同時掌握十秒禪定時空排珠與全能淨化鐵壁金蓮守護。',
+      story: '當劫火與狂風遮蔽天地，觀世音菩薩顯化黑金蓮台：靜時能令時光凝止排出天衣無縫連擊，動時灑下無量甘露化解萬般凶厄、令隊友重整旗鼓。'
     },
     {
       id: 'card_cny_wenchang',
@@ -171,22 +207,31 @@ window.AetherSpire = window.AetherSpire || {};
       shortName: '文昌帝君',
       element: 'light',
       race: '神族',
-      rarity: 'SR',
-      tier: 'sr',
-      weight: 6.0,
-      hp: 4480, atk: 2340, rcv: 610, cdMax: 5, startCd: 1,
+      rarity: '黑金',
+      tier: 'blackgold',
+      weight: 2.2,
+      hp: 6280, atk: 3180, rcv: 720, cdMax: 5, startCd: 1,
       atkStyle: 'star_rain',
-      quote: '「魁星點斗，筆落驚雷——祝君開春智慧通達，金榜題名！」',
-      leaderSkillName: '文曲星曜陣',
-      leaderSkillDesc: '光屬與神族 3.8x 攻、1.6x 生命；轉珠 +2 秒！',
-      leaderRule: { teamAtk: 3.8, teamHp: 1.6, elBoost: 'light', elMult: 1.35, moveTimeBonus: 2 },
+      quote: '「北斗懸天，星筆定局——以黑金文曲神輝，助君一舉折桂、萬事通達！」',
+      leaderSkillName: '文曲星曜・金榜聖陣',
+      leaderSkillDesc: '全隊攻擊 5.6x、生命 2.1x；光屬／神族額外 1.4x；轉珠時間 +3 秒！',
+      leaderRule: { teamAtk: 5.6, teamHp: 2.1, elBoost: 'light', elMult: 1.4, moveTimeBonus: 3 },
       skillId: 'cny_wenchang_ink',
       skillName: '魁星點斗・金榜題名',
       skillTag: '隊友全體CD-2・加4秒・底排光強化・光1.9x',
       skillDesc: '全隊其他成員主動技 CD 立即 -2，本回合轉珠 +4 秒、底排轉光強化符石，全隊光屬攻擊 1.9x！',
-      origin: '梓潼文昌宮',
-      bio: '掌管人間文運與智慧的魁星神君，朱筆一點便能加速全隊技轉並指點破敵良策。',
-      story: '每逢開春，無數學子與策士皆向文昌帝君祈求靈思湧現，化險為夷。'
+      extraSkills: [
+        {
+          id: 'cny_wenchang_constellation',
+          icon: '📜',
+          name: '天書落墨・北斗星陣',
+          tag: '無視拼圖/黑白/強化・五屬強化星陣・+3C・2.6x',
+          desc: '本回合無視拼圖盾／黑白棋盾／強化盾，固版排列五屬＋心全強化北斗星陣，本回合基礎 +3 Combo、轉珠 +5 秒並賦予全隊 2.6x 爆發！'
+        }
+      ],
+      origin: '梓潼文昌宮・黑金文曲閣',
+      bio: '晉升黑金神格的文運宗主，執星辰朱筆揮毫破陣，集「全隊急催冷卻」與「五屬北斗星陣破盾」於一身的頂級戰術核心。',
+      story: '黑金星斗化作天書垂落雲海，文昌帝君一筆點亮全隊靈思急轉、再筆揮灑出無懈可擊的北斗五屬陣，令任何複雜護盾皆迎刃而解。'
     },
     {
       id: 'card_cny_tudigong',
@@ -594,7 +639,8 @@ window.AetherSpire = window.AetherSpire || {};
     NS.ANIME_ART[sp.artKey] = sp.portrait;
     NS.TOS_ART[sp.artKey] = sp.portrait;
 
-    const skObj = { id: sp.skillId, name: sp.skillName, tag: sp.skillTag, desc: sp.skillDesc };
+    const skObj = { id: sp.skillId, icon: sp.skillIcon || '✦', name: sp.skillName, tag: sp.skillTag, desc: sp.skillDesc };
+    const allSkills = [skObj, ...(Array.isArray(sp.extraSkills) ? sp.extraSkills : [])];
     const cardObj = {
       id: sp.id,
       name: sp.name,
@@ -616,7 +662,7 @@ window.AetherSpire = window.AetherSpire || {};
       leaderSkillName: sp.leaderSkillName,
       leaderSkillDesc: sp.leaderSkillDesc,
       leaderRule: sp.leaderRule,
-      skills: [skObj],
+      skills: allSkills,
       skillName: sp.skillName,
       skillTag: sp.skillTag,
       skillDesc: sp.skillDesc,
@@ -1562,6 +1608,86 @@ window.AetherSpire = window.AetherSpire || {};
           await b.transformOrbs((_, r) => r === NS.BOARD_ROWS - 1, (orb) => { orb.type = 'light'; orb.enhanced = true; b.clearOrbObstacles(orb); });
           game._renderParty();
           game.log('📜 【魁星點斗・金榜題名】全體隊友 CD -2、轉珠 +4 秒、底排轉光強化＋光屬 1.9x！', 'gold');
+          return true;
+        }
+        // ==================== NEW BLACK-GOLD SECOND ULTIMATES (No.123–127) ====================
+        case 'cny_mazu_lantern': {
+          game.buffs.ignoreDef = true;
+          game.buffs.ignoreShieldTypes = [...(game.buffs.ignoreShieldTypes || []), 'puzzle', 'enhanced'];
+          game.buffs.teamAtkBoost = Math.max(game.buffs.teamAtkBoost || 1, 2.6);
+          game.buffs.bonusCombo = (game.buffs.bonusCombo || 0) + 2;
+          game.partyStatuses = game.partyStatuses || {};
+          game.partyStatuses.combo_add = { turns: 2, value: 2 };
+          await b.transformOrbs(() => true, (orb, r, c) => {
+            orb.type = ((r + c) % 2 === 0) ? 'water' : 'heart';
+            orb.enhanced = true;
+            b.clearOrbObstacles(orb);
+          });
+          await game._dealSkillDirectDamage('water', Math.round((hero.atk || 2960) * 55), true);
+          game.log('🏮 【黑金・紅燈破浪】無視拼圖/強化盾！55x 水直傷、水心全強化交錯陣、全隊 2.6x 並 2T 加 2C！', 'gold');
+          return true;
+        }
+        case 'cny_guanyu_dragon': {
+          game.buffs.ignoreDef = true;
+          game.buffs.ignoreShieldTypes = [...(game.buffs.ignoreShieldTypes || []), 'enhanced', 'combo', 'clear_all_el'];
+          game.buffs.teamAtkBoost = Math.max(game.buffs.teamAtkBoost || 1, 2.8);
+          game.partyStatuses = game.partyStatuses || {};
+          game.partyStatuses.double_strike = { turns: 2 };
+          game.resonanceCharge = Math.min(100, (game.resonanceCharge || 0) + 35);
+          if (typeof game._updateResonanceUi === 'function') game._updateResonanceUi();
+          await game._dealSkillDirectDamage('wood', Math.round((hero.atk || 3520) * 90), true);
+          game.log('🐉 【黑金・五關斬將】無視強化/Combo/全消盾！90x 木屬霸斬、全隊 2.8x＋2T 雙倍追打＋龍刻 +35%！', 'gold');
+          return true;
+        }
+        case 'cny_zhongkui_seal': {
+          game.buffs.ignoreDef = true;
+          game.buffs.ignoreShieldTypes = [...(game.buffs.ignoreShieldTypes || []), 'enhanced', 'monochrome', 'puzzle'];
+          game.buffs.teamAtkBoost = Math.max(game.buffs.teamAtkBoost || 1, 2.6);
+          game.enemies.forEach((e) => {
+            if (e && e.alive) {
+              e.debuffs = e.debuffs || {};
+              e.debuffs.vulnerable = { turns: 2, value: 0.45 };
+              e.debuffs.armor_break = { turns: 2, value: 0.45 };
+            }
+          });
+          await b.transformOrbs((_, r, c) => r === 0 || r === NS.BOARD_ROWS - 1 || c === 0 || c === NS.BOARD_COLS - 1, (orb, r) => {
+            orb.type = (r === 0 || r === NS.BOARD_ROWS - 1) ? 'dark' : 'light';
+            orb.enhanced = true;
+            b.clearOrbObstacles(orb);
+          });
+          await game._dealSkillDirectDamage('dark', Math.round((hero.atk || 3360) * 80), true);
+          game.log('⚔ 【黑金・陰陽定鼎】無視強化/黑白/拼圖/防禦！80x 暗屬直傷、易傷 +45% (2T)、暗光強化陣＋全隊 2.6x！', 'gold');
+          return true;
+        }
+        case 'cny_guanyin_lotus': {
+          b.purifyBoardHazards('heart');
+          game.buffs.ignoreShieldTypes = [...(game.buffs.ignoreShieldTypes || []), 'combo', 'monochrome', 'enhanced'];
+          game.buffs.damageReduction = Math.max(game.buffs.damageReduction || 0, 0.80);
+          game.buffs.teamAtkBoost = Math.max(game.buffs.teamAtkBoost || 1, 2.4);
+          game.partyStatuses = game.partyStatuses || {};
+          game.partyStatuses.shield_wall = { turns: 2, value: 0.80 };
+          game.hp = game.maxHp;
+          game._updateHpBar();
+          game.heroes.forEach((h) => {
+            if (h && h.id !== hero.id && h.cd > 0) h.cd = Math.max(0, h.cd - 2);
+          });
+          game._renderParty();
+          game.log('🪷 【黑金・無量星蓮】淨化全障、無視連擊/黑白/強化盾、回滿＋80% 減傷 2T、隊友 CD -2、全隊 2.4x！', 'heal');
+          return true;
+        }
+        case 'cny_wenchang_constellation': {
+          game.buffs.ignoreShieldTypes = [...(game.buffs.ignoreShieldTypes || []), 'puzzle', 'monochrome', 'enhanced'];
+          game.buffs.bonusCombo = (game.buffs.bonusCombo || 0) + 3;
+          game.buffs.timeBonus = (game.buffs.timeBonus || 0) + 5;
+          game.buffs.teamAtkBoost = Math.max(game.buffs.teamAtkBoost || 1, 2.6);
+          game._syncMoveTimeUi();
+          const els5 = ['water', 'fire', 'wood', 'light', 'dark', 'heart'];
+          await b.transformOrbs(() => true, (orb, r, c) => {
+            orb.type = els5[(r * 2 + c) % 6];
+            orb.enhanced = true;
+            b.clearOrbObstacles(orb);
+          });
+          game.log('📜 【黑金・北斗星陣】無視拼圖/黑白/強化盾、五屬全強化星陣、+3C、轉珠 +5 秒＋全隊 2.6x！', 'gold');
           return true;
         }
         case 'cny_tudi_blessing': {

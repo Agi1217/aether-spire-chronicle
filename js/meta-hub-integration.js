@@ -329,12 +329,12 @@ window.AetherSpire = window.AetherSpire || {};
       </div>
       <div class="meta-card is-claimable cny-hub-feature">
         <div class="meta-card-head">
-          <strong>🏮 《歲除迎神錄》新春高難 7 連戰副本</strong>
-          <span class="meta-badge">${NS.CnyEvent ? `${Object.keys(NS.CnyEvent.getClears()).length}/5 大關` : '高難賀歲'}</span>
+          <strong>🏮 《天官賜福・十層寶塔》新春高難 10 連戰副本</strong>
+          <span class="meta-badge">${NS.CnyEvent ? `${Object.keys(NS.CnyEvent.getClears()).length}/10 大關` : '高難賀歲'}</span>
         </div>
-        <small>5 大關 × 7 小關極限試煉！10 位中國神明（含雙黑金）＋年獸王全部「單體強敵」鎮守，擊破各約 30% 機率隨機掉卡！</small>
+        <small>10 大關 × 10 小關極限試煉！10 位中國神明（含 7 位黑金主神）＋年獸王全部「單體強敵」鎮守，擊破各約 30% 機率隨機掉卡！</small>
         <div class="meta-card-foot">
-          <small>第 5 關【滅世年獸王】地獄級雙血條二段魔化變身！</small>
+          <small>第 10 關【滅世年獸王 → 黑金・玉皇大帝】雙血條終焉決戰！</small>
           <button type="button" class="gothic-btn gold-btn meta-act-btn" id="btn-open-cny-event">進入新春關卡</button>
         </div>
       </div>
