@@ -168,13 +168,29 @@ window.AetherSpire = window.AetherSpire || {};
     }
   };
 
-  // Armed Dragon Craft Active Burst Effect Definitions (滿能 100% 主動技)
+  // Armed Dragon Craft Active Burst Effect Definitions (滿能 100% 主動技：6 通用 + 5 屬性各 2 件)
   NS.CRAFT_ACTIVE_EFFECTS = {
-    craft_excalibur:  { name: '星穹斷罪斬', desc: '全敵防禦歸零＋當回合全隊攻擊 ×1.6＋轉出 5 顆強化光珠', fx: 'break_burst' },
-    craft_chronos:    { name: '永恆時輪凝滯', desc: '延遲全體敵人 1 回合＋本回合轉珠時間 +4 秒＋回復 35% HP', fx: 'delay_heal' },
-    craft_aegis:      { name: '蒼穹聖盾庇護', desc: '回復 65% HP＋獲得 2 回合 50% 減傷護盾＋淨化全部負面珠', fx: 'shield_cleanse' },
-    craft_dragonfang: { name: '焚天龍牙破陣', desc: '當回合無視強化護盾＆連擊盾＋全敵承受 25 萬真實火傷', fx: 'pierce_nuke' },
-    craft_echo:       { name: '星鈴迴響連奏', desc: '當回合基礎 Combo +3＋全隊回復 30% HP＋追加追打效果', fx: 'combo_echo' },
-    craft_abyss:      { name: '冥淵破封禁言', desc: '全體隊員主動技 CD -2＋淨化盤面鎖定與風化符石', fx: 'cd_cleanse' }
+    // 通用
+    craft_excalibur:       { name: '星穹斷罪斬',   desc: '全敵防禦歸零＋當回合全隊攻擊 ×1.6＋轉出 5 顆強化光珠', fx: 'break_burst',    atkBoost: 1.6,  defBreak: true },
+    craft_chronos:         { name: '永恆時輪凝滯', desc: '延遲全體敵人 1 回合＋本回合轉珠時間 +4 秒＋回復 35% HP', fx: 'delay_heal',     delayTurns: 1, moveTime: 4, healPct: 0.35 },
+    craft_aegis:           { name: '蒼穹聖盾庇護', desc: '回復 65% HP＋獲得 2 回合 50% 減傷護盾＋淨化全部負面珠',   fx: 'shield_cleanse', healPct: 0.65, shieldPct: 0.5 },
+    craft_dragonfang:      { name: '焚天龍牙破陣', desc: '當回合無視強化護盾＆連擊盾＋全敵承受 25 萬真實火傷',     fx: 'pierce_nuke',    ignoreShields: true, nukeDmg: 250000 },
+    craft_echo:            { name: '星鈴迴響連奏', desc: '當回合基礎 Combo +3＋全隊回復 30% HP＋追加追打效果',     fx: 'combo_echo',     comboAdd: 3, healPct: 0.30 },
+    craft_abyss:           { name: '冥淵破封禁言', desc: '全體隊員主動技 CD -2＋淨化盤面鎖定與風化符石',           fx: 'cd_cleanse',     cdReduce: 2 },
+    // 水屬
+    craft_water_trident:   { name: '怒濤破盾陣',   desc: '全隊攻擊 ×1.45＋無視強化盾＋回復 45% HP',               fx: 'water_surge',    atkBoost: 1.45, ignoreShields: true, healPct: 0.45 },
+    craft_water_mirror:    { name: '霜月鏡域',     desc: '回復 70% HP＋延遲全體敵人 1 回合＋全隊 50% 減傷護盾',   fx: 'mirror_ward',    healPct: 0.70, delayTurns: 1, shieldPct: 0.5 },
+    // 火屬
+    craft_fire_greatsword: { name: '赤龍裂空斬',   desc: '全敵防禦歸零＋全隊攻擊 ×1.65＋全敵承受 30 萬火傷',       fx: 'fire_cleave',    defBreak: true, atkBoost: 1.65, nukeDmg: 300000 },
+    craft_fire_lantern:    { name: '朱雀涅槃炎',   desc: '當回合基礎 Combo +3＋全隊攻擊 ×1.5＋回復 25% HP',       fx: 'phoenix_flare',  comboAdd: 3, atkBoost: 1.5, healPct: 0.25 },
+    // 木屬
+    craft_wood_harp:       { name: '森羅萬象曲',   desc: '全體隊員主動技 CD -2＋轉珠時間 +4 秒＋回復 40% HP',     fx: 'forest_hymn',    cdReduce: 2, moveTime: 4, healPct: 0.40 },
+    craft_wood_hammer:     { name: '建木鎮岳擊',   desc: '當回合無視所有護盾＋回復 50% HP＋全隊 40% 減傷護盾',     fx: 'worldtree_slam', ignoreShields: true, healPct: 0.50, shieldPct: 0.4 },
+    // 光屬
+    craft_light_spear:     { name: '破曉審判槍',   desc: '全敵防禦歸零＋全體隊員主動技 CD -1＋全隊攻擊 ×1.45',    fx: 'dawn_judgment',  defBreak: true, cdReduce: 1, atkBoost: 1.45 },
+    craft_light_crown:     { name: '熾天榮光降',   desc: '回復 60% HP＋當回合基礎 Combo +2＋全隊攻擊 ×1.55',       fx: 'seraph_grace',   healPct: 0.60, comboAdd: 2, atkBoost: 1.55 },
+    // 暗屬
+    craft_dark_scythe:     { name: '蝕月斷魂鐮',   desc: '當回合無視所有護盾＋全敵承受 35 萬暗傷＋吸血回復 40% HP', fx: 'eclipse_reap',   ignoreShields: true, nukeDmg: 350000, healPct: 0.40 },
+    craft_dark_hourglass:  { name: '噬星逆時咒',   desc: '延遲全體敵人 2 回合＋全體隊員主動技 CD -2',             fx: 'void_rewind',    delayTurns: 2, cdReduce: 2 }
   };
 })(window.AetherSpire);

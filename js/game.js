@@ -10150,6 +10150,9 @@ window.AetherSpire = window.AetherSpire || {};
           const eqCraft = NS.getSlotArmedCraft ? NS.getSlotArmedCraft(this.teamCrafts, slotIdx) : null;
           if (eqCraft) {
             if (eqCraft.atkPct) rawAtk *= (1 + eqCraft.atkPct);
+            if (eqCraft.elemAtkPct && eqCraft.element && eqCraft.element === hero.element) {
+              rawAtk *= (1 + eqCraft.elemAtkPct);
+            }
             if (eqCraft.combo7Bonus && totalCombo >= 7) rawAtk *= (1 + eqCraft.combo7Bonus);
           }
           if (hero.element === 'light') rawAtk *= this.buffs.lightBoost;

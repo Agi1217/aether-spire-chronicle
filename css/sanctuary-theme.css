@@ -12033,6 +12033,56 @@ button, .csh-wing-btn, .csh-hex-btn, .tos-dock-btn {
   color: #bae6fd;
   font-weight: 700;
 }
+.tb-craft-filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-bottom: 7px;
+}
+.tb-craft-filter-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--fcol, #cbd5e1) 38%, rgba(148, 163, 184, 0.25));
+  background: rgba(15, 23, 42, 0.85);
+  color: var(--fcol, #e2e8f0);
+  font-size: 0.68rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.tb-craft-filter-btn span {
+  font-size: 0.62rem;
+  opacity: 0.78;
+}
+.tb-craft-filter-btn.is-active {
+  background: color-mix(in srgb, var(--fcol, #facc15) 26%, rgba(15, 23, 42, 0.96));
+  border-color: var(--fcol, #facc15);
+  color: #ffffff;
+  box-shadow: 0 0 8px color-mix(in srgb, var(--fcol, #facc15) 35%, transparent);
+}
+.tbc-title-tags {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  flex-shrink: 0;
+}
+.tbc-el-tag {
+  font-style: normal;
+  font-size: 0.62rem;
+  font-weight: 800;
+  padding: 0 4px;
+  border-radius: 999px;
+  line-height: 1.4;
+  color: #fff;
+  background: color-mix(in srgb, var(--fcol, #38bdf8) 42%, rgba(2, 6, 23, 0.85));
+  border: 1px solid var(--fcol, #38bdf8);
+  margin-left: 3px;
+}
+.tb-craft-card.is-el-match {
+  border-color: color-mix(in srgb, var(--craft-accent, #facc15) 68%, rgba(255,255,255,0.2));
+}
 .tb-craft-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -12126,9 +12176,10 @@ button, .csh-wing-btn, .csh-hex-btn, .tos-dock-btn {
   z-index: 6;
   pointer-events: none;
 }
-.tbs-craft-badge svg {
-  width: 12px;
-  height: 12px;
+.tbs-craft-badge svg,
+.tbs-craft-badge .craft-ai-ico-img {
+  width: 13px;
+  height: 13px;
 }
 .hero-craft-dot {
   position: absolute;
@@ -12145,9 +12196,10 @@ button, .csh-wing-btn, .csh-hex-btn, .tos-dock-btn {
   z-index: 6;
   pointer-events: none;
 }
-.hero-craft-dot svg {
-  width: 10px;
-  height: 10px;
+.hero-craft-dot svg,
+.hero-craft-dot .craft-ai-ico-img {
+  width: 12px;
+  height: 12px;
 }
 
 @media (max-width: 520px) {
@@ -12164,7 +12216,57 @@ button, .csh-wing-btn, .csh-hex-btn, .tos-dock-btn {
   .tbp-meta small {
     font-size: 0.63rem;
   }
-  .tb-craft-grid {
+  .tb-craft-filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-bottom: 7px;
+}
+.tb-craft-filter-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--fcol, #cbd5e1) 38%, rgba(148, 163, 184, 0.25));
+  background: rgba(15, 23, 42, 0.85);
+  color: var(--fcol, #e2e8f0);
+  font-size: 0.68rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.tb-craft-filter-btn span {
+  font-size: 0.62rem;
+  opacity: 0.78;
+}
+.tb-craft-filter-btn.is-active {
+  background: color-mix(in srgb, var(--fcol, #facc15) 26%, rgba(15, 23, 42, 0.96));
+  border-color: var(--fcol, #facc15);
+  color: #ffffff;
+  box-shadow: 0 0 8px color-mix(in srgb, var(--fcol, #facc15) 35%, transparent);
+}
+.tbc-title-tags {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  flex-shrink: 0;
+}
+.tbc-el-tag {
+  font-style: normal;
+  font-size: 0.62rem;
+  font-weight: 800;
+  padding: 0 4px;
+  border-radius: 999px;
+  line-height: 1.4;
+  color: #fff;
+  background: color-mix(in srgb, var(--fcol, #38bdf8) 42%, rgba(2, 6, 23, 0.85));
+  border: 1px solid var(--fcol, #38bdf8);
+  margin-left: 3px;
+}
+.tb-craft-card.is-el-match {
+  border-color: color-mix(in srgb, var(--craft-accent, #facc15) 68%, rgba(255,255,255,0.2));
+}
+.tb-craft-grid {
     grid-template-columns: 1fr;
   }
   .tbc-craft-title b {

@@ -319,10 +319,14 @@ window.AetherSpire = window.AetherSpire || {};
       if (r.elBoost && r.elBoost === hero.element && r.elMult) liveMult *= r.elMult;
       if (r.raceBoost && cleanRace && String(r.raceBoost).replace(/類|族/g, '') === cleanRace && r.raceMult) liveMult *= r.raceMult;
     });
-    const heroIdx = Array.isArray(game.heroes) ? game.heroes.findIndex((h) => h && h.id === hero.id) : -1;
+    const heroKey = hero.instKey || hero.id;
+    const heroIdx = Array.isArray(game.heroes) ? game.heroes.findIndex((h) => h && (h.instKey || h.id) === heroKey) : -1;
     const equippedCraft = (heroIdx >= 0 && NS.getSlotArmedCraft) ? NS.getSlotArmedCraft(game.teamCrafts, heroIdx) : null;
     if (equippedCraft && equippedCraft.atkPct) {
       liveMult *= (1 + equippedCraft.atkPct);
+    }
+    if (equippedCraft && equippedCraft.elemAtkPct && equippedCraft.element === hero.element) {
+      liveMult *= (1 + equippedCraft.elemAtkPct);
     }
     const buffs = game.buffs || {};
     liveMult *= (buffs.teamAtkBoost || 1.0);

@@ -217,17 +217,38 @@ window.AetherSpire = window.AetherSpire || {};
             const activeEff = leaderCraftId && NS.CRAFT_ACTIVE_EFFECTS && NS.CRAFT_ACTIVE_EFFECTS[leaderCraftId];
             if (activeEff && NS.CardAscension) {
               const lv = NS.CardAscension.getCraftLevel(leaderCraftId);
+              const mult = NS.CardAscension.getCraftMultiplier(leaderCraftId);
               if (g.log) g.log(`龍刻爆發【${activeEff.name} Lv.${lv}】：${activeEff.desc}`, 'gold');
-              if (activeEff.fx === 'delay_heal' || activeEff.fx === 'shield_cleanse' || activeEff.fx === 'combo_echo') {
-                const healPct = activeEff.fx === 'shield_cleanse' ? 0.65 : 0.35;
-                if (typeof g.maxHp === 'number' && typeof g.hp === 'number') {
-                  g.hp = Math.min(g.maxHp, Math.round(g.hp + g.maxHp * healPct));
-                  if (typeof g._updateHpBar === 'function') g._updateHpBar();
-                }
+              if (activeEff.healPct && typeof g.maxHp === 'number' && typeof g.hp === 'number') {
+                g.hp = Math.min(g.maxHp, Math.round(g.hp + g.maxHp * activeEff.healPct));
+                if (typeof g._updateHpBar === 'function') g._updateHpBar();
               }
-              if (activeEff.fx === 'cd_cleanse' && Array.isArray(g.party)) {
-                g.party.forEach((h) => { if (h && h.cd > 0) h.cd = Math.max(0, h.cd - 2); });
+              const roster = Array.isArray(g.heroes) ? g.heroes : (Array.isArray(g.party) ? g.party : null);
+              if (activeEff.cdReduce && roster) {
+                roster.forEach((h) => { if (h && h.cd > 0) h.cd = Math.max(0, h.cd - activeEff.cdReduce); });
                 if (typeof g._renderParty === 'function') g._renderParty();
+              }
+              if (g.buffs) {
+                if (activeEff.atkBoost) g.buffs.teamAtkBoost = Math.max(g.buffs.teamAtkBoost || 1, activeEff.atkBoost * (1 + (mult - 1) * 0.2));
+                if (activeEff.defBreak) g.buffs.ignoreDef = true;
+                if (activeEff.ignoreShields) g.buffs.ignoreAllShields = true;
+                if (activeEff.moveTime) g.buffs.timeBonus = Math.max(g.buffs.timeBonus || 0, activeEff.moveTime);
+                if (activeEff.shieldPct) g.buffs.damageReduction = Math.max(g.buffs.damageReduction || 0, activeEff.shieldPct);
+                if (activeEff.comboAdd) g.buffs.bonusCombo = (g.buffs.bonusCombo || 0) + activeEff.comboAdd;
+              }
+              if (Array.isArray(g.enemies)) {
+                if (activeEff.delayTurns) {
+                  g.enemies.forEach((e) => { if (e && e.alive) e.cd = (e.cd || 1) + activeEff.delayTurns; });
+                }
+                if (activeEff.nukeDmg) {
+                  const dmg = Math.round(activeEff.nukeDmg * mult);
+                  g.enemies.forEach((e) => {
+                    if (e && e.alive) {
+                      e.hp = Math.max(1, e.hp - dmg);
+                    }
+                  });
+                }
+                if (typeof g._renderEnemies === 'function') g._renderEnemies();
               }
             }
           } catch {}
@@ -497,17 +518,40 @@ window.AetherSpire = window.AetherSpire || {};
     });
   }
 
+  let craftForgeFilter = 'all';
+
   function openCraftForgeModal() {
     if (!NS.CardAscension || !Array.isArray(NS.ARMED_DRAGON_CRAFTS)) return;
     const mats = NS.CardAscension.getCraftMats();
-    const listHtml = NS.ARMED_DRAGON_CRAFTS.map((c) => {
+    const elMetaMap = NS.CRAFT_ELEMENT_META || {
+      all: { label: '全部', color: '#e2e8f0' },
+      water: { label: '水屬', color: '#38bdf8' },
+      fire: { label: '火屬', color: '#fb7185' },
+      wood: { label: '木屬', color: '#4ade80' },
+      light: { label: '光屬', color: '#fde047' },
+      dark: { label: '暗屬', color: '#c084fc' },
+      neutral: { label: '通用', color: '#cbd5e1' }
+    };
+    const filterBar = ['all', 'water', 'fire', 'wood', 'light', 'dark', 'neutral'].map((fk) => {
+      const m = elMetaMap[fk];
+      const cnt = fk === 'all'
+        ? NS.ARMED_DRAGON_CRAFTS.length
+        : NS.ARMED_DRAGON_CRAFTS.filter((c) => (c.element || 'neutral') === fk).length;
+      return `<button type="button" class="tb-craft-filter-btn ${craftForgeFilter === fk ? 'is-active' : ''}" data-forge-filter="${fk}" style="--fcol:${m.color}">${m.label}<span>${cnt}</span></button>`;
+    }).join('');
+    const shown = craftForgeFilter === 'all'
+      ? NS.ARMED_DRAGON_CRAFTS
+      : NS.ARMED_DRAGON_CRAFTS.filter((c) => (c.element || 'neutral') === craftForgeFilter);
+    const listHtml = shown.map((c) => {
       const lv = NS.CardAscension.getCraftLevel(c.id);
       const act = NS.CRAFT_ACTIVE_EFFECTS && NS.CRAFT_ACTIVE_EFFECTS[c.id];
       const cost = lv === 1 ? 3 : lv === 2 ? 6 : 0;
+      const elKey = c.element || 'neutral';
+      const elMeta = elMetaMap[elKey] || elMetaMap.neutral;
       return `
         <div class="meta-card ${lv >= 3 ? 'is-done' : ''}">
           <div class="meta-card-head">
-            <strong>${c.glyph || ''}${c.name}<span class="craft-lv-pill">Lv.${lv}</span></strong>
+            <strong>${c.glyph || ''}${c.name}<span class="craft-lv-pill">Lv.${lv}</span>${elKey !== 'neutral' ? `<em class="tbc-el-tag" style="--fcol:${elMeta.color}">${elMeta.label.slice(0, 1)}</em>` : ''}</strong>
             <span class="meta-badge">${c.short}</span>
           </div>
           <small>裝備效果：${c.statsText}（目前倍率 ×${NS.CardAscension.getCraftMultiplier(c.id)}）</small>
@@ -522,11 +566,20 @@ window.AetherSpire = window.AetherSpire || {};
 
     const html = `
       <div class="meta-res-bar">
-        <span><img src="assets/craft_icons/craft_dragonfang.webp?v=${V}" alt="" />可用龍刻熔石 <b>${mats}</b></span>
+        <span><img src="assets/craft_icons/craft_dragonfang.webp?v=${V}" alt="" />可用龍刻熔石 <b>${mats}</b>｜共 <b>${NS.ARMED_DRAGON_CRAFTS.length}</b> 件</span>
       </div>
+      <div class="tb-craft-filter-bar" style="margin-bottom:8px;">${filterBar}</div>
       ${listHtml}
     `;
     renderUtilityFrame(`<img class="ui-btn-ai-ico" src="assets/craft_icons/craft_excalibur.webp?v=${V}" alt="" />武裝龍刻鍛造・主動技`, html);
+
+    document.querySelectorAll('[data-forge-filter]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        if (NS.sound && NS.sound.starClick) NS.sound.starClick();
+        craftForgeFilter = btn.dataset.forgeFilter || 'all';
+        openCraftForgeModal();
+      });
+    });
 
     document.querySelectorAll('[data-upgrade-craft]').forEach((btn) => {
       btn.addEventListener('click', () => {

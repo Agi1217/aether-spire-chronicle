@@ -1,11 +1,12 @@
 /* =====================================================================
-   Aether Spire - Team Presets (5組預設隊伍) & Armed Dragon Crafts (6件武裝龍刻)
-   (v=20261227_183)
+   Aether Spire - Team Presets (5組預設隊伍) & Armed Dragon Crafts (16件武裝龍刻：6通用+五屬各2)
+   (v=20270101_273)
    - Multi-team presets: 5 independent saved lineups (teamIds + teamCrafts + name)
      persisted in localStorage ('aether_team_presets_v1') and inside Save Slots.
-   - 6 Equipable Armed Dragon Crafts (武裝龍刻): equipped per team slot (0..5),
-     providing tangible combat stats (HP%, ATK%, RCV%, Move Time, CD-1, Def Pierce,
-     Ignore Enhanced Shield, Combo Shield -2C, Team DmgRed, Extra Hero Rune Chase!).
+   - 16 Equipable Armed Dragon Crafts (武裝龍刻): 6 universal + 10 elemental
+     (2 each for Water, Fire, Wood, Light, Dark) with Gemini-generated relic icons,
+     providing tangible combat stats (HP%, ATK%, elemAtkPct, RCV%, Move Time, CD-1,
+     Def Pierce, Ignore Enhanced Shield, Combo Shield Reduce, Team DmgRed, Extra Hero Rune Chase!).
    ===================================================================== */
 window.AetherSpire = window.AetherSpire || {};
 
@@ -15,6 +16,17 @@ window.AetherSpire = window.AetherSpire || {};
   const PRESET_COUNT = 5;
   NS.TEAM_PRESET_COUNT = PRESET_COUNT;
 
+  const CRAFT_ICON_VER = '20270101_273';
+  NS.CRAFT_ELEMENT_META = {
+    all:     { label: '全部', color: '#e2e8f0' },
+    neutral: { label: '通用', color: '#cbd5e1' },
+    water:   { label: '水屬', color: '#38bdf8' },
+    fire:    { label: '火屬', color: '#fb7185' },
+    wood:    { label: '木屬', color: '#4ade80' },
+    light:   { label: '光屬', color: '#fde047' },
+    dark:    { label: '暗屬', color: '#c084fc' }
+  };
+
   function craftSvg(kind) {
     const map = {
       sword: 'craft_excalibur.webp',
@@ -22,23 +34,37 @@ window.AetherSpire = window.AetherSpire || {};
       shield: 'craft_aegis.webp',
       fang: 'craft_dragonfang.webp',
       chalice: 'craft_echo.webp',
-      grimoire: 'craft_abyss.webp'
+      grimoire: 'craft_abyss.webp',
+      water_trident: 'craft_water_trident.webp',
+      water_mirror: 'craft_water_mirror.webp',
+      fire_greatsword: 'craft_fire_greatsword.webp',
+      fire_lantern: 'craft_fire_lantern.webp',
+      wood_harp: 'craft_wood_harp.webp',
+      wood_hammer: 'craft_wood_hammer.webp',
+      light_spear: 'craft_light_spear.webp',
+      light_crown: 'craft_light_crown.webp',
+      dark_scythe: 'craft_dark_scythe.webp',
+      dark_hourglass: 'craft_dark_hourglass.webp'
     };
     const file = map[kind] || 'craft_excalibur.webp';
-    return `<img class="craft-ai-ico-img" src="assets/craft_icons/${file}?v=20261228_210" alt="${kind}" draggable="false" loading="lazy" decoding="async" />`;
+    const isNew = /^(water|fire|wood|light|dark)_/.test(kind);
+    const ver = isNew ? CRAFT_ICON_VER : '20261228_210';
+    return `<img class="craft-ai-ico-img" src="assets/craft_icons/${file}?v=${ver}" alt="${kind}" draggable="false" loading="lazy" decoding="async" />`;
   }
 
-  // 6 Distinct Armed Dragon Crafts (可裝備武裝龍刻)
+  // 16 Distinct Armed Dragon Crafts (6 通用 + 5 屬性各 2 件 = 16 件可裝備武裝龍刻)
   NS.ARMED_DRAGON_CRAFTS = [
     {
       id: 'craft_excalibur',
       name: '聖劍・星穹斷罪',
       short: '破防・強攻',
+      element: 'neutral',
       accent: '#facc15',
       glyph: craftSvg('sword'),
       statsText: '生命+6%・攻擊+12%・無視25%防禦',
       hpPct: 0.06,
       atkPct: 0.12,
+      elemAtkPct: 0,
       rcvPct: 0,
       moveTimeBonus: 0,
       cdReduce: 0,
@@ -54,11 +80,13 @@ window.AetherSpire = window.AetherSpire || {};
       id: 'craft_chronos',
       name: '時輪・永恆懷錶',
       short: '延時・減CD',
+      element: 'neutral',
       accent: '#38bdf8',
       glyph: craftSvg('clock'),
       statsText: '轉珠+1.5秒・進場CD-1・攻擊+8%',
       hpPct: 0,
       atkPct: 0.08,
+      elemAtkPct: 0,
       rcvPct: 0,
       moveTimeBonus: 1.5,
       cdReduce: 1,
@@ -74,11 +102,13 @@ window.AetherSpire = window.AetherSpire || {};
       id: 'craft_aegis',
       name: '神盾・蒼穹庇護',
       short: '減傷・增血',
+      element: 'neutral',
       accent: '#34d399',
       glyph: craftSvg('shield'),
       statsText: '生命+12%・回復+10%・全隊減傷8%',
       hpPct: 0.12,
       atkPct: 0,
+      elemAtkPct: 0,
       rcvPct: 0.10,
       moveTimeBonus: 0,
       cdReduce: 0,
@@ -94,11 +124,13 @@ window.AetherSpire = window.AetherSpire || {};
       id: 'craft_dragonfang',
       name: '龍牙・焚天之戟',
       short: '破強化・高爆發',
+      element: 'neutral',
       accent: '#fb923c',
       glyph: craftSvg('fang'),
       statsText: '攻擊+15%・無視強化盾・7C以上再+12%',
       hpPct: 0,
       atkPct: 0.15,
+      elemAtkPct: 0,
       rcvPct: 0,
       moveTimeBonus: 0,
       cdReduce: 0,
@@ -114,11 +146,13 @@ window.AetherSpire = window.AetherSpire || {};
       id: 'craft_echo',
       name: '星鈴・迴響聖杯',
       short: '+1C・追打強化',
+      element: 'neutral',
       accent: '#e879f9',
       glyph: craftSvg('chalice'),
       statsText: '回復+18%・結算+1C・角色珠再+25%追打',
       hpPct: 0,
       atkPct: 0,
+      elemAtkPct: 0,
       rcvPct: 0.18,
       moveTimeBonus: 0,
       cdReduce: 0,
@@ -134,11 +168,13 @@ window.AetherSpire = window.AetherSpire || {};
       id: 'craft_abyss',
       name: '冥淵・破封魔典',
       short: '減CD・降Combo盾',
+      element: 'neutral',
       accent: '#a78bfa',
       glyph: craftSvg('grimoire'),
       statsText: '攻擊+10%・進場CD-1・Combo盾門檻-2C',
       hpPct: 0,
       atkPct: 0.10,
+      elemAtkPct: 0,
       rcvPct: 0,
       moveTimeBonus: 0,
       cdReduce: 1,
@@ -147,6 +183,231 @@ window.AetherSpire = window.AetherSpire || {};
       defPierce: 0,
       ignoreEnh: false,
       comboShieldReduce: 2,
+      combo7Bonus: 0,
+      heroRuneBonus: 0
+    },
+    // ===== 💧 水屬性（2 件） =====
+    {
+      id: 'craft_water_trident',
+      name: '滄溟・潮汐三叉戟',
+      short: '破盾・延時',
+      element: 'water',
+      accent: '#38bdf8',
+      glyph: craftSvg('water_trident'),
+      statsText: '攻擊+12%・無視強化盾・轉珠+1.0秒・水屬再+10%',
+      hpPct: 0,
+      atkPct: 0.12,
+      elemAtkPct: 0.10,
+      rcvPct: 0,
+      moveTimeBonus: 1.0,
+      cdReduce: 0,
+      dmgRed: 0,
+      comboBonus: 0,
+      defPierce: 0,
+      ignoreEnh: true,
+      comboShieldReduce: 0,
+      combo7Bonus: 0,
+      heroRuneBonus: 0
+    },
+    {
+      id: 'craft_water_mirror',
+      name: '玄冰・霜月寶鏡',
+      short: '回復・減傷',
+      element: 'water',
+      accent: '#60a5fa',
+      glyph: craftSvg('water_mirror'),
+      statsText: '生命+10%・回復+20%・全隊減傷10%・水屬再+8%',
+      hpPct: 0.10,
+      atkPct: 0,
+      elemAtkPct: 0.08,
+      rcvPct: 0.20,
+      moveTimeBonus: 0,
+      cdReduce: 0,
+      dmgRed: 0.10,
+      comboBonus: 0,
+      defPierce: 0,
+      ignoreEnh: false,
+      comboShieldReduce: 0,
+      combo7Bonus: 0,
+      heroRuneBonus: 0
+    },
+    // ===== 🔥 火屬性（2 件） =====
+    {
+      id: 'craft_fire_greatsword',
+      name: '炎獄・赤龍大劍',
+      short: '爆發・破防',
+      element: 'fire',
+      accent: '#f97316',
+      glyph: craftSvg('fire_greatsword'),
+      statsText: '攻擊+18%・無視30%防禦・7C以上+10%・火屬再+10%',
+      hpPct: 0,
+      atkPct: 0.18,
+      elemAtkPct: 0.10,
+      rcvPct: 0,
+      moveTimeBonus: 0,
+      cdReduce: 0,
+      dmgRed: 0,
+      comboBonus: 0,
+      defPierce: 0.30,
+      ignoreEnh: false,
+      comboShieldReduce: 0,
+      combo7Bonus: 0.10,
+      heroRuneBonus: 0
+    },
+    {
+      id: 'craft_fire_lantern',
+      name: '熾陽・朱雀煉爐',
+      short: '追打・+1C',
+      element: 'fire',
+      accent: '#ef4444',
+      glyph: craftSvg('fire_lantern'),
+      statsText: '攻擊+12%・結算+1C・角色珠+30%追打・火屬再+8%',
+      hpPct: 0,
+      atkPct: 0.12,
+      elemAtkPct: 0.08,
+      rcvPct: 0,
+      moveTimeBonus: 0,
+      cdReduce: 0,
+      dmgRed: 0,
+      comboBonus: 1,
+      defPierce: 0,
+      ignoreEnh: false,
+      comboShieldReduce: 0,
+      combo7Bonus: 0,
+      heroRuneBonus: 0.30
+    },
+    // ===== 🌿 木屬性（2 件） =====
+    {
+      id: 'craft_wood_harp',
+      name: '翡翠・森靈豎琴',
+      short: '延時・減CD',
+      element: 'wood',
+      accent: '#34d399',
+      glyph: craftSvg('wood_harp'),
+      statsText: '回復+15%・轉珠+2.0秒・進場CD-1・木屬再+8%',
+      hpPct: 0,
+      atkPct: 0,
+      elemAtkPct: 0.08,
+      rcvPct: 0.15,
+      moveTimeBonus: 2.0,
+      cdReduce: 1,
+      dmgRed: 0,
+      comboBonus: 0,
+      defPierce: 0,
+      ignoreEnh: false,
+      comboShieldReduce: 0,
+      combo7Bonus: 0,
+      heroRuneBonus: 0
+    },
+    {
+      id: 'craft_wood_hammer',
+      name: '蟠龍・建木戰槌',
+      short: '增血・降C盾',
+      element: 'wood',
+      accent: '#22c55e',
+      glyph: craftSvg('wood_hammer'),
+      statsText: '生命+16%・攻擊+10%・Combo盾-2C・木屬再+10%',
+      hpPct: 0.16,
+      atkPct: 0.10,
+      elemAtkPct: 0.10,
+      rcvPct: 0,
+      moveTimeBonus: 0,
+      cdReduce: 0,
+      dmgRed: 0,
+      comboBonus: 0,
+      defPierce: 0,
+      ignoreEnh: false,
+      comboShieldReduce: 2,
+      combo7Bonus: 0,
+      heroRuneBonus: 0
+    },
+    // ===== ✨ 光屬性（2 件） =====
+    {
+      id: 'craft_light_spear',
+      name: '輝煌・破曉聖槍',
+      short: '破防・減CD',
+      element: 'light',
+      accent: '#fde047',
+      glyph: craftSvg('light_spear'),
+      statsText: '攻擊+14%・無視30%防禦・進場CD-1・光屬再+10%',
+      hpPct: 0,
+      atkPct: 0.14,
+      elemAtkPct: 0.10,
+      rcvPct: 0,
+      moveTimeBonus: 0,
+      cdReduce: 1,
+      dmgRed: 0,
+      comboBonus: 0,
+      defPierce: 0.30,
+      ignoreEnh: false,
+      comboShieldReduce: 0,
+      combo7Bonus: 0,
+      heroRuneBonus: 0
+    },
+    {
+      id: 'craft_light_crown',
+      name: '星耀・熾天聖冠',
+      short: '增血・追打',
+      element: 'light',
+      accent: '#fbbf24',
+      glyph: craftSvg('light_crown'),
+      statsText: '生命+10%・回復+14%・角色珠+35%追打・光屬再+10%',
+      hpPct: 0.10,
+      atkPct: 0,
+      elemAtkPct: 0.10,
+      rcvPct: 0.14,
+      moveTimeBonus: 0,
+      cdReduce: 0,
+      dmgRed: 0,
+      comboBonus: 0,
+      defPierce: 0,
+      ignoreEnh: false,
+      comboShieldReduce: 0,
+      combo7Bonus: 0,
+      heroRuneBonus: 0.35
+    },
+    // ===== 🌑 暗屬性（2 件） =====
+    {
+      id: 'craft_dark_scythe',
+      name: '永夜・蝕月鐮刀',
+      short: '破強化・高攻',
+      element: 'dark',
+      accent: '#c084fc',
+      glyph: craftSvg('dark_scythe'),
+      statsText: '攻擊+18%・無視強化盾・7C以上+12%・暗屬再+10%',
+      hpPct: 0,
+      atkPct: 0.18,
+      elemAtkPct: 0.10,
+      rcvPct: 0,
+      moveTimeBonus: 0,
+      cdReduce: 0,
+      dmgRed: 0,
+      comboBonus: 0,
+      defPierce: 0,
+      ignoreEnh: true,
+      comboShieldReduce: 0,
+      combo7Bonus: 0.12,
+      heroRuneBonus: 0
+    },
+    {
+      id: 'craft_dark_hourglass',
+      name: '幽冥・噬星沙漏',
+      short: '減CD・破C盾',
+      element: 'dark',
+      accent: '#a855f7',
+      glyph: craftSvg('dark_hourglass'),
+      statsText: '攻擊+12%・Combo盾-3C・進場CD-1・暗屬再+8%',
+      hpPct: 0,
+      atkPct: 0.12,
+      elemAtkPct: 0.08,
+      rcvPct: 0,
+      moveTimeBonus: 0,
+      cdReduce: 1,
+      dmgRed: 0,
+      comboBonus: 0,
+      defPierce: 0,
+      ignoreEnh: false,
+      comboShieldReduce: 3,
       combo7Bonus: 0,
       heroRuneBonus: 0
     }
@@ -435,17 +696,38 @@ window.AetherSpire = window.AetherSpire || {};
     if (agg.dmgRed > 0) summaryChips.push(`減傷${Math.round(agg.dmgRed * 100)}%`);
     if (agg.comboBonus > 0) summaryChips.push(`+${agg.comboBonus}C`);
 
-    const cardsHtml = NS.ARMED_DRAGON_CRAFTS.map((c) => {
+    const activeFilter = game._tbCraftFilter || 'all';
+    const filterKeys = ['all', 'water', 'fire', 'wood', 'light', 'dark', 'neutral'];
+    const filterHtml = filterKeys.map((fk) => {
+      const m = NS.CRAFT_ELEMENT_META[fk] || { label: fk, color: '#e2e8f0' };
+      const cnt = fk === 'all'
+        ? NS.ARMED_DRAGON_CRAFTS.length
+        : NS.ARMED_DRAGON_CRAFTS.filter((c) => (c.element || 'neutral') === fk).length;
+      const isAct = activeFilter === fk;
+      return `<button type="button" class="tb-craft-filter-btn ${isAct ? 'is-active' : ''}" data-craft-filter="${fk}" style="--fcol:${m.color}">${m.label}<span>${cnt}</span></button>`;
+    }).join('');
+
+    const visibleCrafts = activeFilter === 'all'
+      ? NS.ARMED_DRAGON_CRAFTS
+      : NS.ARMED_DRAGON_CRAFTS.filter((c) => (c.element || 'neutral') === activeFilter);
+
+    const cardsHtml = visibleCrafts.map((c) => {
       const isEquippedHere = currentCraftId === c.id;
       const equippedSlots = [];
       game.teamCrafts.forEach((cid, i) => { if (cid === c.id) equippedSlots.push(i + 1); });
+      const elKey = c.element || 'neutral';
+      const elMeta = NS.CRAFT_ELEMENT_META[elKey] || NS.CRAFT_ELEMENT_META.neutral;
+      const isElemMatch = slotHero && elKey !== 'neutral' && slotHero.element === elKey;
       return `
-        <button type="button" class="tb-craft-card ${isEquippedHere ? 'is-equipped' : ''}" data-craft-id="${c.id}" style="--craft-accent:${c.accent}">
+        <button type="button" class="tb-craft-card ${isEquippedHere ? 'is-equipped' : ''} ${isElemMatch ? 'is-el-match' : ''}" data-craft-id="${c.id}" style="--craft-accent:${c.accent}">
           <span class="tbc-craft-glyph">${c.glyph}</span>
           <span class="tbc-craft-body">
             <span class="tbc-craft-title">
               <b>${c.name}</b>
-              ${isEquippedHere ? '<em class="tbc-eq-tag">已裝</em>' : (equippedSlots.length > 0 ? `<em class="tbc-used-tag">#${equippedSlots.join(',')}</em>` : '')}
+              <span class="tbc-title-tags">
+                ${elKey !== 'neutral' ? `<em class="tbc-el-tag" style="--fcol:${elMeta.color}">${elMeta.label.slice(0, 1)}${isElemMatch ? '★' : ''}</em>` : ''}
+                ${isEquippedHere ? '<em class="tbc-eq-tag">已裝</em>' : (equippedSlots.length > 0 ? `<em class="tbc-used-tag">#${equippedSlots.join(',')}</em>` : '')}
+              </span>
             </span>
             <small>${c.statsText}</small>
           </span>
@@ -455,7 +737,7 @@ window.AetherSpire = window.AetherSpire || {};
 
     container.innerHTML = `
       <div class="tb-craft-head">
-        <span class="tb-craft-title">武裝龍刻（為【${roleTag}${slotHero ? `・${slotHero.shortName}` : ''}】裝備）</span>
+        <span class="tb-craft-title">武裝龍刻（共 ${NS.ARMED_DRAGON_CRAFTS.length} 件｜為【${roleTag}${slotHero ? `・${slotHero.shortName}` : ''}】裝備）</span>
         <div class="tb-craft-head-right">
           <span class="tb-craft-count">已裝 ${agg.count}/6</span>
           ${currentCraftId ? '<button type="button" class="tbp-act-btn is-danger" id="btn-craft-unequip">卸下</button>' : ''}
@@ -463,8 +745,17 @@ window.AetherSpire = window.AetherSpire || {};
         </div>
       </div>
       ${summaryChips.length > 0 ? `<div class="tb-craft-summary">全隊武裝加成：${summaryChips.map((s) => `<span>${s}</span>`).join('')}</div>` : ''}
+      <div class="tb-craft-filter-bar">${filterHtml}</div>
       <div class="tb-craft-grid">${cardsHtml}</div>
     `;
+
+    container.querySelectorAll('[data-craft-filter]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        if (NS.sound && typeof NS.sound.starClick === 'function') NS.sound.starClick();
+        game._tbCraftFilter = btn.dataset.craftFilter || 'all';
+        NS.renderArmedCraftPanel(container, game);
+      });
+    });
 
     const backPoolBtn = container.querySelector('#btn-craft-back-pool');
     if (backPoolBtn) {
