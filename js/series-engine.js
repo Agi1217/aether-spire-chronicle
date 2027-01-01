@@ -252,9 +252,10 @@ window.AetherSpire = window.AetherSpire || {};
     el.querySelector('#swm-back').addEventListener('click', () => closeSeriesMap());
     el.querySelector('#swm-launch').addEventListener('click', () => {
       if (!selectedStageId) return;
-      const g = NS.gameInstance || window._aetherGame;
+      const g = NS.game || NS.gameInstance || window._aetherGame;
       closeSeriesMap();
       if (g && typeof g.startSpecialStage === 'function') {
+        if (g.dom && g.dom.chapterModal) g.dom.chapterModal.classList.add('hidden');
         g.startSpecialStage(selectedStageId);
       }
     });
@@ -441,13 +442,93 @@ window.AetherSpire = window.AetherSpire || {};
       });
     }
 
-    // 4. Register Stages
+    // 4. Register Stages (auto-builds playable waves from pack.enemies/cards if st.waves omitted!)
     NS.SPECIAL_STAGES = NS.SPECIAL_STAGES || {};
+    const enemyKeys = pack.enemies ? Object.keys(pack.enemies) : [];
+    const buildAutoWaves = (st, idx) => {
+      const order = idx + 1;
+      const eKey = st.bossEnemyKey || enemyKeys[idx % Math.max(1, enemyKeys.length)];
+      const eDef = (pack.enemies && pack.enemies[eKey]) || {};
+      const cardDef = (Array.isArray(pack.cards) && pack.cards.find((c) => c.id === eDef.cardId || c.artKey === eDef.artKey)) || {};
+      const stem = `${eDef.artKey || eKey || 'norse_baldr'}_cg`;
+      const portrait = eDef.portrait || `assets/${stem}.jpg?v=${ver}`;
+      const isBg = cardDef.tier === 'blackgold';
+      const baseHp = Math.round(95000 * Math.pow(1.36, idx));
+      const baseAtk = Math.round(5200 * Math.pow(1.18, idx));
+      const baseDef = Math.round(450 + idx * 320);
+
+      // Wave 1: Vanguard minion from previous/adjacent enemy in pack
+      const vKey = enemyKeys[(idx + enemyKeys.length - 1) % Math.max(1, enemyKeys.length)] || eKey;
+      const vDef = (pack.enemies && pack.enemies[vKey]) || eDef;
+      const vStem = `${vDef.artKey || vKey || stem}_cg`;
+      const vPortrait = vDef.portrait || `assets/${vStem}.jpg?v=${ver}`;
+      const bossObj = {
+        id: `${st.id}_boss`,
+        cardId: eDef.cardId || cardDef.id,
+        name: eDef.name || cardDef.name || st.name,
+        race: eDef.race || cardDef.race || '神族',
+        element: eDef.element || cardDef.element || 'light',
+        portrait,
+        hp: Math.round(baseHp * (st.isBossStage ? 1.85 : 1.35)),
+        atk: Math.round(baseAtk * (st.isBossStage ? 1.35 : 1.15)),
+        def: baseDef,
+        cdMax: st.isBossStage ? 2 : 3,
+        cd: 2,
+        isBoss: true,
+        dropChance: isBg ? 0.30 : 0.35,
+        desc: eDef.desc || st.desc || ''
+      };
+      if (cardDef.phase2ArtKey) {
+        bossObj.phase2 = {
+          hp: Math.round(bossObj.hp * 1.45),
+          atk: Math.round(bossObj.atk * 1.25),
+          def: Math.round(bossObj.def * 1.2),
+          cdMax: 2,
+          shield: { type: 'combo', minCombo: 6, label: '6+ Combo 盾', desc: '須達 6 Combo 以上才可破盾！' }
+        };
+      }
+      return [
+        {
+          waveNum: 1,
+          title: `${st.shortTitle || st.name}（Wave 1/2）：前哨守衛`,
+          subtitle: '擊破前哨守衛，迎戰本關主神！',
+          isBossWave: false,
+          enemies: [
+            {
+              id: `${st.id}_w1_a`,
+              cardId: vDef.cardId,
+              name: `${vDef.name || '神域守衛'}・幻影`,
+              race: vDef.race || '神族',
+              element: vDef.element || 'light',
+              portrait: vPortrait,
+              hp: Math.round(baseHp * 0.65),
+              atk: Math.round(baseAtk * 0.85),
+              def: Math.round(baseDef * 0.7),
+              cdMax: 2,
+              cd: 2,
+              dropChance: 0.24,
+              desc: vDef.desc || ''
+            }
+          ]
+        },
+        {
+          waveNum: 2,
+          title: `${st.shortTitle || st.name}（Wave 2/2）：${bossObj.name}`,
+          subtitle: st.desc || '擊破守關主神獲得機率掉卡！',
+          isBossWave: true,
+          enemies: [bossObj]
+        }
+      ];
+    };
+
     if (Array.isArray(pack.stages)) {
-      pack.stages.forEach((st) => {
+      pack.stages.forEach((st, idx) => {
         if (!st || !st.id) return;
         const fullSt = {
           ...st,
+          title: st.title || st.name || st.shortTitle,
+          bgTheme: st.bgTheme || pack.storyTheme || 'frost',
+          waves: (Array.isArray(st.waves) && st.waves.length > 0) ? st.waves : buildAutoWaves(st, idx),
           isSeriesPack: true,
           seriesId: id,
           bgUrl: st.bgUrl || pack.battleBg || ''
