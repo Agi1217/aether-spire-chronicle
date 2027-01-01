@@ -1156,6 +1156,9 @@ window.AetherSpire = window.AetherSpire || {};
         if (dragEl) this._positionOrbEl(dragEl, nextR, nextC, true);
 
         this.dragCurCell = { r: nextR, c: nextC };
+        if (this.hazardVfx && this.hazardVfx.emitters && this.hazardVfx.emitters.length > 0) {
+          this.hazardVfx.syncState(this.grid, this.terrains);
+        }
         this._dragFullPath.push({ r: nextR, c: nextC });
         this.trailPoints.push({ r: nextR, c: nextC });
         if (this.trailPoints.length > 26) this.trailPoints.shift();
