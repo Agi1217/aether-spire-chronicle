@@ -5391,7 +5391,7 @@ window.AetherSpire = window.AetherSpire || {};
         for (const { inst: h, tier, skillRating, power, teamPos } of s1Sorted) {
           const elMeta = NS.ELEMENTS[h.element];
           const inTeam = teamPos !== -1;
-          const roleTag = teamPos === 0 ? '♛ 隊長' : teamPos === 5 ? '★ 戰友' : inTeam ? '⚔ 上陣中' : '背包角色';
+          const roleTag = teamPos === 0 ? '♛ 隊長' : teamPos === 5 ? '★ 戰友' : inTeam ? '⚔ 上陣中' : '';
           const metricHtml = this._formatCardMetricBadge(this.fusionS1Filter.sort, h, skillRating, power);
           const rarShort = tier.key === 'blackgold' ? '👑 黑金' : tier.key === 'ssr' ? 'SSR' : tier.key === 'sr' ? 'SR' : 'R';
           const btn = document.createElement('button');
@@ -5406,7 +5406,7 @@ window.AetherSpire = window.AetherSpire || {};
             <div class="fmp-art">
               <img src="${NS.getCardThumbUrl ? NS.getCardThumbUrl(h.portrait) : h.portrait}" alt="${h.shortName || h.name}" loading="lazy" onerror="this.onerror=null;this.src='${h.portrait}';" />
               ${NS.renderElementGemBadge(h.element, 'fmp-el')}
-              <span class="fmp-role ${inTeam ? 'on-team' : ''}">${roleTag}</span>
+              ${roleTag ? `<span class="fmp-role on-team">${roleTag}</span>` : ''}
               ${h.evolved ? '<span class="fmp-evo">✦解放</span>' : ''}
               <span class="fmp-rar-chip rar-${tier.key}">${rarShort}</span>
               <span class="fmp-lv-chip">Lv.${h.level}</span>

@@ -16028,5 +16028,20 @@ button, .csh-wing-btn, .csh-hex-btn, .tos-dock-btn {
   }
 }
 
+/* Shrink Fusion/Bag card corner element gem to 70% (17-18px -> 12px; desktop 26px -> 18px) */
+.fusion-main-pick-card .fmp-el.el-gem-badge {
+  width: 18px !important;
+  height: 18px !important;
+  top: 3px !important;
+  left: 3px !important;
+}
+.tos-hub-portrait.is-subscreen-full .fusion-main-pick-card .fmp-el.el-gem-badge,
+.tos-hub-portrait.is-subscreen-full .fmp-el.el-gem-badge {
+  width: 12px !important;
+  height: 12px !important;
+  top: 2px !important;
+  left: 2px !important;
+}
+
 
 
