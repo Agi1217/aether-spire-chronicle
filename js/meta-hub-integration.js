@@ -695,12 +695,18 @@ window.AetherSpire = window.AetherSpire || {};
   function injectMetaRibbon() {
     const mapView = document.getElementById('hub-view-map');
     if (!mapView || document.getElementById('hub-meta-ribbon')) return;
+    const extraCount = (NS.SeriesEngine && typeof NS.SeriesEngine.listPackIds === 'function')
+      ? NS.SeriesEngine.listPackIds().length
+      : 0;
+    const totalSeries = 1 + extraCount;
+    const entryLabel = extraCount > 0 ? `✦資料片(${totalSeries})` : '🏮新春神祇';
+    const entryTitle = extraCount > 0 ? '點擊選擇：新春神祇 ／ 諸神黃昏・北歐神話等限定資料片' : '天官賜福・新春神祇賀歲典藏';
     const bar = document.createElement('div');
     bar.id = 'hub-meta-ribbon';
     bar.className = 'hub-meta-ribbon';
-    bar.setAttribute('aria-label', '新春、試煉、昇華、龍刻與成就快捷列');
+    bar.setAttribute('aria-label', '資料片、試煉、昇華、龍刻與成就快捷列');
     bar.innerHTML = `
-      <button type="button" class="hmr-chip is-cny-festive" id="btn-meta-cny">🏮新春神祇</button>
+      <button type="button" class="hmr-chip is-cny-festive" id="btn-meta-cny" title="${entryTitle}">${entryLabel}${extraCount > 0 ? '<em class="hmr-dot">NEW</em>' : ''}</button>
       <button type="button" class="hmr-chip" id="btn-meta-trials"><img src="assets/ui_common/ico_calendar.webp?v=${V}" alt="" />每日裂隙<em id="hmr-trial-dot" class="hmr-dot hidden">1</em></button>
       <button type="button" class="hmr-chip" id="btn-meta-ascend"><img src="assets/ui_common/sort_ascend.webp?v=${V}" alt="" />昇華突破</button>
       <button type="button" class="hmr-chip" id="btn-meta-forge"><img src="assets/craft_icons/craft_excalibur.webp?v=${V}" alt="" />龍刻鍛造</button>
@@ -709,7 +715,12 @@ window.AetherSpire = window.AetherSpire || {};
     mapView.insertBefore(bar, mapView.firstChild);
 
     bar.querySelector('#btn-meta-cny').addEventListener('click', () => {
-      if (NS.CnyPagodaMap && typeof NS.CnyPagodaMap.open === 'function') {
+      if (NS.SeriesEngine && typeof NS.SeriesEngine.listPackIds === 'function' && NS.SeriesEngine.listPackIds().length > 0) {
+        NS.SeriesEngine.openHubSeriesDrawer(() => {
+          if (NS.CnyPagodaMap && typeof NS.CnyPagodaMap.open === 'function') NS.CnyPagodaMap.open(undefined, true);
+          else openCnyEventModal();
+        });
+      } else if (NS.CnyPagodaMap && typeof NS.CnyPagodaMap.open === 'function') {
         NS.CnyPagodaMap.open();
       } else {
         openCnyEventModal();

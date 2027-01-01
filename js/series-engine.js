@@ -227,7 +227,7 @@ window.AetherSpire = window.AetherSpire || {};
     const el = document.createElement('div');
     el.id = 'series-world-map-overlay';
     el.className = 'series-world-map-overlay hidden';
-    el.style.cssText = 'position:fixed;inset:0;z-index:2600;background:#070b14;display:flex;flex-direction:column;align-items:center;justify-content:space-between;overflow:hidden;font-family:inherit;color:#f8fafc;';
+    el.style.cssText = 'position:fixed;inset:0;z-index:9650;background:#070b14;display:flex;flex-direction:column;align-items:center;justify-content:space-between;overflow:hidden;font-family:inherit;color:#f8fafc;';
     el.innerHTML = `
       <img id="swm-bg" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0.94;pointer-events:none;" />
       <canvas id="swm-vfx" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2;"></canvas>
@@ -256,6 +256,10 @@ window.AetherSpire = window.AetherSpire || {};
       closeSeriesMap();
       if (g && typeof g.startSpecialStage === 'function') {
         if (g.dom && g.dom.chapterModal) g.dom.chapterModal.classList.add('hidden');
+        const hub = document.getElementById('hub-modal');
+        if (hub) hub.classList.add('hidden');
+        const chap = document.getElementById('chapter-modal');
+        if (chap) chap.classList.add('hidden');
         g.startSpecialStage(selectedStageId);
       }
     });
@@ -327,7 +331,7 @@ window.AetherSpire = window.AetherSpire || {};
     if (!drawerEl) {
       drawerEl = document.createElement('div');
       drawerEl.id = 'series-hub-drawer';
-      drawerEl.style.cssText = 'position:fixed;inset:0;z-index:2550;background:rgba(2,6,23,0.82);display:flex;align-items:center;justify-content:center;padding:16px;';
+      drawerEl.style.cssText = 'position:fixed;inset:0;z-index:9600;background:rgba(2,6,23,0.86);display:flex;align-items:center;justify-content:center;padding:16px;';
       drawerEl.addEventListener('click', (e) => { if (e.target === drawerEl) drawerEl.style.display = 'none'; });
       document.body.appendChild(drawerEl);
     }
@@ -424,6 +428,7 @@ window.AetherSpire = window.AetherSpire || {};
           NS.CARD_LIBRARY.push(cardObj);
         }
         NS.CARD_MAP[c.id] = cardObj;
+        if (NS.CARD_CATALOG) NS.CARD_CATALOG[c.id] = cardObj;
         if (c.inGacha && Array.isArray(NS.GACHA_POOL) && !NS.GACHA_POOL.some((g) => g.cardId === c.id)) {
           NS.GACHA_POOL.push({ cardId: c.id, weight: c.weight || 4, tier: c.tier || 'ssr' });
         }
