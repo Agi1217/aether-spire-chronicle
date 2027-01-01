@@ -2814,6 +2814,7 @@ body.is-orb-dragging .battle-settings-glow-btn {
 .title-screen-overlay .ts-top-bar {
   padding: 10px 12px 0 !important;
   gap: 8px !important;
+  justify-content: flex-end !important;
 }
 .title-screen-overlay .ts-edition-pill {
   font-size: 0.62rem !important;
