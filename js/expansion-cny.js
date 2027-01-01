@@ -56,12 +56,29 @@ window.AetherSpire = window.AetherSpire || {};
       leaderSkillDesc: '全隊攻擊 5.7x、生命 2.1x；火／光額外 1.45x；首消 ≥5 Combo 再 1.35x！',
       leaderRule: { teamAtk: 5.7, teamHp: 2.1, elBoost: 'fire', elMult: 1.45, comboMin: 5, comboAtk: 1.35, moveTimeBonus: 2 },
       skillId: 'cny_wealth_whip',
+      skillIcon: '💰',
       skillName: '黃金萬兩・金鞭破陣',
       skillTag: '無視全消盾與防禦・55x全體直傷・加3C・雙排火光強化',
       skillDesc: '轟出 55x 火屬無視防禦全體直傷，本回合無視屬性全消盾與防禦力，左右排轉火強化、中排轉光強化，全隊 2T 基礎 +3 Combo 與雙倍追打！',
-      origin: '玄壇財庫・五路金殿',
-      bio: '手執九節打神金鞭、身伴烈焰黑虎的五路武財神之首，掌管人間財祿與無上爆發威能。',
-      story: '趙公明豪邁大笑踏火而來，不僅為星穹旅人帶來無盡金光祝福，更以一記金鞭轟碎一切屬性全消壁壘。'
+      extraSkills: [
+        {
+          id: 'cny_wealth_basin',
+          icon: '🪙',
+          name: '招財進寶・聚寶天降',
+          tag: '淨化全障・無視強化/連擊/黑白盾・五屬強化陣・回滿',
+          desc: '淨化全盤異常障礙，本回合無視強化盾／Combo 盾／黑白棋盾，固版排列五屬＋心全強化聚寶吉祥陣，回復 100% HP 並賦予全隊 2.6x 爆發與轉珠 +4 秒！'
+        },
+        {
+          id: 'cny_wealth_tiger',
+          icon: '🐯',
+          name: '黑虎咆哮・五路封神',
+          tag: '無視拼圖/防禦・88x直傷・隊友CD-2・龍刻+45%・減傷70%',
+          desc: '召喚黑金猛虎踏焰咆哮！本回合無視拼圖盾與防禦力，轟出 88x 火屬破防全體直傷並附加敵全體易傷/破甲（+40%，2T），其他隊友 CD -2、星穹龍刻充能 +45% 並展開 2T 70% 減傷護盾！'
+        }
+      ],
+      origin: '玄壇財庫・黑金五路金殿',
+      bio: '手執九節打神金鞭、座騎烈焰黑虎的五路武財神之首，坐擁「金鞭破陣・聚寶天降・黑虎封神」三大黑金絕學，攻守兼備、招財無雙。',
+      story: '趙公明豪邁大笑踏火而來：一鞭轟碎屬性全消壁壘、二祭聚寶盆淨化萬障回滿生機、三喚黑虎咆哮破盡拼圖並催動全隊神威！'
     },
     {
       id: 'card_cny_mazu',
@@ -1534,6 +1551,46 @@ window.AetherSpire = window.AetherSpire || {};
           });
           await game._dealSkillDirectDamage('fire', Math.round((hero.atk || 3400) * 55), true);
           game.log('💰 【黃金萬兩・金鞭破陣】55x 火屬破防直傷、無視全消盾、雙排火光強化＋2T 加 3C 與雙倍追打！', 'gold');
+          return true;
+        }
+        case 'cny_wealth_basin': {
+          b.purifyBoardHazards('heart');
+          game.buffs.ignoreShieldTypes = [...(game.buffs.ignoreShieldTypes || []), 'enhanced', 'combo', 'monochrome'];
+          game.buffs.teamAtkBoost = Math.max(game.buffs.teamAtkBoost || 1, 2.6);
+          game.buffs.timeBonus = (game.buffs.timeBonus || 0) + 4;
+          game._syncMoveTimeUi();
+          game.hp = game.maxHp;
+          game._updateHpBar();
+          const elsBasin = ['fire', 'light', 'heart', 'water', 'wood', 'dark'];
+          await b.transformOrbs(() => true, (orb, r, c) => {
+            orb.type = elsBasin[(r * 3 + c) % 6];
+            orb.enhanced = true;
+            b.clearOrbObstacles(orb);
+          });
+          game.log('🪙 【招財進寶・聚寶天降】淨化全障、無視強化/連擊/黑白盾、五屬聚寶強化陣、回滿 100% HP＋全隊 2.6x＋轉珠 +4s！', 'gold');
+          return true;
+        }
+        case 'cny_wealth_tiger': {
+          game.buffs.ignoreDef = true;
+          game.buffs.ignoreShieldTypes = [...(game.buffs.ignoreShieldTypes || []), 'puzzle'];
+          game.buffs.damageReduction = Math.max(game.buffs.damageReduction || 0, 0.70);
+          game.partyStatuses = game.partyStatuses || {};
+          game.partyStatuses.shield_wall = { turns: 2, value: 0.70 };
+          game.enemies.forEach((e) => {
+            if (e && e.alive) {
+              e.debuffs = e.debuffs || {};
+              e.debuffs.vulnerable = { turns: 2, value: 0.40 };
+              e.debuffs.armor_break = { turns: 2, value: 0.40 };
+            }
+          });
+          game.heroes.forEach((h) => {
+            if (h && h !== hero && h.cd > 0) h.cd = Math.max(0, h.cd - 2);
+          });
+          game.resonanceCharge = Math.min(100, (game.resonanceCharge || 0) + 45);
+          if (typeof game._updateResonanceUi === 'function') game._updateResonanceUi();
+          game._renderParty();
+          await game._dealSkillDirectDamage('fire', Math.round((hero.atk || 3480) * 88), true);
+          game.log('🐯 【黑虎咆哮・五路封神】無視拼圖與防禦！88x 火屬怒轟、敵破甲易傷 +40%(2T)、隊友 CD -2、龍刻 +45%＋70% 減傷 2T！', 'gold');
           return true;
         }
         case 'cny_mazu_aegis': {
