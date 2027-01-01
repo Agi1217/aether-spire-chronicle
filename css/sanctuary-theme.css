@@ -16201,7 +16201,7 @@ button, .csh-wing-btn, .csh-hex-btn, .tos-dock-btn {
   width: 100%;
   height: 100%;
   pointer-events: none;
-  z-index: 9;
+  z-index: 26;
 }
 .terrain-cell {
   position: absolute;
@@ -16400,24 +16400,29 @@ button, .csh-wing-btn, .csh-hex-btn, .tos-dock-btn {
 /* =====================================================================
    v=20270101_278: BATCH 2 HAZARDS (迷霧 / 枯藤 / 泡沫之護 / 煉獄之火)
    ===================================================================== */
-/* 1. 迷霧 (Fog Overlay ABOVE runestones — parts temporarily on drag!) */
+/* 1. 迷霧 (Fog Overlay ABOVE runestones — z-index 22 > .runestone 10, completely obscures gems underneath!) */
 .board-fog-layer {
   position: absolute;
   inset: 0;
   pointer-events: none;
-  z-index: 8;
+  z-index: 22;
   overflow: hidden;
 }
 .fog-cell {
   position: absolute;
-  background: url('../assets/board_traps/terrain_fog.webp?v=20270101_278') center / cover no-repeat;
-  opacity: 0.88;
+  background-color: rgba(30, 41, 59, 0.72);
+  background-image: url('../assets/board_traps/terrain_fog.webp?v=20270101_278');
+  background-position: center;
+  background-size: 142% 142%;
+  background-repeat: no-repeat;
+  border-radius: 6px;
+  opacity: 0.99;
   transition: opacity 0.22s ease;
   animation: tsFogDrift 3.8s ease-in-out infinite alternate;
   transform-origin: center;
 }
 .fog-cell.is-fog-parted {
-  opacity: 0.14 !important;
+  opacity: 0.16 !important;
 }
 @keyframes tsFogDrift {
   0%   { transform: translate(-2%, -1%) scale(1.12); }
