@@ -15979,5 +15979,54 @@ button, .csh-wing-btn, .csh-hex-btn, .tos-dock-btn {
   max-height: calc(92dvh - 64px);
 }
 
+/* =========================================================================
+   MOBILE STABILITY & GPU MEMORY SHIELD (Prevents iOS Safari Jetsam crashes!)
+   - Drops heavy backdrop-filter compositing layers on large overlays
+   - Virtualizes 142-card grids via content-visibility: auto
+   - Suppresses excessive offscreen infinite animations & will-change bloat
+   ========================================================================= */
+@media (max-width: 768px), (pointer: coarse) {
+  .modal-backdrop,
+  .battle-settings-backdrop,
+  .story-modal-card,
+  .battle-settings-popover,
+  .cny-pagoda-dock,
+  .cny-top-pill,
+  .cny-top-progress {
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+
+  .dex-tile,
+  .tb-box-card,
+  .bag-card-btn,
+  .fusion-main-pick-card {
+    content-visibility: auto;
+    contain-intrinsic-size: 132px 176px;
+    will-change: auto !important;
+    filter: none !important;
+  }
+
+  /* Keep Black-Gold sheen visible on Dex tiles without spinning 30+ infinite GPU animations at once */
+  .dex-tile.rarity-blackgold::before {
+    animation: none !important;
+    opacity: 0.24 !important;
+  }
+
+  .ambient-motes,
+  .hd2d-bokeh-layer {
+    display: none !important;
+  }
+
+  .ts-boss-pantheon,
+  .ts-hero-ensemble,
+  .cny-pagoda-img,
+  .hero-img,
+  .dex-thumb-wrap img,
+  .tbc-art-wrap img {
+    will-change: auto !important;
+  }
+}
+
 
 

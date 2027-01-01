@@ -1957,10 +1957,23 @@ window.AetherSpire = window.AetherSpire || {};
       if (this.dom && this.dom.dexCardGrid && this.dom.dexCardGrid.childElementCount > 0) {
         this.dom.dexCardGrid.innerHTML = '';
       }
+      if (this.dom && this.dom.hubPartyGrid && this.dom.hubPartyGrid.childElementCount > 0) {
+        this.dom.hubPartyGrid.innerHTML = '';
+      }
       const f1 = document.getElementById('fusion-step1-grid');
       if (f1 && f1.childElementCount > 0) f1.innerHTML = '';
       const f2 = document.getElementById('fusion-mat-grid');
       if (f2 && f2.childElementCount > 0) f2.innerHTML = '';
+      // Also shrink idle full-screen FX canvas backing buffers on mobile to avoid OOM Jetsam kills
+      if (IS_MOBILE_SAFARI_GUARD) {
+        ['cutin-particle-canvas', 'boss-transform-canvas', 'skill-vfx-canvas'].forEach((cid) => {
+          const cv = document.getElementById(cid);
+          if (cv && (cv.width > 1 || cv.height > 1)) {
+            cv.width = 1;
+            cv.height = 1;
+          }
+        });
+      }
     }
 
     _spawnAmbientMotes() {
@@ -6272,11 +6285,14 @@ window.AetherSpire = window.AetherSpire || {};
       };
       const geminiUrl = GEMINI_STAGE_BG_MAP[bgKey] || GEMINI_STAGE_BG_MAP[0];
       this._currentStageBgUrl = geminiUrl;
-      if (!this._marchBgCache) this._marchBgCache = {};
-      if (geminiUrl && !this._marchBgCache[geminiUrl]) {
-        const pre = new Image();
-        pre.src = geminiUrl;
-        this._marchBgCache[geminiUrl] = pre;
+      // Keep ONLY the active stage backdrop cached so switching chapters never accumulates 13 decoded bitmaps in RAM!
+      if (!this._marchBgCache || !this._marchBgCache[geminiUrl]) {
+        this._marchBgCache = {};
+        if (geminiUrl) {
+          const pre = new Image();
+          pre.src = geminiUrl;
+          this._marchBgCache[geminiUrl] = pre;
+        }
       }
       const stageEnvEl = document.getElementById('stage-env-backdrop');
       const battleStageEl = document.querySelector('.tos-battle-stage .battlefield-stage');
@@ -8223,6 +8239,10 @@ window.AetherSpire = window.AetherSpire || {};
           this._cutinVfxRaf = requestAnimationFrame(tick);
         } else {
           ctx.clearRect(0, 0, W, H);
+          if (IS_MOBILE_SAFARI_GUARD && canvas) {
+            canvas.width = 1;
+            canvas.height = 1;
+          }
           this._cutinVfxRaf = null;
         }
       };

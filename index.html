@@ -7,6 +7,40 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="星穹聖塔" />
   <meta name="theme-color" content="#050914" />
+  <script>
+    /* Mobile WebKit/Safari GPU Crash Shield (runs before all VFX scripts; zero desktop impact!) */
+    (function () {
+      var isMob = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent || '') ||
+        (window.matchMedia && window.matchMedia('(pointer: coarse)').matches) ||
+        (window.innerWidth || 999) <= 768;
+      if (!isMob || typeof CanvasRenderingContext2D === 'undefined') return;
+      try {
+        var proto = CanvasRenderingContext2D.prototype;
+        var sbDesc = Object.getOwnPropertyDescriptor(proto, 'shadowBlur');
+        if (sbDesc && sbDesc.set) {
+          Object.defineProperty(proto, 'shadowBlur', {
+            configurable: true,
+            get: function () { return 0; },
+            set: function () { /* skip per-frame Gaussian blur buffers on mobile GPU */ }
+          });
+        }
+        var fDesc = Object.getOwnPropertyDescriptor(proto, 'filter');
+        if (fDesc && fDesc.set) {
+          Object.defineProperty(proto, 'filter', {
+            configurable: true,
+            get: fDesc.get,
+            set: function (v) {
+              if (typeof v === 'string' && v.indexOf('blur(') !== -1) {
+                fDesc.set.call(this, 'none');
+              } else {
+                fDesc.set.call(this, v);
+              }
+            }
+          });
+        }
+      } catch (_) {}
+    })();
+  </script>
   <title>星穹聖塔：符石紀元 | Aether Spire</title>
   <link rel="icon" type="image/png" href="assets/aether_spire_icon.png?v=20261206_5" />
   <link rel="shortcut icon" href="assets/aether_spire.ico?v=20261206_5" />
@@ -16,7 +50,7 @@
   <noscript><link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Noto+Sans+TC:wght@500;700;900&family=Noto+Serif+TC:wght@500;700;900&display=swap" rel="stylesheet" /></noscript>
   <link rel="stylesheet" href="css/tokens.css?v=20261206_6" />
   <link rel="stylesheet" href="css/style.css?v=20261227_159" />
-  <link rel="stylesheet" href="css/sanctuary-theme.css?v=20261231_257" />
+  <link rel="stylesheet" href="css/sanctuary-theme.css?v=20270101_268" />
   <link rel="stylesheet" href="css/holo-card-3d.css?v=20270101_262" />
 </head>
 <body class="theme-ch1">
@@ -1633,8 +1667,8 @@
 
   <script defer src="js/save-vault.js?v=20261228_233"></script>
   <script defer src="js/onboarding-tutorial.js?v=20261228_236"></script>
-  <script defer src="js/game.js?v=20270101_267"></script>
-  <script defer src="js/cny-pagoda-map.js?v=20261231_255"></script>
+  <script defer src="js/game.js?v=20270101_268"></script>
+  <script defer src="js/cny-pagoda-map.js?v=20270101_268"></script>
   <script defer src="js/meta-hub-integration.js?v=20270101_264"></script>
   <script defer src="js/holo-card-3d.js?v=20270101_262"></script>
 </body>
