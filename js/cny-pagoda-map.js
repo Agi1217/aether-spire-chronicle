@@ -606,7 +606,11 @@ window.AetherSpire = window.AetherSpire || {};
     }
   }
 
-  function open(preferredOrder) {
+  function open(preferredOrder, bypassSeriesDrawer = false) {
+    if (!bypassSeriesDrawer && !preferredOrder && NS.SeriesEngine && typeof NS.SeriesEngine.listPackIds === 'function' && NS.SeriesEngine.listPackIds().length > 0) {
+      NS.SeriesEngine.openHubSeriesDrawer(() => open(preferredOrder, true));
+      return;
+    }
     bindOnce();
     const mapRoot = document.getElementById('cny-pagoda-map');
     const spireHub = document.getElementById('celestial-spire-hub');

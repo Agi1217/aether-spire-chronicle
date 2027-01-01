@@ -290,6 +290,12 @@ window.AetherSpire = window.AetherSpire || {};
       return NS.getCnyStageHazardPlan(order, waveNum);
     }
 
+    // Modular Series Expansion Pack custom 0..2 wave hazards (strictly capped by makePlan!)
+    if (NS.SeriesEngine && typeof NS.SeriesEngine.getHazardPlan === 'function') {
+      const sp = NS.SeriesEngine.getHazardPlan(specialStageId, waveNum);
+      if (sp) return makePlan(sp.tier || 2, sp.obstacles || [], sp.terrains || null);
+    }
+
     if (specialStageId.startsWith('special_trial_') || specialStageId.startsWith('daily_')) {
       if (specialStageId.includes('water')) return makePlan(1, [{ kind: 'freeze', count: 2 }]);
       if (specialStageId.includes('fire'))  return makePlan(1, [], { burnTile: [[2, 2], [2, 3]] });

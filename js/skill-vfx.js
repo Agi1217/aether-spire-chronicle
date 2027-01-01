@@ -100,7 +100,26 @@ window.AetherSpire = window.AetherSpire || {};
       this._resize();
       this.canvas.classList.add('active');
 
-      const state = this._initSkillParticles(skillType);
+      // Resolve modular Series Pack ultPreset (8 zero-shadowBlur templates!)
+      let resolvedType = skillType;
+      const presetMap = {
+        celestial_beam:   'arthur_light_forge',
+        blade_storm:      'arthur_light_forge',
+        petal_tempest:    'elise_nature_grace',
+        dragon_coil:      'asura_inferno_burst',
+        frost_nova:       'thor_order_board',
+        thunder_judgment: 'thor_order_board',
+        void_eclipse:     'fafnir_dragon_roar',
+        holy_mandala:     'chronos_time_stop'
+      };
+      if (NS.SeriesEngine && typeof NS.SeriesEngine.getUltPreset === 'function') {
+        const up = NS.SeriesEngine.getUltPreset(skillType);
+        if (up && up.preset && presetMap[up.preset]) resolvedType = presetMap[up.preset];
+      } else if (presetMap[skillType]) {
+        resolvedType = presetMap[skillType];
+      }
+
+      const state = this._initSkillParticles(resolvedType);
       const startTs = performance.now();
 
       return new Promise((resolve) => {
@@ -109,7 +128,7 @@ window.AetherSpire = window.AetherSpire || {};
           const t = Math.max(0, Math.min(1, elapsed / durationMs));
           this.ctx.clearRect(0, 0, this.w, this.h);
 
-          switch (skillType) {
+          switch (resolvedType) {
             case 'arthur_light_forge':
               this._drawArthurHolySword(t, state);
               break;

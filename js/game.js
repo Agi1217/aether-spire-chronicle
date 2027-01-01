@@ -3043,6 +3043,10 @@ window.AetherSpire = window.AetherSpire || {};
       const isBossNow = forceBossWave !== null
         ? !!forceBossWave
         : !!(this.enemies && this.enemies.some((e) => e.alive && (e.isBoss || e.isHellBoss)));
+      if (this.specialStageId && NS.SeriesEngine && typeof NS.SeriesEngine.resolveBgm === 'function') {
+        const sBgm = NS.SeriesEngine.resolveBgm(this.specialStageId, isBossNow);
+        if (sBgm) return sBgm;
+      }
       if (NS.bgm && typeof NS.bgm.resolveStageTrack === 'function') {
         return NS.bgm.resolveStageTrack(
           this.chapterIndex,
@@ -6716,6 +6720,12 @@ window.AetherSpire = window.AetherSpire || {};
           const cnyPack = NS.getCnyIntroStory(this.specialStageId);
           if (cnyPack && Array.isArray(cnyPack.slides) && cnyPack.slides.length > 0) {
             return cnyPack;
+          }
+        }
+        if (NS.SeriesEngine && typeof NS.SeriesEngine.getIntroStory === 'function') {
+          const sPack = NS.SeriesEngine.getIntroStory(this.specialStageId);
+          if (sPack && Array.isArray(sPack.slides) && sPack.slides.length > 0) {
+            return sPack;
           }
         }
         const st = NS.SPECIAL_STAGES && NS.SPECIAL_STAGES[this.specialStageId];
@@ -11629,6 +11639,9 @@ window.AetherSpire = window.AetherSpire || {};
         if (st.isCnyEvent && NS.CnyEvent && typeof NS.CnyEvent.recordClear === 'function') {
           NS.CnyEvent.recordClear(st.id, this);
         }
+        if (st.isSeriesPack && NS.SeriesEngine && typeof NS.SeriesEngine.recordClear === 'function') {
+          NS.SeriesEngine.recordClear(st.id);
+        }
         this._saveProgress();
         if (NS.onboarding && typeof NS.onboarding.onStageCleared === 'function') {
           NS.onboarding.onStageCleared(this, st);
@@ -11646,6 +11659,19 @@ window.AetherSpire = window.AetherSpire || {};
               bgUrl: outroPack.bgUrl || 'assets/battle_bg/bg_cny_palace.jpg',
               bgmKey: outroPack.bgmKey || 'cny_normal',
               theme: outroPack.theme || 'embers',
+              isOutro: true,
+              onComplete: () => this._showResultModal(true)
+            });
+            return;
+          }
+        }
+        if (st.isSeriesPack && this.stageStoryEnabled && NS.SeriesEngine && typeof NS.SeriesEngine.getOutroStory === 'function') {
+          const sOutro = NS.SeriesEngine.getOutroStory(st.id);
+          if (sOutro && Array.isArray(sOutro.slides) && sOutro.slides.length > 0) {
+            this._openStorySequence(sOutro.banner, sOutro.slides, {
+              bgUrl: sOutro.bgUrl || st.bgUrl || null,
+              bgmKey: sOutro.bgmKey || null,
+              theme: sOutro.theme || 'holy',
               isOutro: true,
               onComplete: () => this._showResultModal(true)
             });
