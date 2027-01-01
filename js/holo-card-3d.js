@@ -30,7 +30,17 @@
   let lastEv = null;
   let autoPhase = 0;
 
+  function isNonBgDexCard(el) {
+    if (!el) return false;
+    return (el.classList.contains('dex-tile') || el.id === 'zoom-card-frame') &&
+      !el.classList.contains('rarity-blackgold');
+  }
+
   function applyTilt(el, clientX, clientY) {
+    if (isNonBgDexCard(el)) {
+      resetTilt(el);
+      return;
+    }
     const rect = el.getBoundingClientRect();
     if (!rect.width || !rect.height) return;
     const nx = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
@@ -105,21 +115,26 @@
       return;
     }
     if (zf && activeCard !== zf) {
-      autoPhase += 0.022;
-      const rx = Math.sin(autoPhase * 0.9) * 5.2;
-      const ry = Math.cos(autoPhase * 0.7) * 6.8;
-      const mx = 50 + Math.cos(autoPhase * 0.7) * 28;
-      const my = 50 + Math.sin(autoPhase * 0.9) * 26;
-      zf.classList.add('hc3d-host');
-      zf.style.setProperty('--hc-rx', `${rx.toFixed(2)}deg`);
-      zf.style.setProperty('--hc-ry', `${ry.toFixed(2)}deg`);
-      zf.style.setProperty('--hc-mx', `${mx.toFixed(1)}%`);
-      zf.style.setProperty('--hc-my', `${my.toFixed(1)}%`);
-      zf.style.setProperty('--hc-px', `${mx.toFixed(1)}%`);
-      zf.style.setProperty('--hc-py', `${my.toFixed(1)}%`);
-      zf.style.setProperty('--hc-qx', `${(Math.cos(autoPhase * 0.7) * -6).toFixed(1)}px`);
-      zf.style.setProperty('--hc-qy', `${(Math.sin(autoPhase * 0.9) * -6).toFixed(1)}px`);
-      zf.style.transform = `perspective(820px) rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg)`;
+      if (!zf.classList.contains('rarity-blackgold')) {
+        zf.classList.remove('is-hc3d-active');
+        zf.style.transform = 'none';
+      } else {
+        autoPhase += 0.022;
+        const rx = Math.sin(autoPhase * 0.9) * 5.2;
+        const ry = Math.cos(autoPhase * 0.7) * 6.8;
+        const mx = 50 + Math.cos(autoPhase * 0.7) * 28;
+        const my = 50 + Math.sin(autoPhase * 0.9) * 26;
+        zf.classList.add('hc3d-host');
+        zf.style.setProperty('--hc-rx', `${rx.toFixed(2)}deg`);
+        zf.style.setProperty('--hc-ry', `${ry.toFixed(2)}deg`);
+        zf.style.setProperty('--hc-mx', `${mx.toFixed(1)}%`);
+        zf.style.setProperty('--hc-my', `${my.toFixed(1)}%`);
+        zf.style.setProperty('--hc-px', `${mx.toFixed(1)}%`);
+        zf.style.setProperty('--hc-py', `${my.toFixed(1)}%`);
+        zf.style.setProperty('--hc-qx', `${(Math.cos(autoPhase * 0.7) * -6).toFixed(1)}px`);
+        zf.style.setProperty('--hc-qy', `${(Math.sin(autoPhase * 0.9) * -6).toFixed(1)}px`);
+        zf.style.transform = `perspective(820px) rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg)`;
+      }
     }
     idleRafId = requestAnimationFrame(tickZoomIdle);
   }

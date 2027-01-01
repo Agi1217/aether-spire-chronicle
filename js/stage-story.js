@@ -821,6 +821,10 @@ window.AetherSpire = window.AetherSpire || {};
   // Special Event Dungeons (Expanded -> 13 lively hero-banter lines each!)
   // =====================================================================
   NS.getSpecialStageStory = function (specialId) {
+    if (specialId && specialId.startsWith('special_cny_') && typeof NS.getCnyIntroStory === 'function') {
+      const pack = NS.getCnyIntroStory(specialId);
+      return (pack && Array.isArray(pack.slides)) ? pack.slides : [];
+    }
     if (specialId === 'special_soul_ruins') {
       return [
         nLine('穿越隱匿於聖塔側廊的翡翠傳送陣，無數懸浮的金色結晶如星海般照亮整座古老石窟。', '序幕'),

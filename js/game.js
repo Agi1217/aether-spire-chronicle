@@ -3314,7 +3314,13 @@ window.AetherSpire = window.AetherSpire || {};
       this.dom.zoomCardFrame.className = `cz-card-frame rarity-${tier.key} ${lore.motion}`;
       void this.dom.zoomCardFrame.offsetWidth;
       this.dom.zoomCardFrame.classList.add('is-entering');
-      this._triggerZoomCardSparkle(true);
+      if (tier.key === 'blackgold') {
+        this._triggerZoomCardSparkle(true);
+      }
+      const presetBar = this.dom.cardZoomModal ? this.dom.cardZoomModal.querySelector('.hc3d-preset-bar') : null;
+      if (presetBar) {
+        presetBar.classList.toggle('hidden', tier.key !== 'blackgold');
+      }
 
       this.dom.zoomCardImg.src = card.portrait;
       this.dom.zoomCardImg.alt = card.name;
@@ -6476,13 +6482,17 @@ window.AetherSpire = window.AetherSpire || {};
       this._applyBattlefieldTheme(bgKey);
       this.dom.chapterPill.textContent = pillLabel;
       this._savedBattleBgm = null;
+      this._storyOnComplete = null;
+      this._activeStoryBgUrl = null;
+      this._activeStoryTheme = null;
+      this._activeStoryIsOutro = false;
       const storyPack = showIntro && this.stageStoryEnabled ? this._prepareStageStorySlides() : { banner: '', slides: [] };
       const willShowStory = !this.titleScreenActive && storyPack.slides.length > 0;
       if (NS.bgm) {
         if (this.titleScreenActive) {
           NS.bgm.setTrack('title', 0, -1);
         } else if (willShowStory) {
-          NS.bgm.setTrack('map', 0, -1);
+          NS.bgm.setTrack(storyPack.bgmKey || 'map', 0, -1);
         } else {
           const resolved = this._getStageBattleBgm(false);
           NS.bgm.setTrack(resolved.key, resolved.semi, resolved.variant);
@@ -6572,7 +6582,12 @@ window.AetherSpire = window.AetherSpire || {};
 
       if (willShowStory) {
         if (!this.specialStageId) this.seenChapterIntros[ch.id] = true;
-        this._openStorySequence(storyPack.banner, storyPack.slides);
+        this._openStorySequence(storyPack.banner, storyPack.slides, {
+          bgUrl: storyPack.bgUrl || null,
+          bgmKey: storyPack.bgmKey || null,
+          theme: storyPack.theme || null,
+          isOutro: false
+        });
       } else {
         this._stopStoryTypewriter();
         this.dom.storyModal.classList.add('hidden');
@@ -6582,6 +6597,12 @@ window.AetherSpire = window.AetherSpire || {};
 
     _prepareStageStorySlides() {
       if (this.specialStageId) {
+        if (this.specialStageId.startsWith('special_cny_') && typeof NS.getCnyIntroStory === 'function') {
+          const cnyPack = NS.getCnyIntroStory(this.specialStageId);
+          if (cnyPack && Array.isArray(cnyPack.slides) && cnyPack.slides.length > 0) {
+            return cnyPack;
+          }
+        }
         const st = NS.SPECIAL_STAGES && NS.SPECIAL_STAGES[this.specialStageId];
         const slides = (NS.getSpecialStageStory && NS.getSpecialStageStory(this.specialStageId)) || [];
         return {
@@ -6601,10 +6622,17 @@ window.AetherSpire = window.AetherSpire || {};
       return { banner: stageTag, slides };
     }
 
-    _openStorySequence(banner, slides) {
+    _openStorySequence(banner, slides, opts = null) {
       this._stopStoryTypewriter();
       this.activeStoryBanner = banner || `✦ ${this.currentChapter.title}・過場劇情 ✦`;
       this.activeStorySlides = slides && slides.length > 0 ? slides : (this.currentChapter.story || []);
+      this._storyOnComplete = (opts && typeof opts.onComplete === 'function') ? opts.onComplete : null;
+      this._activeStoryBgUrl = (opts && opts.bgUrl) ? opts.bgUrl : null;
+      this._activeStoryTheme = (opts && opts.theme) ? opts.theme : null;
+      this._activeStoryIsOutro = !!(opts && opts.isOutro);
+      if (NS.bgm && opts && opts.bgmKey) {
+        NS.bgm.setTrack(opts.bgmKey, 0, -1);
+      }
       this.storyIndex = 0;
       this.battleState = 'story';
       if (this.board) this.board.inputEnabled = false;
@@ -6664,13 +6692,17 @@ window.AetherSpire = window.AetherSpire || {};
         }
       }
 
-      // Stage-themed Gemini vertical story backdrop (20 distinct scenes across Ch1~Ch10!)
+      // Stage-themed Gemini vertical story backdrop (uses bespoke CNY palace backdrop for CNY event!)
       const bgImg = document.getElementById('story-bg-img');
       if (bgImg) {
-        const ch = Math.max(0, Math.min(9, Number(this.chapterIndex || 0)));
-        const stVar = (Number(this.stageIndex || 0) % 2);
-        const bgNum = String(ch * 2 + stVar + 1).padStart(2, '0');
-        bgImg.src = `assets/story_bg/story_bg_${bgNum}.jpg?v=20261227_166`;
+        if (this._activeStoryBgUrl) {
+          bgImg.src = this._activeStoryBgUrl;
+        } else {
+          const ch = Math.max(0, Math.min(9, Number(this.chapterIndex || 0)));
+          const stVar = (Number(this.stageIndex || 0) % 2);
+          const bgNum = String(ch * 2 + stVar + 1).padStart(2, '0');
+          bgImg.src = `assets/story_bg/story_bg_${bgNum}.jpg?v=20261227_166`;
+        }
       }
 
       // Resolve V3 full-body transparent cutouts (reuse existing character PNG/WebP — NO redrawing!)
@@ -6717,7 +6749,7 @@ window.AetherSpire = window.AetherSpire || {};
       const chThemes = ['embers', 'forest', 'frost', 'holy', 'void', 'mecha', 'void', 'embers', 'frost', 'holy'];
       if (ambientEl) {
         const chIdx = Math.max(0, Math.min(9, Number(this.chapterIndex || 0)));
-        ambientEl.dataset.vnTheme = chThemes[chIdx] || 'holy';
+        ambientEl.dataset.vnTheme = this._activeStoryTheme || chThemes[chIdx] || 'holy';
       }
       if (auraEl) {
         auraEl.classList.toggle('hidden', isNarration);
@@ -6784,7 +6816,8 @@ window.AetherSpire = window.AetherSpire || {};
       }
 
       if (this.dom.btnStoryNext) {
-        this.dom.btnStoryNext.setAttribute('aria-label', isLast ? (isBossStage ? '直面魔王決戰' : '拔劍出征') : '繼續對話');
+        const lastLabel = this._activeStoryIsOutro ? '領取神祇祝福' : (isBossStage ? '直面魔王決戰' : '拔劍出征');
+        this.dom.btnStoryNext.setAttribute('aria-label', isLast ? lastLabel : '繼續對話');
       }
 
       // Smooth JRPG Typewriter Text Reveal
@@ -6841,6 +6874,15 @@ window.AetherSpire = window.AetherSpire || {};
       this._stopStoryTypewriter();
       this._storyTypingDone = true;
       this.dom.storyModal.classList.add('hidden');
+      const onComplete = this._storyOnComplete;
+      this._storyOnComplete = null;
+      this._activeStoryBgUrl = null;
+      this._activeStoryTheme = null;
+      this._activeStoryIsOutro = false;
+      if (typeof onComplete === 'function') {
+        onComplete();
+        return;
+      }
       if (NS.bgm) {
         const resolved = this._getStageBattleBgm(false);
         NS.bgm.setTrack(resolved.key, resolved.semi, resolved.variant);
@@ -11155,6 +11197,19 @@ window.AetherSpire = window.AetherSpire || {};
           NS.sound.bossVictoryFanfare();
         } else {
           NS.sound.victory();
+        }
+        if (st.isCnyEvent && this.stageStoryEnabled && typeof NS.getCnyOutroStory === 'function') {
+          const outroPack = NS.getCnyOutroStory(st.id);
+          if (outroPack && Array.isArray(outroPack.slides) && outroPack.slides.length > 0) {
+            this._openStorySequence(outroPack.banner, outroPack.slides, {
+              bgUrl: outroPack.bgUrl || 'assets/battle_bg/bg_cny_palace.jpg',
+              bgmKey: outroPack.bgmKey || 'cny_normal',
+              theme: outroPack.theme || 'embers',
+              isOutro: true,
+              onComplete: () => this._showResultModal(true)
+            });
+            return;
+          }
         }
         this._showResultModal(true);
       }
