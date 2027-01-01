@@ -76,12 +76,15 @@ window.AetherSpire = window.AetherSpire || {};
   };
 
   // 3. Battle Party Close-Up Avatar Resolver (assets/<name>.jpg -> assets/CG-S/<name>-S.jpg)
+  NS.CNY_ART_VER = '20270101_260';
+
   NS.getBattleAvatarUrl = function (portraitUrl) {
     if (!portraitUrl || typeof portraitUrl !== 'string') return portraitUrl;
     const clean = portraitUrl.split('?')[0];
     const m = clean.match(/^assets\/([^/]+)\.jpg$/i);
     if (!m) return portraitUrl;
-    return `assets/CG-S/${m[1]}-S.jpg`;
+    const ver = m[1].startsWith('cny_') ? `?v=${NS.CNY_ART_VER}` : '';
+    return `assets/CG-S/${m[1]}-S.jpg${ver}`;
   };
 
   // 3b. Crisp Mipmapped 240x240 Grid Thumbnail Resolver (eliminates 13x downscale moire noise!)
@@ -90,7 +93,8 @@ window.AetherSpire = window.AetherSpire || {};
     const clean = portraitUrl.split('?')[0];
     const m = clean.match(/^assets\/([^/]+)\.jpg$/i);
     if (!m) return portraitUrl;
-    return `assets/CG-T/${m[1]}-S.jpg`;
+    const ver = m[1].startsWith('cny_') ? `?v=${NS.CNY_ART_VER}` : '';
+    return `assets/CG-T/${m[1]}-S.jpg${ver}`;
   };
 
   // 3c. High-Res Redrawn Full-Body Transparent PNG Enemy Sprites (priority over legacy cutout WebPs)
@@ -264,10 +268,13 @@ window.AetherSpire = window.AetherSpire || {};
     const m = clean.match(/^assets\/([^/]+)\.jpg$/i);
     if (!m) return portraitUrl;
     if (isPhase2 && NS.BOSS_PHASE2_MAP && NS.BOSS_PHASE2_MAP[m[1]]) {
-      return `assets/CG-cutout/${NS.BOSS_PHASE2_MAP[m[1]]}.webp?v=20261231_256`;
+      const p2Stem = NS.BOSS_PHASE2_MAP[m[1]];
+      const ver = p2Stem.startsWith('cny_') ? NS.CNY_ART_VER : '20261231_248';
+      return `assets/CG-cutout/${p2Stem}.webp?v=20270101_260`;
     }
     if (NS.ENEMY_PNG_SET && NS.ENEMY_PNG_SET.has(m[1])) {
-      return `assets/CG-cutout/${m[1]}.webp?v=20261231_256`;
+      const ver = m[1].startsWith('cny_') ? NS.CNY_ART_VER : '20261231_248';
+      return `assets/CG-cutout/${m[1]}.webp?v=20270101_260`;
     }
     return `assets/CG-cutout/${m[1]}.webp?v=20261230_243`;
   };

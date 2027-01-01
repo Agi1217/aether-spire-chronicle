@@ -16,7 +16,7 @@ window.AetherSpire = window.AetherSpire || {};
     {
       id: 'card_cny_jade_emperor',
       artKey: 'cny_jade_emperor',
-      portrait: 'assets/cny_jade_emperor_cg.jpg',
+      portrait: 'assets/cny_jade_emperor_cg.jpg?v=20270101_260',
       name: '九天至尊・玉皇大帝',
       shortName: '玉皇大帝',
       element: 'light',
@@ -41,7 +41,7 @@ window.AetherSpire = window.AetherSpire || {};
     {
       id: 'card_cny_wealth_god',
       artKey: 'cny_wealth_god',
-      portrait: 'assets/cny_wealth_god_cg.jpg',
+      portrait: 'assets/cny_wealth_god_cg.jpg?v=20270101_260',
       name: '玄壇武財神・趙公明',
       shortName: '五路財神',
       element: 'fire',
@@ -66,7 +66,7 @@ window.AetherSpire = window.AetherSpire || {};
     {
       id: 'card_cny_mazu',
       artKey: 'cny_mazu',
-      portrait: 'assets/cny_mazu_cg.jpg',
+      portrait: 'assets/cny_mazu_cg.jpg?v=20270101_260',
       name: '護海聖母・天上聖母・媽祖',
       shortName: '媽祖',
       element: 'water',
@@ -91,7 +91,7 @@ window.AetherSpire = window.AetherSpire || {};
     {
       id: 'card_cny_guanyu',
       artKey: 'cny_guanyu',
-      portrait: 'assets/cny_guanyu_cg.jpg',
+      portrait: 'assets/cny_guanyu_cg.jpg?v=20270101_260',
       name: '忠義武聖・關聖帝君',
       shortName: '關聖帝君',
       element: 'wood',
@@ -116,7 +116,7 @@ window.AetherSpire = window.AetherSpire || {};
     {
       id: 'card_cny_zhongkui',
       artKey: 'cny_zhongkui',
-      portrait: 'assets/cny_zhongkui_cg.jpg',
+      portrait: 'assets/cny_zhongkui_cg.jpg?v=20270101_260',
       name: '伏魔天師・鍾馗',
       shortName: '鍾馗',
       element: 'dark',
@@ -141,7 +141,7 @@ window.AetherSpire = window.AetherSpire || {};
     {
       id: 'card_cny_guanyin',
       artKey: 'cny_guanyin',
-      portrait: 'assets/cny_guanyin_cg.jpg',
+      portrait: 'assets/cny_guanyin_cg.jpg?v=20270101_260',
       name: '慈航甘露・觀世音菩薩',
       shortName: '觀世音菩薩',
       element: 'water',
@@ -166,7 +166,7 @@ window.AetherSpire = window.AetherSpire || {};
     {
       id: 'card_cny_wenchang',
       artKey: 'cny_wenchang',
-      portrait: 'assets/cny_wenchang_cg.jpg',
+      portrait: 'assets/cny_wenchang_cg.jpg?v=20270101_260',
       name: '文運昌隆・文昌帝君',
       shortName: '文昌帝君',
       element: 'light',
@@ -191,7 +191,7 @@ window.AetherSpire = window.AetherSpire || {};
     {
       id: 'card_cny_tudigong',
       artKey: 'cny_tudigong',
-      portrait: 'assets/cny_tudigong_cg.jpg',
+      portrait: 'assets/cny_tudigong_cg.jpg?v=20270101_260',
       name: '厚德載物・福德正神・土地公',
       shortName: '土地公',
       element: 'wood',
@@ -216,7 +216,7 @@ window.AetherSpire = window.AetherSpire || {};
     {
       id: 'card_cny_zaojun',
       artKey: 'cny_zaojun',
-      portrait: 'assets/cny_zaojun_cg.jpg',
+      portrait: 'assets/cny_zaojun_cg.jpg?v=20270101_260',
       name: '司命灶君・九天東廚灶神',
       shortName: '司命灶神',
       element: 'fire',
@@ -241,7 +241,7 @@ window.AetherSpire = window.AetherSpire || {};
     {
       id: 'card_cny_doorgods',
       artKey: 'cny_doorgods',
-      portrait: 'assets/cny_doorgods_cg.jpg',
+      portrait: 'assets/cny_doorgods_cg.jpg?v=20270101_260',
       name: '鎮宅雙門神・神荼鬱壘',
       shortName: '雙門神',
       element: 'dark',
@@ -266,7 +266,7 @@ window.AetherSpire = window.AetherSpire || {};
     {
       id: 'card_cny_nian_boss',
       artKey: 'cny_nian_boss',
-      portrait: 'assets/cny_nian_boss_cg.jpg',
+      portrait: 'assets/cny_nian_boss_cg.jpg?v=20270101_260',
       name: '赤焰太歲・滅世年獸王',
       shortName: '赤焰年獸王',
       element: 'fire',
@@ -291,7 +291,7 @@ window.AetherSpire = window.AetherSpire || {};
     {
       id: 'card_cny_golden_ram',
       artKey: 'cny_golden_ram',
-      portrait: 'assets/cny_golden_ram_cg.jpg',
+      portrait: 'assets/cny_golden_ram_cg.jpg?v=20270101_260',
       name: '祥瑞招福・金福羊',
       shortName: '金福羊',
       element: 'light',
@@ -322,7 +322,7 @@ window.AetherSpire = window.AetherSpire || {};
     {
       id: 'card_cny_sky_halberd',
       artKey: 'cny_sky_halberd',
-      portrait: 'assets/cny_sky_halberd_cg.jpg',
+      portrait: 'assets/cny_sky_halberd_cg.jpg?v=20270101_260',
       name: '南天火德天兵・赤甲槍衛',
       shortName: '南天火德天兵',
       element: 'fire',
@@ -348,7 +348,7 @@ window.AetherSpire = window.AetherSpire || {};
     {
       id: 'card_cny_sea_yaksha',
       artKey: 'cny_sea_yaksha',
-      portrait: 'assets/cny_sea_yaksha_cg.jpg',
+      portrait: 'assets/cny_sea_yaksha_cg.jpg?v=20270101_260',
       name: '東海龍宮・巡海夜叉水將',
       shortName: '巡海夜叉',
       element: 'water',
@@ -374,7 +374,7 @@ window.AetherSpire = window.AetherSpire || {};
     {
       id: 'card_cny_terracotta_general',
       artKey: 'cny_terracotta_general',
-      portrait: 'assets/cny_terracotta_general_cg.jpg',
+      portrait: 'assets/cny_terracotta_general_cg.jpg?v=20270101_260',
       name: '玄甲兵馬俑・古玉機關神將',
       shortName: '玄甲兵馬俑',
       element: 'wood',
@@ -400,7 +400,7 @@ window.AetherSpire = window.AetherSpire || {};
     {
       id: 'card_cny_juling_general',
       artKey: 'cny_juling_general',
-      portrait: 'assets/cny_juling_general_cg.jpg',
+      portrait: 'assets/cny_juling_general_cg.jpg?v=20270101_260',
       name: '天罡巨靈神將・宣花雙斧將',
       shortName: '天罡巨靈神',
       element: 'light',
@@ -426,7 +426,7 @@ window.AetherSpire = window.AetherSpire || {};
     {
       id: 'card_cny_star_dragon_guard',
       artKey: 'cny_star_dragon_guard',
-      portrait: 'assets/cny_star_dragon_guard_cg.jpg',
+      portrait: 'assets/cny_star_dragon_guard_cg.jpg?v=20270101_260',
       name: '凌霄星宿龍衛・玄墨天龍兵',
       shortName: '星宿天龍兵',
       element: 'dark',
@@ -452,7 +452,7 @@ window.AetherSpire = window.AetherSpire || {};
     {
       id: 'card_cny_heibai_wuchang',
       artKey: 'cny_heibai_wuchang',
-      portrait: 'assets/cny_heibai_wuchang_cg.jpg',
+      portrait: 'assets/cny_heibai_wuchang_cg.jpg?v=20270101_260',
       name: '陰司勾魂・黑白無常雙煞',
       shortName: '黑白無常',
       element: 'dark',
@@ -478,7 +478,7 @@ window.AetherSpire = window.AetherSpire || {};
     {
       id: 'card_cny_ox_head',
       artKey: 'cny_ox_head',
-      portrait: 'assets/cny_ox_head_cg.jpg',
+      portrait: 'assets/cny_ox_head_cg.jpg?v=20270101_260',
       name: '幽冥業火・牛頭阿傍鬼將',
       shortName: '牛頭阿傍',
       element: 'fire',
@@ -504,7 +504,7 @@ window.AetherSpire = window.AetherSpire || {};
     {
       id: 'card_cny_horse_face',
       artKey: 'cny_horse_face',
-      portrait: 'assets/cny_horse_face_cg.jpg',
+      portrait: 'assets/cny_horse_face_cg.jpg?v=20270101_260',
       name: '寒泉鎖魂・馬面羅剎鬼衛',
       shortName: '馬面羅剎',
       element: 'water',
@@ -530,7 +530,7 @@ window.AetherSpire = window.AetherSpire || {};
     {
       id: 'card_cny_wind_spirit',
       artKey: 'cny_wind_spirit',
-      portrait: 'assets/cny_wind_spirit_cg.jpg',
+      portrait: 'assets/cny_wind_spirit_cg.jpg?v=20270101_260',
       name: '山海風伯・青面飛廉鬼靈',
       shortName: '山海風伯',
       element: 'wood',
@@ -556,7 +556,7 @@ window.AetherSpire = window.AetherSpire || {};
     {
       id: 'card_cny_thunder_god',
       artKey: 'cny_thunder_god',
-      portrait: 'assets/cny_thunder_god_cg.jpg',
+      portrait: 'assets/cny_thunder_god_cg.jpg?v=20270101_260',
       name: '九天雷公・雷鼓天罰鬼神',
       shortName: '九天雷公',
       element: 'light',
@@ -694,16 +694,16 @@ window.AetherSpire = window.AetherSpire || {};
   const PLRUNE = (NS.PUZZLE_PATTERNS && NS.PUZZLE_PATTERNS.l_rune) || { name: 'L型聖紋', cells: [[1, 2], [2, 2], [3, 2], [3, 3]] };
 
   const GUARD_META = {
-    sky_halberd:        { cardId: 'card_cny_sky_halberd',        name: '南天火德天兵・赤甲槍衛', race: '神族',   element: 'fire',  portrait: 'assets/cny_sky_halberd_cg.jpg',        dropChance: CNY_SR_GUARD_DROP,  tag: '35%掉卡' },
-    sea_yaksha:         { cardId: 'card_cny_sea_yaksha',         name: '東海龍宮・巡海夜叉水將', race: '獸類',   element: 'water', portrait: 'assets/cny_sea_yaksha_cg.jpg',         dropChance: CNY_SR_GUARD_DROP,  tag: '35%掉卡' },
-    terracotta_general: { cardId: 'card_cny_terracotta_general', name: '玄甲兵馬俑・古玉機關神將', race: '機械族', element: 'wood',  portrait: 'assets/cny_terracotta_general_cg.jpg', dropChance: CNY_SR_GUARD_DROP,  tag: '35%掉卡' },
-    juling_general:     { cardId: 'card_cny_juling_general',     name: '天罡巨靈神將・宣花雙斧將', race: '神族',   element: 'light', portrait: 'assets/cny_juling_general_cg.jpg',     dropChance: CNY_SR_GUARD_DROP,  tag: '35%掉卡' },
-    star_dragon_guard:  { cardId: 'card_cny_star_dragon_guard',  name: '凌霄星宿龍衛・玄墨天龍兵', race: '龍類',   element: 'dark',  portrait: 'assets/cny_star_dragon_guard_cg.jpg',  dropChance: CNY_SR_GUARD_DROP,  tag: '35%掉卡' },
-    heibai_wuchang:     { cardId: 'card_cny_heibai_wuchang',     name: '陰司勾魂・黑白無常雙煞',   race: '魔族',   element: 'dark',  portrait: 'assets/cny_heibai_wuchang_cg.jpg',     dropChance: CNY_SSR_GUARD_DROP, tag: 'SSR 25%掉卡' },
-    ox_head:            { cardId: 'card_cny_ox_head',            name: '幽冥業火・牛頭阿傍鬼將',   race: '魔族',   element: 'fire',  portrait: 'assets/cny_ox_head_cg.jpg',            dropChance: CNY_SR_GUARD_DROP,  tag: '35%掉卡' },
-    horse_face:         { cardId: 'card_cny_horse_face',         name: '寒泉鎖魂・馬面羅剎鬼衛',   race: '魔族',   element: 'water', portrait: 'assets/cny_horse_face_cg.jpg',         dropChance: CNY_SR_GUARD_DROP,  tag: '35%掉卡' },
-    wind_spirit:        { cardId: 'card_cny_wind_spirit',        name: '山海風伯・青面飛廉鬼靈',   race: '妖精類', element: 'wood',  portrait: 'assets/cny_wind_spirit_cg.jpg',        dropChance: CNY_SR_GUARD_DROP,  tag: '35%掉卡' },
-    thunder_god:        { cardId: 'card_cny_thunder_god',        name: '九天雷公・雷鼓天罰鬼神',   race: '神族',   element: 'light', portrait: 'assets/cny_thunder_god_cg.jpg',        dropChance: CNY_SSR_GUARD_DROP, tag: 'SSR 25%掉卡' }
+    sky_halberd:        { cardId: 'card_cny_sky_halberd',        name: '南天火德天兵・赤甲槍衛', race: '神族',   element: 'fire',  portrait: 'assets/cny_sky_halberd_cg.jpg?v=20270101_260',        dropChance: CNY_SR_GUARD_DROP,  tag: '35%掉卡' },
+    sea_yaksha:         { cardId: 'card_cny_sea_yaksha',         name: '東海龍宮・巡海夜叉水將', race: '獸類',   element: 'water', portrait: 'assets/cny_sea_yaksha_cg.jpg?v=20270101_260',         dropChance: CNY_SR_GUARD_DROP,  tag: '35%掉卡' },
+    terracotta_general: { cardId: 'card_cny_terracotta_general', name: '玄甲兵馬俑・古玉機關神將', race: '機械族', element: 'wood',  portrait: 'assets/cny_terracotta_general_cg.jpg?v=20270101_260', dropChance: CNY_SR_GUARD_DROP,  tag: '35%掉卡' },
+    juling_general:     { cardId: 'card_cny_juling_general',     name: '天罡巨靈神將・宣花雙斧將', race: '神族',   element: 'light', portrait: 'assets/cny_juling_general_cg.jpg?v=20270101_260',     dropChance: CNY_SR_GUARD_DROP,  tag: '35%掉卡' },
+    star_dragon_guard:  { cardId: 'card_cny_star_dragon_guard',  name: '凌霄星宿龍衛・玄墨天龍兵', race: '龍類',   element: 'dark',  portrait: 'assets/cny_star_dragon_guard_cg.jpg?v=20270101_260',  dropChance: CNY_SR_GUARD_DROP,  tag: '35%掉卡' },
+    heibai_wuchang:     { cardId: 'card_cny_heibai_wuchang',     name: '陰司勾魂・黑白無常雙煞',   race: '魔族',   element: 'dark',  portrait: 'assets/cny_heibai_wuchang_cg.jpg?v=20270101_260',     dropChance: CNY_SSR_GUARD_DROP, tag: 'SSR 25%掉卡' },
+    ox_head:            { cardId: 'card_cny_ox_head',            name: '幽冥業火・牛頭阿傍鬼將',   race: '魔族',   element: 'fire',  portrait: 'assets/cny_ox_head_cg.jpg?v=20270101_260',            dropChance: CNY_SR_GUARD_DROP,  tag: '35%掉卡' },
+    horse_face:         { cardId: 'card_cny_horse_face',         name: '寒泉鎖魂・馬面羅剎鬼衛',   race: '魔族',   element: 'water', portrait: 'assets/cny_horse_face_cg.jpg?v=20270101_260',         dropChance: CNY_SR_GUARD_DROP,  tag: '35%掉卡' },
+    wind_spirit:        { cardId: 'card_cny_wind_spirit',        name: '山海風伯・青面飛廉鬼靈',   race: '妖精類', element: 'wood',  portrait: 'assets/cny_wind_spirit_cg.jpg?v=20270101_260',        dropChance: CNY_SR_GUARD_DROP,  tag: '35%掉卡' },
+    thunder_god:        { cardId: 'card_cny_thunder_god',        name: '九天雷公・雷鼓天罰鬼神',   race: '神族',   element: 'light', portrait: 'assets/cny_thunder_god_cg.jpg?v=20270101_260',        dropChance: CNY_SSR_GUARD_DROP, tag: 'SSR 25%掉卡' }
   };
 
   function makeGuard(key, id, opts = {}) {
@@ -756,7 +756,7 @@ window.AetherSpire = window.AetherSpire || {};
       title: `${themeName}（Wave 2/10）：🐑 祥瑞金福羊 ＆ 💰 金元寶史萊姆！`,
       subtitle: '固定必遇大肥羊！3 回合內以高連擊擊破【金福羊】100% 必掉（最高 +72,000 EXP / +900 技EXP）！',
       enemies: [
-        { id: `cny${order}_w2_ram`, cardId: 'card_cny_golden_ram', name: '🐑 祥瑞招福・金福羊', race: '強化素材', element: 'light', hp: 20, atk: 888, def: 999999, cdMax: 2, cd: 2, isBonusSlime: true, isGoldenRam: true, fleeTurns: 3, dropChance: 1.0, portrait: 'assets/cny_golden_ram_cg.jpg', desc: '頂級練等合成神獸！3 回合內擊破 100% 必掉【金福羊】（全屬 +54,000／新春神魔 +72,000 EXP）！' },
+        { id: `cny${order}_w2_ram`, cardId: 'card_cny_golden_ram', name: '🐑 祥瑞招福・金福羊', race: '強化素材', element: 'light', hp: 20, atk: 888, def: 999999, cdMax: 2, cd: 2, isBonusSlime: true, isGoldenRam: true, fleeTurns: 3, dropChance: 1.0, portrait: 'assets/cny_golden_ram_cg.jpg?v=20270101_260', desc: '頂級練等合成神獸！3 回合內擊破 100% 必掉【金福羊】（全屬 +54,000／新春神魔 +72,000 EXP）！' },
         { id: `cny${order}_w2_slime`, cardId: 'card_soul_slime_gold', name: '💰 進寶金元寶史萊姆', race: '強化素材', element: 'light', hp: 15, atk: 1200, def: 999999, cdMax: 2, cd: 2, isBonusSlime: true, fleeTurns: 2, portrait: 'assets/soul_slime_gold_cg.jpg', desc: '2 回合內擊破必送昇華魂石＋熔石＋魔法石！' }
       ]
     };
@@ -1013,7 +1013,7 @@ window.AetherSpire = window.AetherSpire || {};
       w8: 'ox_head', w8Name: '業火巨角・牛頭鬼統領', w8Hp: 1800000, w8Obs: [{ kind: 'burn', count: 3 }], w8Shield: makePuzzleShield(P2X2, '2×2 灶火拼圖盾'),
       w9: 'sky_halberd', w9Name: '南天火德天兵・赤甲大槍將', w9Hp: 3200000, w9Atk: 28000, w9Obs: [{ kind: 'burn', count: 4 }], w9Shield: makeComboShield(6, '6+ Combo 火德盾'), w9Skill: { name: '畫戟焚天', effects: [{ kind: 'burn', count: 4 }], desc: '點燃 4 顆爆竹燃燒珠！' },
       boss: {
-        cardId: 'card_cny_zaojun', name: '司命灶君・九天東廚灶神', shortName: '司命灶神', element: 'fire', portrait: 'assets/cny_zaojun_cg.jpg',
+        cardId: 'card_cny_zaojun', name: '司命灶君・九天東廚灶神', shortName: '司命灶神', element: 'fire', portrait: 'assets/cny_zaojun_cg.jpg?v=20270101_260',
         hp1: 5500000, atk1: 36000, def: 12000, hp2: 7500000, atk2: 44000, breakCombo: 6,
         waveSub: '雙血條魔王降臨！P1 祥火強化盾＋燃燒×4 → P2 6+C 盾＋燃燒×5＋瘴氣×2（30% 掉卡！）',
         initObs: [{ kind: 'burn', count: 4 }, { kind: 'miasma', count: 2 }],
@@ -1047,7 +1047,7 @@ window.AetherSpire = window.AetherSpire || {};
       w8: 'juling_general', w8Name: '古桃木天門・巨靈斧衛', w8Hp: 2500000, w8Obs: [{ kind: 'lock', count: 4 }], w8Shield: makeMonoShield(6),
       w9: 'heibai_wuchang', w9Name: '陰司勾魂・黑白無常雙煞', w9Hp: 4600000, w9Atk: 34000, w9Obs: [{ kind: 'lock', count: 4 }, { kind: 'obscure', count: 3 }], w9Shield: makeMonoShield(6, '陰陽黑白棋盾（6+C）'), w9Skill: { name: '無常鎖魂奪命', effects: [{ kind: 'lock', count: 4 }, { kind: 'obscure', count: 3 }], desc: '鎖定 4 顆珠並降下 3 顆迷霧！' },
       boss: {
-        cardId: 'card_cny_doorgods', name: '鎮宅雙門神・神荼鬱壘', shortName: '鎮宅雙門神', element: 'dark', portrait: 'assets/cny_doorgods_cg.jpg',
+        cardId: 'card_cny_doorgods', name: '鎮宅雙門神・神荼鬱壘', shortName: '鎮宅雙門神', element: 'dark', portrait: 'assets/cny_doorgods_cg.jpg?v=20270101_260',
         hp1: 8000000, atk1: 44000, def: 15000, hp2: 11000000, atk2: 54000, doubleStrike: true, breakCombo: 6,
         waveSub: '雙血條魔王降臨！P1 6+C 桃符盾＋鎖珠×4 → P2 強化盾＋鎖珠×5＋電擊×2（雙連擊・30%掉卡！）',
         initObs: [{ kind: 'lock', count: 4 }, { kind: 'shock', count: 1 }],
@@ -1081,7 +1081,7 @@ window.AetherSpire = window.AetherSpire || {};
       w8: 'wind_spirit', w8Name: '飛廉八卦・颶風鬼統領', w8Hp: 3600000, w8Obs: [{ kind: 'weather', count: 4 }], w8Shield: makePuzzleShield(P2X2, '2×2 八卦風陣拼圖盾'),
       w9: 'terracotta_general', w9Name: '玄甲兵馬俑・古玉大將軍', w9Hp: 6500000, w9Atk: 41000, w9Obs: [{ kind: 'weather', count: 4 }, { kind: 'lock', count: 3 }], w9Shield: { type: 'enhanced', label: '崑崙古玉強化盾', desc: '高防厚血古玉巨將，須消除強化符石 (+) 破甲！' }, w9Skill: { name: '帝陵震地風暴', effects: [{ kind: 'weather', count: 3 }, { kind: 'lock', count: 3 }], desc: '降下 3 顆風化珠與 3 顆鎖定珠！' },
       boss: {
-        cardId: 'card_cny_tudigong', name: '厚德載物・福德正神・土地公', shortName: '福德土地公', element: 'wood', portrait: 'assets/cny_tudigong_cg.jpg',
+        cardId: 'card_cny_tudigong', name: '厚德載物・福德正神・土地公', shortName: '福德土地公', element: 'wood', portrait: 'assets/cny_tudigong_cg.jpg?v=20270101_260',
         hp1: 11500000, atk1: 52000, def: 35000, hp2: 15500000, atk2: 64000, breakCombo: 7,
         waveSub: '雙血條高防魔王！P1 木屬性全消盾（高防 35k）→ P2 7+C 盾＋風化×4＋鎖珠×3（30% 掉卡！）',
         initObs: [{ kind: 'weather', count: 3 }, { kind: 'lock', count: 2 }],
@@ -1115,7 +1115,7 @@ window.AetherSpire = window.AetherSpire || {};
       w8: 'star_dragon_guard', w8Name: '文曲御前・二十八宿星龍將', w8Hp: 4800000, w8Obs: [{ kind: 'obscure', count: 5 }], w8Shield: makeMonoShield(6),
       w9: 'juling_general', w9Name: '天罡巨靈神將・宣花巨神統領', w9Hp: 8800000, w9Atk: 48000, w9Obs: [{ kind: 'lock', count: 4 }, { kind: 'shock', count: 1 }], w9Shield: makeComboShield(7, '7+ Combo 宣花金斧盾'), w9Skill: { name: '宣花雙斧震霄', effects: [{ kind: 'lock', count: 4 }, { kind: 'shock', count: 2 }], desc: '鎖定 4 顆珠並降下 2 顆電擊珠！' },
       boss: {
-        cardId: 'card_cny_wenchang', name: '文運昌隆・文昌帝君', shortName: '文昌帝君', element: 'light', portrait: 'assets/cny_wenchang_cg.jpg',
+        cardId: 'card_cny_wenchang', name: '文運昌隆・文昌帝君', shortName: '文昌帝君', element: 'light', portrait: 'assets/cny_wenchang_cg.jpg?v=20270101_260',
         hp1: 16000000, atk1: 60000, def: 24000, hp2: 21500000, atk2: 74000, breakCombo: 7,
         waveSub: '雙血條智神魔王！P1 2×2 魁星拼圖盾＋迷霧×5 → P2 黑白棋盾（6+C）＋鎖珠×4（30% 掉卡！）',
         initObs: [{ kind: 'obscure', count: 5 }, { kind: 'lock', count: 2 }],
@@ -1149,7 +1149,7 @@ window.AetherSpire = window.AetherSpire || {};
       w8: 'heibai_wuchang', w8Name: '城隍首席・黑白無常鬼帥', w8Hp: 6500000, w8Obs: [{ kind: 'obscure', count: 5 }], w8Shield: makeMonoShield(7),
       w9: 'ox_head', w9Name: '幽冥業火・牛頭阿傍巨魔', w9Hp: 12500000, w9Atk: 56000, w9Obs: [{ kind: 'burn', count: 4 }, { kind: 'miasma', count: 3 }], w9Shield: makePuzzleShield(PLRUNE, 'L型冥火拼圖盾'), w9Skill: { name: '阿傍業火滅魂叉', effects: [{ kind: 'burn', count: 4 }, { kind: 'lock', count: 3 }], desc: '點燃 4 顆燃燒珠並鎖定 3 顆珠！' },
       boss: {
-        cardId: 'card_cny_zhongkui', name: '伏魔天師・鍾馗', shortName: '伏魔天師・鍾馗', element: 'dark', portrait: 'assets/cny_zhongkui_cg.jpg',
+        cardId: 'card_cny_zhongkui', name: '伏魔天師・鍾馗', shortName: '伏魔天師・鍾馗', element: 'dark', portrait: 'assets/cny_zhongkui_cg.jpg?v=20270101_260',
         hp1: 22000000, atk1: 68000, def: 30000, hp2: 30000000, atk2: 84000, doubleStrike: true, breakCombo: 7,
         waveSub: '雙血絕頂 SSR 魔王！P1 黑白棋盾（7+C）＋鎖珠×5 → P2 T型拼圖盾＋迷霧×5＋雙連擊（30% 掉卡！）',
         initObs: [{ kind: 'lock', count: 5 }, { kind: 'obscure', count: 3 }],
@@ -1183,7 +1183,7 @@ window.AetherSpire = window.AetherSpire || {};
       w8: 'sea_yaksha', w8Name: '普陀鎮海・巡海夜叉統領', w8Hp: 8500000, w8Obs: [{ kind: 'freeze', count: 4 }], w8Shield: makePuzzleShield(P2X2, '2×2 淨瓶甘露拼圖盾'),
       w9: 'wind_spirit', w9Name: '山海風伯・青面飛廉妖王', w9Hp: 16500000, w9Atk: 64000, w9Obs: [{ kind: 'weather', count: 4 }, { kind: 'miasma', count: 3 }], w9Shield: makeComboShield(7, '7+ Combo 八卦狂風盾'), w9Skill: { name: '山海飛廉暴風眼', effects: [{ kind: 'weather', count: 4 }, { kind: 'obscure', count: 3 }], desc: '降下 4 顆風化珠與 3 顆迷霧珠！' },
       boss: {
-        cardId: 'card_cny_guanyin', name: '慈航甘露・觀世音菩薩', shortName: '觀世音菩薩', element: 'water', portrait: 'assets/cny_guanyin_cg.jpg',
+        cardId: 'card_cny_guanyin', name: '慈航甘露・觀世音菩薩', shortName: '觀世音菩薩', element: 'water', portrait: 'assets/cny_guanyin_cg.jpg?v=20270101_260',
         hp1: 30000000, atk1: 76000, def: 36000, hp2: 40000000, atk2: 92000, breakCombo: 7,
         waveSub: '雙血絕頂 SSR 魔王！P1 7+C 禪定盾＋先制暗轉心 → P2 8+C 盾＋冰凍×4＋風化×3（30% 掉卡！）',
         initObs: [{ kind: 'weather', count: 3 }, { kind: 'freeze', count: 3 }],
@@ -1218,7 +1218,7 @@ window.AetherSpire = window.AetherSpire || {};
       w8: 'horse_face', w8Name: '東海極寒・馬面鎮海統領', w8Hp: 11000000, w8Obs: [{ kind: 'freeze', count: 5 }], w8Shield: makeMonoShield(7),
       w9: 'sea_yaksha', w9Name: '東海龍宮・巡海夜叉海王', w9Hp: 22000000, w9Atk: 72000, w9Obs: [{ kind: 'freeze', count: 5 }, { kind: 'weather', count: 3 }], w9Shield: makeClearElShield('water'), w9Skill: { name: '分水鋼叉極凍潮', effects: [{ kind: 'freeze', count: 4 }, { kind: 'weather', count: 3 }], desc: '凍結 4 顆珠並生成 3 顆風化珠！' },
       boss: {
-        cardId: 'card_cny_mazu', name: '護海聖母・天上聖母・媽祖', shortName: '天上聖母・媽祖', element: 'water', portrait: 'assets/cny_mazu_cg.jpg',
+        cardId: 'card_cny_mazu', name: '護海聖母・天上聖母・媽祖', shortName: '天上聖母・媽祖', element: 'water', portrait: 'assets/cny_mazu_cg.jpg?v=20270101_260',
         hp1: 40000000, atk1: 84000, def: 42000, hp2: 54000000, atk2: 102000, cdMax2: 1, breakCombo: 8,
         waveSub: '地獄雙血 SSR 魔王！P1 水全消盾＋冰凍×5＋風化×3 → P2 2×2 拼圖盾＋電擊×2（CD1 狂怒・30%掉卡！）',
         initObs: [{ kind: 'freeze', count: 5 }, { kind: 'weather', count: 3 }],
@@ -1252,7 +1252,7 @@ window.AetherSpire = window.AetherSpire || {};
       w8: 'terracotta_general', w8Name: '春秋武殿・古玉兵馬大將軍', w8Hp: 14500000, w8Obs: [{ kind: 'lock', count: 5 }], w8Shield: makePuzzleShield(PLRUNE, 'L型青龍陣拼圖盾'),
       w9: 'horse_face', w9Name: '寒泉鎖魂・馬面羅剎冥將', w9Hp: 29000000, w9Atk: 80000, w9Obs: [{ kind: 'lock', count: 5 }, { kind: 'freeze', count: 3 }], w9Shield: makeComboShield(7, '7+ Combo 冥河寒鐵盾'), w9Skill: { name: '羅剎鎖魂冰戟', effects: [{ kind: 'lock', count: 5 }, { kind: 'freeze', count: 3 }], desc: '鎖定 5 顆珠並凍結 3 顆珠！' },
       boss: {
-        cardId: 'card_cny_guanyu', name: '忠義武聖・關聖帝君', shortName: '關聖帝君', element: 'wood', portrait: 'assets/cny_guanyu_cg.jpg',
+        cardId: 'card_cny_guanyu', name: '忠義武聖・關聖帝君', shortName: '關聖帝君', element: 'wood', portrait: 'assets/cny_guanyu_cg.jpg?v=20270101_260',
         hp1: 54000000, atk1: 94000, def: 48000, hp2: 72000000, atk2: 114000, doubleStrike: true, breakCombo: 8,
         waveSub: '地獄雙血 SSR 魔王！P1 T型青龍拼圖盾＋燃燒×4 → P2 8+C 單刀裂地＋蓄力重斬 2.15×（30% 掉卡！）',
         initObs: [{ kind: 'burn', count: 4 }, { kind: 'lock', count: 4 }],
@@ -1286,7 +1286,7 @@ window.AetherSpire = window.AetherSpire || {};
       w8: 'star_dragon_guard', w8Name: '玄壇金庫・玄墨天龍統領', w8Hp: 18500000, w8Obs: [{ kind: 'obscure', count: 5 }, { kind: 'burn', count: 3 }], w8Shield: makeMonoShield(7),
       w9: 'thunder_god', w9Name: '九天雷公・雷鼓天罰尊者', w9Hp: 38000000, w9Atk: 90000, w9Obs: [{ kind: 'shock', count: 3 }, { kind: 'burn', count: 3 }], w9Shield: makeComboShield(8, '8+ Combo 九霄雷鼓盾'), w9Skill: { name: '六面雷鼓滅世殛', effects: [{ kind: 'shock', count: 3 }, { kind: 'lock', count: 4 }], desc: '降下 3 電擊珠並鎖定 4 顆符石！' },
       boss: {
-        cardId: 'card_cny_wealth_god', name: '玄壇武財神・趙公明', shortName: '黑金・趙公明', element: 'fire', portrait: 'assets/cny_wealth_god_cg.jpg',
+        cardId: 'card_cny_wealth_god', name: '玄壇武財神・趙公明', shortName: '黑金・趙公明', element: 'fire', portrait: 'assets/cny_wealth_god_cg.jpg?v=20270101_260',
         hp1: 72000000, atk1: 106000, def: 58000, hp2: 96000000, atk2: 128000, cdMax2: 1, doubleStrike: true, breakCombo: 8,
         waveSub: '夢魘雙血黑金魔王！P1 火全消盾＋燃燒×5＋電擊×2 → P2 8+C＋CD1 雙連擊（30% 掉黑金趙公明！）',
         initObs: [{ kind: 'burn', count: 5 }, { kind: 'shock', count: 2 }],
@@ -1345,7 +1345,7 @@ window.AetherSpire = window.AetherSpire || {};
             canCharge: true,
             chargeEvery: 2,
             breakCombo: 8,
-            portrait: 'assets/cny_nian_boss_cg.jpg',
+            portrait: 'assets/cny_nian_boss_cg.jpg?v=20270101_260',
             shield: makeComboShield(7, '7+ Combo 太歲紅蓮盾'),
             bossSkills: [
               { name: '除夕萬響滅世爆竹', effects: [{ kind: 'burn', count: 5 }, { kind: 'weather', count: 3 }], desc: '點燃 5 顆爆竹燃燒珠與 3 顆風化珠！' },
@@ -1364,7 +1364,7 @@ window.AetherSpire = window.AetherSpire || {};
         ]
       },
       boss: {
-        cardId: 'card_cny_jade_emperor', name: '九天至尊・玉皇大帝', shortName: '黑金・玉皇大帝', element: 'light', portrait: 'assets/cny_jade_emperor_cg.jpg',
+        cardId: 'card_cny_jade_emperor', name: '九天至尊・玉皇大帝', shortName: '黑金・玉皇大帝', element: 'light', portrait: 'assets/cny_jade_emperor_cg.jpg?v=20270101_260',
         hp1: 98000000, atk1: 122000, def: 72000, hp2: 135000000, atk2: 148000, cdMax2: 1, doubleStrike: true, breakCombo: 8,
         waveSub: '終焉夢魘雙血黑金天帝！P1 五屬天庭聖盾（9,800萬）→ P2 終焉黑白棋盾 8+C（1.35億・30% 掉黑金玉皇大帝！）',
         initObs: [{ kind: 'lock', count: 4 }, { kind: 'freeze', count: 3 }, { kind: 'shock', count: 2 }],
@@ -1424,7 +1424,7 @@ window.AetherSpire = window.AetherSpire || {};
         isGoldenRam: true,
         fleeTurns: 3,
         dropChance: 1.0,
-        portrait: 'assets/cny_golden_ram_cg.jpg',
+        portrait: 'assets/cny_golden_ram_cg.jpg?v=20270101_260',
         desc: '🐑 奇遇亂入！頂級合成練等神獸，3 回合內以高連擊擊破 100% 必掉【金福羊】（最高 +72,000 EXP / +900 技EXP）！'
       };
       return { injected: true, enemies: [ramEnemy] };
