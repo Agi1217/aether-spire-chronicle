@@ -31,12 +31,29 @@ window.AetherSpire = window.AetherSpire || {};
       leaderSkillDesc: '全隊攻擊 5.8x、生命 2.2x；神族額外 1.4x；轉珠基礎 +3 秒！',
       leaderRule: { teamAtk: 5.8, teamHp: 2.2, raceBoost: '神族', raceMult: 1.4, moveTimeBonus: 3 },
       skillId: 'cny_jade_decree',
+      skillIcon: '👑',
       skillName: '玉旨敕令・天官賜福',
       skillTag: '淨化全障・無視強化/連擊/黑白・五屬強化陣・全補',
       skillDesc: '淨化全盤異常障礙，本回合無視強化盾／Combo 盾／黑白棋盾，固版生成五屬＋心全強化吉祥陣，全隊 2.5x 攻並回滿 100% HP！',
-      origin: '天界九霄・凌霄寶殿',
-      bio: '統御三界十方、正月初九「天公生」萬民共拜的至高天帝，執掌昊天玉璽與二十八宿神光。',
-      story: '歲末星穹裂縫驚動天庭，玉皇大帝親率眾新春神祇降臨聖塔，賜下天官祝福助旅人鎮伏赤焰年獸王。'
+      extraSkills: [
+        {
+          id: 'cny_jade_judgment',
+          icon: '🐉',
+          name: '昊天龍威・十方裁決',
+          tag: '無視5大護盾與防禦・100x直傷・延遲CD+3・易傷+50%',
+          desc: '召喚雙五爪金龍天罰降世！本回合無視強化盾／Combo 盾／黑白棋盾／拼圖盾／屬性全消盾與防禦力，對全體敵人轟出 100x 光屬破防直傷，延遲全體敵人 CD +3 並附加破甲易傷（+50%，2T），全隊爆發 2.8x！'
+        },
+        {
+          id: 'cny_jade_eternity',
+          icon: '☯',
+          name: '紫微歸元・萬象長生',
+          tag: '10秒自由排珠・隊友CD-2・龍刻+50%・80%減傷+雙追打',
+          desc: '開啟凌霄紫微禪境！進入 10 秒自由排珠（可多次放手重抓），回滿 100% HP 並展開 2T 80% 減傷金光結界，其他隊友 CD -2、星穹龍刻充能 +50%，賦予全隊 2T 基礎 +3 Combo 與雙倍追打！'
+        }
+      ],
+      origin: '天界九霄・黑金凌霄寶殿',
+      bio: '統御三界十方、正月初九「天公生」萬民共拜的至高天帝，執掌「天官賜福・昊天裁決・萬象長生」三大至尊絕學，堪稱萬神之首。',
+      story: '歲末星穹裂縫驚動天庭，玉皇大帝親率眾神降臨聖塔：一頒玉旨淨化五屬吉祥陣、二喚雙龍貫破五大神盾延遲天敵、三開紫微禪境護持眾神生機無窮。'
     },
     {
       id: 'card_cny_wealth_god',
@@ -1535,6 +1552,42 @@ window.AetherSpire = window.AetherSpire || {};
             b.clearOrbObstacles(orb);
           });
           game.log('👑 【玉旨敕令・天官賜福】淨化全障、無視強化/連擊/黑白盾、展開五屬全強化吉祥陣、全隊 2.5x 並回滿生命！', 'gold');
+          return true;
+        }
+        case 'cny_jade_judgment': {
+          game.buffs.ignoreDef = true;
+          game.buffs.ignoreShieldTypes = [...(game.buffs.ignoreShieldTypes || []), 'enhanced', 'combo', 'monochrome', 'puzzle', 'clear_all_el'];
+          game.buffs.teamAtkBoost = Math.max(game.buffs.teamAtkBoost || 1, 2.8);
+          game.enemies.forEach((e) => {
+            if (e && e.alive) {
+              e.cd = Math.min(9, (e.cd || 1) + 3);
+              e.debuffs = e.debuffs || {};
+              e.debuffs.vulnerable = { turns: 2, value: 0.50 };
+              e.debuffs.armor_break = { turns: 2, value: 0.50 };
+            }
+          });
+          game._renderEnemies();
+          await game._dealSkillDirectDamage('light', Math.round((hero.atk || 3180) * 100), true);
+          game.log('🐉 【昊天龍威・十方裁決】無視五大護盾與防禦！100x 光屬天罰直傷、敵全體 CD +3＋易傷/破甲 +50%(2T)、全隊 2.8x！', 'gold');
+          return true;
+        }
+        case 'cny_jade_eternity': {
+          game.hp = game.maxHp;
+          game._updateHpBar();
+          game.buffs.damageReduction = Math.max(game.buffs.damageReduction || 0, 0.80);
+          game.buffs.bonusCombo = (game.buffs.bonusCombo || 0) + 3;
+          game.partyStatuses = game.partyStatuses || {};
+          game.partyStatuses.shield_wall = { turns: 2, value: 0.80 };
+          game.partyStatuses.combo_add = { turns: 2, value: 3 };
+          game.partyStatuses.double_strike = { turns: 2 };
+          game.heroes.forEach((h) => {
+            if (h && h !== hero && h.cd > 0) h.cd = Math.max(0, h.cd - 2);
+          });
+          game.resonanceCharge = Math.min(100, (game.resonanceCharge || 0) + 50);
+          if (typeof game._updateResonanceUi === 'function') game._updateResonanceUi();
+          game._renderParty();
+          if (typeof b.activateFreeArrange === 'function') b.activateFreeArrange(10.0);
+          game.log('☯ 【紫微歸元・萬象長生】10 秒自由排珠、回滿＋80% 減傷 2T、隊友 CD -2、龍刻 +50%＋2T 加 3C 與雙倍追打！', 'heal');
           return true;
         }
         case 'cny_wealth_whip': {
