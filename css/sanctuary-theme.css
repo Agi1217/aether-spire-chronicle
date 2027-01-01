@@ -16397,6 +16397,95 @@ button, .csh-wing-btn, .csh-hex-btn, .tos-dock-btn {
   }
 }
 
+/* =====================================================================
+   v=20270101_278: BATCH 2 HAZARDS (迷霧 / 枯藤 / 泡沫之護 / 煉獄之火)
+   ===================================================================== */
+/* 1. 迷霧 (Fog Overlay ABOVE runestones — parts temporarily on drag!) */
+.board-fog-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 8;
+  overflow: hidden;
+}
+.fog-cell {
+  position: absolute;
+  background: url('../assets/board_traps/terrain_fog.webp?v=20270101_278') center / cover no-repeat;
+  opacity: 0.88;
+  transition: opacity 0.22s ease;
+  animation: tsFogDrift 3.8s ease-in-out infinite alternate;
+  transform-origin: center;
+}
+.fog-cell.is-fog-parted {
+  opacity: 0.14 !important;
+}
+@keyframes tsFogDrift {
+  0%   { transform: translate(-2%, -1%) scale(1.12); }
+  100% { transform: translate(2%, 1.5%) scale(1.18); }
+}
+
+/* 2. 枯藤符石 (Withered Vine — blocks all healing if un-cleared) */
+.runestone.is-vine .orb-vine-overlay {
+  position: absolute;
+  inset: -5%;
+  background: url('../assets/board_traps/trap_vine.webp?v=20270101_278') center / contain no-repeat;
+  pointer-events: none;
+  z-index: 5;
+  opacity: 0.96;
+}
+
+/* 3. 泡沫之護 (Protective Bubble — clear ALL bubbles to evade enemy attack!) */
+.runestone.is-bubble .orb-bubble-overlay {
+  position: absolute;
+  inset: -6%;
+  background: url('../assets/board_traps/trap_bubble.webp?v=20270101_278') center / contain no-repeat;
+  pointer-events: none;
+  z-index: 5;
+  animation: tsBubbleFloat 1.5s ease-in-out infinite alternate;
+}
+@keyframes tsBubbleFloat {
+  0%   { transform: translateY(1px) scale(0.98); }
+  100% { transform: translateY(-2px) scale(1.04); }
+}
+
+/* 4. 煉獄之火 (Hellfire — instant death fixed terrain tile!) */
+.tc-hellfire {
+  inset: -6%;
+  background-image: url('../assets/board_traps/terrain_hellfire.webp?v=20270101_278');
+  display: flex;
+  align-items: flex-start;
+  justify-content: flex-end;
+  padding: 2px;
+  animation: tsHellfireFlicker 0.42s ease-in-out infinite alternate;
+}
+.tc-hellfire span {
+  font-size: 0.58rem;
+  font-weight: 900;
+  line-height: 1;
+  padding: 1px 4px;
+  border-radius: 5px;
+  background: rgba(69, 10, 10, 0.96);
+  border: 1px solid #f87171;
+  color: #fef08a;
+  text-shadow: 0 1px 2px #000;
+}
+@keyframes tsHellfireFlicker {
+  0%   { transform: scale(0.98); filter: brightness(0.96); }
+  100% { transform: scale(1.05); filter: brightness(1.3); }
+}
+.tos-hellfire-flash {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle, rgba(220, 38, 38, 0.72) 0%, rgba(28, 4, 24, 0.94) 100%);
+  pointer-events: none;
+  z-index: 2500;
+  animation: tosHellfireFlashAnim 0.5s ease-out forwards;
+}
+@keyframes tosHellfireFlashAnim {
+  0%   { opacity: 0.95; }
+  100% { opacity: 0; }
+}
+
 
 
 

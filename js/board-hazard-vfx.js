@@ -89,6 +89,8 @@ window.AetherSpire = window.AetherSpire || {};
               if (o.bomb > 0) next.push({ r, c, kind: 'bomb' });
               if (o.petrified > 0) next.push({ r, c, kind: 'petrify' });
               if (o.weakened) next.push({ r, c, kind: 'weaken' });
+              if (o.vine) next.push({ r, c, kind: 'vine' });
+              if (o.bubble) next.push({ r, c, kind: 'bubble' });
               if (o.burning) next.push({ r, c, kind: 'burn' });
               if (o.miasma) next.push({ r, c, kind: 'miasma' });
             }
@@ -96,6 +98,8 @@ window.AetherSpire = window.AetherSpire || {};
             if (t) {
               if (t.sticky) next.push({ r, c, kind: 'sticky' });
               if (t.burnTile) next.push({ r, c, kind: 'burn' });
+              if (t.fog) next.push({ r, c, kind: 'fog' });
+              if (t.hellfire) next.push({ r, c, kind: 'hellfire' });
               if (t.orderStart) next.push({ r, c, kind: 'orderStart' });
               if (t.orderEnd) next.push({ r, c, kind: 'orderEnd' });
               if (t.shiftEl) next.push({ r, c, kind: 'shift', el: t.shiftEl });
@@ -145,6 +149,18 @@ window.AetherSpire = window.AetherSpire || {};
         case 'weaken':
           this.particles.push({ x: cx + rx, y: cy - cellH * 0.12, vx: (Math.random() - 0.5) * 6, vy: 14 + Math.random() * 10, r: 2.0 + Math.random() * 1.6, life: 0.72, max: 0.72, col: '#94a3b8', ring: false });
           break;
+        case 'fog':
+          this.particles.push({ x: cx + rx, y: cy + ry * 0.6, vx: 12 + Math.random() * 10, vy: (Math.random() - 0.5) * 4, r: 4.5 + Math.random() * 3.5, life: 1.0, max: 1.0, col: 'rgba(148,163,184,0.45)', ring: false });
+          break;
+        case 'vine':
+          this.particles.push({ x: cx + rx, y: cy - cellH * 0.18, vx: (Math.random() - 0.5) * 10, vy: 12 + Math.random() * 10, r: 2.0 + Math.random() * 1.5, life: 0.75, max: 0.75, col: Math.random() < 0.5 ? '#92400e' : '#a16207', ring: false });
+          break;
+        case 'bubble':
+          this.particles.push({ x: cx + rx * 0.8, y: cy + cellH * 0.22, vx: (Math.random() - 0.5) * 8, vy: -18 - Math.random() * 12, r: 2.4 + Math.random() * 2.2, life: 0.85, max: 0.85, col: Math.random() < 0.5 ? '#7dd3fc' : '#f9a8d4', ring: true });
+          break;
+        case 'hellfire':
+          this.particles.push({ x: cx + rx, y: cy + cellH * 0.28, vx: (Math.random() - 0.5) * 16, vy: -34 - Math.random() * 26, r: 2.4 + Math.random() * 2.2, life: 0.5, max: 0.5, col: Math.random() < 0.45 ? '#dc2626' : '#581c87', ring: false });
+          break;
         case 'burn':
           this.particles.push({ x: cx + rx, y: cy + cellH * 0.26, vx: (Math.random() - 0.5) * 14, vy: -28 - Math.random() * 22, r: 2.1 + Math.random() * 2.1, life: 0.52, max: 0.52, col: Math.random() < 0.45 ? '#fde047' : '#f97316', ring: false });
           break;
@@ -187,6 +203,10 @@ window.AetherSpire = window.AetherSpire || {};
         bomb: '#f97316',
         petrify: '#cbd5e1',
         weaken: '#94a3b8',
+        fog: '#cbd5e1',
+        vine: '#b45309',
+        bubble: '#7dd3fc',
+        hellfire: '#dc2626',
         sticky: '#a3e635',
         burn: '#fb923c',
         shock: '#7dd3fc',

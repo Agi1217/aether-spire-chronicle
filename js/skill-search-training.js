@@ -276,6 +276,28 @@ window.AetherSpire = window.AetherSpire || {};
         portrait: 'assets/dragon_quetzal_cg.jpg',
         desc: '黏腐碰觸停轉；燃燒地形每踏一次扣 8%；起結有序須從綠漩渦起手並於紅漩渦結束；經過幻界立即轉屬！'
       }
+    },
+    {
+      id: 'train_tos_hazards_c',
+      title: '進階場景組③（迷霧／枯藤／泡沫之護／煉獄之火）',
+      badge: '新場景③',
+      accent: '#a855f7',
+      desc: '含局部迷霧 8 格（滑過撥霧）、枯藤×2（未消禁補）、泡沫之護×3（全消迴避敵攻）、煉獄之火×1（右上角即死警告，請繞開！）',
+      bgTheme: 'hell',
+      initialObstacles: [
+        { kind: 'vine', count: 2 },
+        { kind: 'bubble', count: 3 }
+      ],
+      initialTerrains: {
+        fog: [[1,1],[1,2],[1,3],[1,4],[2,1],[2,2],[2,3],[2,4]],
+        hellfire: [[0,5]]
+      },
+      enemy: {
+        id: 'dummy_tos_c', cardId: 'card_bg_hades', name: '冥霧試煉守衛', race: '魔族', element: 'dark',
+        hp: 8000000, atk: 12000, def: 100, cdMax: 1, cd: 1,
+        portrait: 'assets/bg_hades_cg.jpg',
+        desc: '每回合 CD1 攻擊，可實測「全消泡沫符石迴避敵攻」；未消枯藤則無法回血；觸碰右上角煉獄之火會即時陣亡！'
+      }
     }
   ];
 

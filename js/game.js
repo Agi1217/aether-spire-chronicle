@@ -2049,6 +2049,7 @@ window.AetherSpire = window.AetherSpire || {};
         onTurnResolved: (summary) => this._handleBoardResolved(summary),
         onBurnStep: () => this._handleBurnDamage(),
         onBurnTileStep: () => this._handleBurnTileDamage(),
+        onHellfireDeath: () => this._handleHellfireDeath(),
         onWeatheredStep: () => this._handleWeatheredDamage(),
         onWeatheredTouch: () => this._handleWeatheredTouch(),
         onFrostWeatheredExplode: (count) => this._handleFrostWeatheredExplode(count),
@@ -7102,6 +7103,8 @@ window.AetherSpire = window.AetherSpire || {};
         const it = waveData.initialTerrains;
         if (Array.isArray(it.sticky)) it.sticky.forEach(([r, c]) => this.board.setCellTerrain(r, c, { sticky: true }));
         if (Array.isArray(it.burnTile)) it.burnTile.forEach(([r, c]) => this.board.setCellTerrain(r, c, { burnTile: true }));
+        if (Array.isArray(it.hellfire)) it.hellfire.forEach(([r, c]) => this.board.setCellTerrain(r, c, { hellfire: true }));
+        if (Array.isArray(it.fog)) this.board.applyFogArea(it.fog);
         if (it.orderPath && it.orderPath.start && it.orderPath.end) this.board.setOrderPath(it.orderPath.start, it.orderPath.end);
         if (Array.isArray(it.shiftZones)) it.shiftZones.forEach((z) => this.board.setShiftZone(z.cells, z.element));
       }
@@ -9911,6 +9914,27 @@ window.AetherSpire = window.AetherSpire || {};
       this.log(`💣 敵方尚存且未消除 ${safeCnt} 顆引爆符石！爆炸造成 ${dmg.toLocaleString()} 傷害！`, 'danger');
     }
 
+    _handleHellfireDeath() {
+      this.busy = true;
+      this.battleState = 'defeat';
+      if (this.dom.stageFrame) {
+        const flash = document.createElement('div');
+        flash.className = 'tos-hellfire-flash';
+        this.dom.stageFrame.appendChild(flash);
+        setTimeout(() => flash.remove(), 520);
+        this.dom.stageFrame.classList.add('shake-hit');
+        setTimeout(() => this.dom.stageFrame.classList.remove('shake-hit'), 420);
+      }
+      this.hp = 0;
+      this._updateHpBar();
+      this._spawnFloatingText(this.dom.boardEl, '☠ 觸碰煉獄之火・即時陣亡!!', 'burn');
+      this.log('☠ 【煉獄之火】誤觸致命魔焰，召喚師即時陣亡！', 'danger');
+      setTimeout(() => {
+        if (NS.sound && typeof NS.sound.defeat === 'function') NS.sound.defeat();
+        this._showResultModal(false);
+      }, 480);
+    }
+
     async _applyEnemyDisruption(enemy, skillObj, isPreemptive = false) {
       if (!skillObj || !skillObj.effects) return;
       const prefix = isPreemptive ? '【先制】' : '';
@@ -9934,6 +9958,16 @@ window.AetherSpire = window.AetherSpire || {};
             this.board.setCellTerrain(Math.floor(Math.random() * 5), Math.floor(Math.random() * 6), { burnTile: true });
           }
           summaryParts.push(`🔥燃燒地形 ${cnt} 格`);
+        } else if (eff.kind === 'fog') {
+          const fogCells = [];
+          for (let i = 0; i < (eff.count || 6); i++) {
+            fogCells.push([Math.floor(Math.random() * 5), Math.floor(Math.random() * 6)]);
+          }
+          this.board.applyFogArea(fogCells);
+          summaryParts.push(`🌫迷霧 ${fogCells.length} 格`);
+        } else if (eff.kind === 'hellfire') {
+          this.board.setCellTerrain(0, 0, { hellfire: true });
+          summaryParts.push('☠煉獄之火(即死) 1 格');
         } else if (eff.kind === 'orderPath') {
           this.board.setOrderPath({ r: 4, c: 0 }, { r: 0, c: 5 });
           summaryParts.push('🌀起結有序（綠起→紅結）');
@@ -9955,7 +9989,9 @@ window.AetherSpire = window.AetherSpire || {};
               blood: `🩸化血符石 ${applied} 顆`,
               bomb: `💣引爆符石 ${applied} 顆`,
               petrify: `🪨石化(二重) ${applied} 顆`,
-              weaken: `🥀弱化符石 ${applied} 顆`
+              weaken: `🥀弱化符石 ${applied} 顆`,
+              vine: `🌿枯藤(禁補) ${applied} 顆`,
+              bubble: `🫧泡沫之護 ${applied} 顆`
             };
             summaryParts.push(labels[eff.kind] || `${applied} 顆障礙`);
           }
@@ -10011,6 +10047,25 @@ window.AetherSpire = window.AetherSpire || {};
       const orderFailed = summary.orderPathOk === false;
       const shockUnclear = (summary.remainingShockCount || 0) > 0;
       const bloodUnclear = (summary.remainingBloodCount || 0) > 0;
+      const vineBlockedHeal = (summary.remainingVineCount || 0) > 0;
+      const bubbleProtected = !!(summary.startedWithBubble && (summary.remainingBubbleCount || 0) === 0);
+      this._vineBlockedHealThisTurn = vineBlockedHeal;
+      if (bubbleProtected) {
+        this.buffs.bubbleEvade = true;
+        if (this.board && this.board.hazardVfx) {
+          this.board.hazardVfx.burstAtCell(2, 2, 'bubble');
+          this.board.hazardVfx.burstAtCell(2, 3, 'bubble');
+        }
+        if (NS.sound && typeof NS.sound.heal === 'function') NS.sound.heal();
+        this._spawnFloatingText(this.dom.boardEl, '🫧 泡沫之護！本回合完全迴避敵方攻擊', 'heal');
+        this.log('🫧 成功消除所有泡沫符石！觸發【泡沫之護】，本回合完全迴避敵方所有攻擊！', 'gold');
+      } else {
+        this.buffs.bubbleEvade = false;
+      }
+      if (vineBlockedHeal && !orderFailed) {
+        this._spawnFloatingText(this.dom.boardEl, `🌿 枯藤未消(${summary.remainingVineCount})！本回合無法回復`, 'muted');
+        this.log(`🌿 盤面尚有 ${summary.remainingVineCount} 顆被枯藤纏繞的符石未消除，本回合無法進行回復！`, 'danger');
+      }
       const totalWeakened = (summary.clearedWeakenedCount || 0) + (this._resonanceWeakenedPenalty || 0);
       this._resonanceWeakenedPenalty = 0;
       const weakenAtkMult = totalWeakened > 0 ? Math.max(0.15, 1 - totalWeakened * 0.10) : 1.0;
@@ -10087,7 +10142,7 @@ window.AetherSpire = window.AetherSpire || {};
           ? NS.getChapterEnvRule(this.currentChapter.id)
           : null;
         const archFlags = (this.partyArchetypes && this.partyArchetypes.flags) || {};
-        const heartGroups = orderFailed ? [] : groupsByElement.heart;
+        const heartGroups = (orderFailed || vineBlockedHeal) ? [] : groupsByElement.heart;
         if (heartGroups.length > 0) {
           if (relicAgg.heartShield > 0) {
             this.buffs.damageReduction = Math.min(0.65, Math.max(this.buffs.damageReduction || 0, relicAgg.heartShield));
@@ -10177,7 +10232,7 @@ window.AetherSpire = window.AetherSpire || {};
           : 1.0;
 
         // Amelioration bonus heal (+6% maxHP per ameliorated column!)
-        if (summary.amelioratedCols && summary.amelioratedCols.size > 0) {
+        if (!orderFailed && !vineBlockedHeal && summary.amelioratedCols && summary.amelioratedCols.size > 0) {
           const amelHeal = Math.round(this.maxHp * 0.06 * summary.amelioratedCols.size);
           this.hp = Math.min(this.maxHp, this.hp + amelHeal);
           this._updateHpBar();
@@ -10536,7 +10591,7 @@ window.AetherSpire = window.AetherSpire || {};
           this.log(`⚔ 【雙倍追打】觸發額外連攜追擊，對敵全體造成 ${followDmg.toLocaleString()} 無視防禦傷害！`, 'gold');
           await this._dealSkillDirectDamage(this.heroes[0]?.element || 'fire', followDmg, true);
         }
-        if (this.partyStatuses && this.partyStatuses.vamp && this.partyStatuses.vamp.turns > 0 && attackingHeroes.length > 0 && this.hp > 0) {
+        if (!vineBlockedHeal && this.partyStatuses && this.partyStatuses.vamp && this.partyStatuses.vamp.turns > 0 && attackingHeroes.length > 0 && this.hp > 0) {
           const stVampAmt = Math.round(this.maxHp * 0.20);
           this.hp = Math.min(this.maxHp, this.hp + stVampAmt);
           this._updateHpBar();
@@ -10551,7 +10606,7 @@ window.AetherSpire = window.AetherSpire || {};
           this.log(`✨ 【十連星爆聖書】達成 ${totalCombo} Combo，降下 ${starDmg.toLocaleString()} 全體真實星爆追擊！`, 'gold');
           await this._dealSkillDirectDamage('light', starDmg, true);
         }
-        if (relicAgg.vampHealPct > 0 && attackingHeroes.length > 0 && this.hp > 0) {
+        if (!vineBlockedHeal && relicAgg.vampHealPct > 0 && attackingHeroes.length > 0 && this.hp > 0) {
           const vampAmt = Math.round(this.maxHp * relicAgg.vampHealPct);
           this.hp = Math.min(this.maxHp, this.hp + vampAmt);
           this._updateHpBar();
@@ -10916,6 +10971,23 @@ window.AetherSpire = window.AetherSpire || {};
             if (enemyCard) enemyCard.classList.remove('enemy-telegraph', 'is-boss', 'is-charge');
             if (this.dom.stageFrame) this.dom.stageFrame.classList.remove('enemy-charge-dim');
 
+            if (this.buffs.bubbleEvade) {
+              // 🫧 泡沫之護：完全迴避敵方本次攻擊！
+              if (enemyCard) {
+                enemyCard.classList.remove('enemy-lunge', 'is-boss-strike');
+                void enemyCard.offsetWidth;
+                enemyCard.classList.add('enemy-lunge');
+                setTimeout(() => enemyCard.classList.remove('enemy-lunge', 'is-boss-strike'), 340);
+              }
+              if (this.board && this.board.hazardVfx) {
+                this.board.hazardVfx.burstAtCell(2, 2, 'bubble');
+              }
+              if (NS.sound && typeof NS.sound.shieldMitigate === 'function') NS.sound.shieldMitigate();
+              this._spawnFloatingText(this.dom.partyRow, '🫧 泡沫之護・完全迴避!!', 'heal');
+              this.log(`🫧 【泡沫之護】完全迴避了 ${enemy.name} 的攻擊（0 傷害）！`, 'gold');
+              await sleep(260);
+              continue;
+            }
             const weakenMult = (enemy.debuffs && enemy.debuffs.weaken && enemy.debuffs.weaken.turns > 0) ? 0.65 : 1.0;
             const rawDmg = Math.round(enemy.atk * lockBonus * strikeScale * chargeMult * weakenMult * (relicAgg.enemyAtkMult || 1.0));
             const finalDmg = Math.max(1, Math.round(rawDmg * (1 - dmgRed)));
@@ -11029,6 +11101,7 @@ window.AetherSpire = window.AetherSpire || {};
 
       // Clear turn-end formation & fairy shield for next turn
       this.buffs.damageReduction = 0;
+      this.buffs.bubbleEvade = false;
       this.fairyShieldPct = 0;
       this.buffs.formationRcvBoost = 1.0;
       this.activeFormations.clear();
@@ -11045,7 +11118,7 @@ window.AetherSpire = window.AetherSpire || {};
       }
 
       // Party Regen & Enemy Burn / Poison DoT End-of-Turn Resolution + Status Duration Tick!
-      if (this.partyStatuses && this.partyStatuses.regen && this.partyStatuses.regen.turns > 0) {
+      if (!this._vineBlockedHealThisTurn && this.partyStatuses && this.partyStatuses.regen && this.partyStatuses.regen.turns > 0) {
         const regenAmt = Math.round(this.maxHp * 0.20);
         this.hp = Math.min(this.maxHp, this.hp + regenAmt);
         this._updateHpBar();
