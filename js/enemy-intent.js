@@ -102,9 +102,9 @@ window.AetherSpire = window.AetherSpire || {};
       comboBonusMult: 1.35,
       hazardEvery: 2,
       rotatingHazards: [
-        [{ kind: 'burn', count: 2 }],
-        [{ kind: 'weather', count: 1 }, { kind: 'shock', count: 1 }],
-        [{ kind: 'freeze', count: 2 }, { kind: 'obscure', count: 2 }]
+        [{ kind: 'burn', count: 2 }, { kind: 'weaken', count: 2 }],
+        [{ kind: 'weather', count: 1 }, { kind: 'shock', count: 1 }, { kind: 'blood', count: 1 }],
+        [{ kind: 'freeze', count: 2 }, { kind: 'petrify', count: 2 }, { kind: 'bomb', count: 1 }]
       ]
     }
   };

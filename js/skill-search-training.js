@@ -229,7 +229,52 @@ window.AetherSpire = window.AetherSpire || {};
         id: 'dummy_traps', cardId: 'card_mob_ice_whale', name: '陷阱試煉機關', race: '機械', element: 'water',
         hp: 5000000, atk: 1, def: 200, cdMax: 99, cd: 99,
         portrait: 'assets/mob_vulcan_mech_cg.jpg',
-        desc: '進場即附加凍結／霜凍風化／燃燒珠，練習下拉角色珠無損清除與首消拆彈！'
+        desc: '進場即附加凍結(3T)／風化(觸碰停轉)／燃燒珠，練習下拉角色珠無損清除！'
+      }
+    },
+    {
+      id: 'train_tos_hazards_a',
+      title: '12 大妨礙・符石組（化血／電擊／引爆／石化／弱化）',
+      badge: '新妨礙①',
+      accent: '#f43f5e',
+      desc: '一次測試化血×2、電擊×1、引爆×2、石化(二重)×2、弱化×3、隱藏×2，親手體驗全部新規則與粒子特效！',
+      bgTheme: 'hell',
+      initialObstacles: [
+        { kind: 'blood', count: 2 },
+        { kind: 'shock', count: 1 },
+        { kind: 'bomb', count: 2 },
+        { kind: 'petrify', count: 2 },
+        { kind: 'weaken', count: 3 },
+        { kind: 'obscure', count: 2 }
+      ],
+      enemy: {
+        id: 'dummy_tos_a', cardId: 'card_boss_ch1_dracula', name: '幻境試煉魔導', race: '魔族', element: 'dark',
+        hp: 8000000, atk: 1, def: 100, cdMax: 99, cd: 99,
+        portrait: 'assets/boss_ch1_dracula_cg.jpg',
+        desc: '化血未消會把傷害轉敵回血；電擊未消傷害歸 0；引爆敵存會炸傷；石化首消四側解一重；弱化每粒減攻 -10%！'
+      }
+    },
+    {
+      id: 'train_tos_hazards_b',
+      title: '12 大妨礙・地形組（黏腐／燃燒地形／起結有序／幻界）',
+      badge: '新地形②',
+      accent: '#38bdf8',
+      desc: '同時體驗固定黏腐×2、固定燃燒地形×2、起結有序（綠起→紅結）、水／火雙幻變空間！',
+      bgTheme: 'soul',
+      initialTerrains: {
+        sticky: [[1, 1], [3, 4]],
+        burnTile: [[1, 4], [3, 1]],
+        orderPath: { start: { r: 4, c: 0 }, end: { r: 0, c: 5 } },
+        shiftZones: [
+          { element: 'water', cells: [[2, 1], [2, 2]] },
+          { element: 'fire',  cells: [[2, 3], [2, 4]] }
+        ]
+      },
+      enemy: {
+        id: 'dummy_tos_b', cardId: 'card_dragon_quetzal', name: '星陣試煉守衛', race: '古龍', element: 'light',
+        hp: 8000000, atk: 1, def: 100, cdMax: 99, cd: 99,
+        portrait: 'assets/dragon_quetzal_cg.jpg',
+        desc: '黏腐碰觸停轉；燃燒地形每踏一次扣 8%；起結有序須從綠漩渦起手並於紅漩渦結束；經過幻界立即轉屬！'
       }
     }
   ];
@@ -256,6 +301,7 @@ window.AetherSpire = window.AetherSpire || {};
             title: `敵技練習場：${sc.title}`,
             subtitle: sc.desc,
             initialObstacles: sc.initialObstacles || null,
+            initialTerrains: sc.initialTerrains || null,
             enemies: [sc.enemy]
           }
         ]

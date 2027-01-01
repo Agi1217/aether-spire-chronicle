@@ -1,0 +1,307 @@
+/* =====================================================================
+   Aether Spire - Lightweight Board Hazard & Terrain Particle Canvas
+   (v=20270101_277)
+   - Strictly obeys v268 mobile anti-crash rules:
+     * Mobile DPR locked to 1 (desktop capped at 1.5)
+     * ZERO ctx.shadowBlur / ctx.filter blur()
+     * Particle cap: 65 mobile / 140 desktop
+     * Auto-sleeps rAF loop (0% CPU/GPU) whenever board has no active hazards
+   ===================================================================== */
+window.AetherSpire = window.AetherSpire || {};
+
+(function (NS) {
+  const IS_MOBILE = (() => {
+    try {
+      return window.matchMedia('(max-width: 768px), (pointer: coarse)').matches;
+    } catch {
+      return false;
+    }
+  })();
+
+  const MAX_PARTICLES = IS_MOBILE ? 65 : 140;
+  const ELEMENT_COLORS = {
+    water: '#38bdf8',
+    fire: '#fb7185',
+    wood: '#4ade80',
+    light: '#fde047',
+    dark: '#c084fc',
+    heart: '#f472b6'
+  };
+
+  class BoardHazardVfxEngine {
+    constructor(boardEl, cols = 6, rows = 5) {
+      this.boardEl = boardEl;
+      this.cols = cols;
+      this.rows = rows;
+      this.canvas = null;
+      this.ctx = null;
+      this.width = 0;
+      this.height = 0;
+      this.particles = [];
+      this.emitters = [];
+      this.rafId = null;
+      this.lastTs = 0;
+      this._ensureCanvas();
+    }
+
+    _ensureCanvas() {
+      if (!this.boardEl) return;
+      let cvs = this.boardEl.querySelector('#board-hazard-canvas');
+      if (!cvs) {
+        cvs = document.createElement('canvas');
+        cvs.id = 'board-hazard-canvas';
+        cvs.className = 'board-hazard-canvas';
+        cvs.setAttribute('aria-hidden', 'true');
+        this.boardEl.appendChild(cvs);
+      }
+      this.canvas = cvs;
+      this.ctx = cvs.getContext('2d', { alpha: true });
+      this.resize();
+    }
+
+    resize() {
+      if (!this.boardEl || !this.canvas) return;
+      const rect = this.boardEl.getBoundingClientRect();
+      const w = Math.max(1, Math.round(rect.width || 360));
+      const h = Math.max(1, Math.round(rect.height || 300));
+      const dpr = IS_MOBILE ? 1 : Math.min(1.5, window.devicePixelRatio || 1);
+      if (this.width !== w || this.height !== h || this.canvas.width !== Math.round(w * dpr)) {
+        this.width = w;
+        this.height = h;
+        this.canvas.width = Math.round(w * dpr);
+        this.canvas.height = Math.round(h * dpr);
+        if (this.ctx) this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+    }
+
+    syncState(grid, terrains) {
+      const next = [];
+      if (Array.isArray(grid)) {
+        for (let r = 0; r < this.rows; r++) {
+          for (let c = 0; c < this.cols; c++) {
+            const o = grid[r] && grid[r][c];
+            if (o) {
+              if (o.blood) next.push({ r, c, kind: 'blood' });
+              if (o.obscured) next.push({ r, c, kind: 'obscure' });
+              if (o.shocked) next.push({ r, c, kind: 'shock' });
+              if (o.weathered > 0) next.push({ r, c, kind: 'weather' });
+              if (o.frozen > 0) next.push({ r, c, kind: 'freeze' });
+              if (o.bomb > 0) next.push({ r, c, kind: 'bomb' });
+              if (o.petrified > 0) next.push({ r, c, kind: 'petrify' });
+              if (o.weakened) next.push({ r, c, kind: 'weaken' });
+              if (o.burning) next.push({ r, c, kind: 'burn' });
+              if (o.miasma) next.push({ r, c, kind: 'miasma' });
+            }
+            const t = terrains && terrains[r] && terrains[r][c];
+            if (t) {
+              if (t.sticky) next.push({ r, c, kind: 'sticky' });
+              if (t.burnTile) next.push({ r, c, kind: 'burn' });
+              if (t.orderStart) next.push({ r, c, kind: 'orderStart' });
+              if (t.orderEnd) next.push({ r, c, kind: 'orderEnd' });
+              if (t.shiftEl) next.push({ r, c, kind: 'shift', el: t.shiftEl });
+            }
+          }
+        }
+      }
+      this.emitters = next;
+      if (next.length > 0 || this.particles.length > 0) {
+        this._ensureLoop();
+      } else {
+        this.stop();
+      }
+    }
+
+    _spawnAmbient(em) {
+      if (this.particles.length >= MAX_PARTICLES) return;
+      const cellW = this.width / this.cols;
+      const cellH = this.height / this.rows;
+      const cx = (em.c + 0.5) * cellW;
+      const cy = (em.r + 0.5) * cellH;
+      const rx = (Math.random() - 0.5) * cellW * 0.78;
+      const ry = (Math.random() - 0.5) * cellH * 0.78;
+
+      switch (em.kind) {
+        case 'blood':
+          this.particles.push({ x: cx + rx, y: cy + cellH * 0.25, vx: (Math.random() - 0.5) * 8, vy: -18 - Math.random() * 14, r: 2.0 + Math.random() * 1.8, life: 0.7, max: 0.7, col: '#ef4444', ring: false });
+          break;
+        case 'obscure':
+          this.particles.push({ x: cx + rx, y: cy + ry, vx: (Math.random() - 0.5) * 14, vy: -6 - Math.random() * 8, r: 2.4 + Math.random() * 2.4, life: 0.85, max: 0.85, col: '#a855f7', ring: false });
+          break;
+        case 'shock':
+          this.particles.push({ x: cx + rx, y: cy + ry, vx: (Math.random() - 0.5) * 34, vy: (Math.random() - 0.5) * 34, r: 1.5 + Math.random() * 1.4, life: 0.26, max: 0.26, col: Math.random() < 0.5 ? '#bae6fd' : '#60a5fa', spark: true });
+          break;
+        case 'weather':
+          this.particles.push({ x: cx + Math.cos(performance.now() * 0.008) * cellW * 0.34, y: cy + Math.sin(performance.now() * 0.008) * cellH * 0.34, vx: (Math.random() - 0.5) * 20, vy: -14 - Math.random() * 10, r: 1.8 + Math.random() * 1.4, life: 0.55, max: 0.55, col: '#e0f2fe', ring: false });
+          break;
+        case 'freeze':
+          this.particles.push({ x: cx + rx, y: cy - cellH * 0.28, vx: (Math.random() - 0.5) * 6, vy: 12 + Math.random() * 10, r: 1.9 + Math.random() * 1.8, life: 0.85, max: 0.85, col: '#bae6fd', ring: false });
+          break;
+        case 'bomb':
+          this.particles.push({ x: cx + cellW * 0.28 + (Math.random() - 0.5) * 6, y: cy - cellH * 0.30, vx: (Math.random() - 0.5) * 24, vy: -24 - Math.random() * 20, r: 1.8 + Math.random() * 1.5, life: 0.38, max: 0.38, col: Math.random() < 0.5 ? '#fef08a' : '#fb923c', spark: true });
+          break;
+        case 'sticky':
+          this.particles.push({ x: cx + rx * 0.85, y: cy + ry * 0.85, vx: 0, vy: -4, r: 2.2 + Math.random() * 2.8, life: 0.9, max: 0.9, col: Math.random() < 0.5 ? '#a855f7' : '#84cc16', ring: true });
+          break;
+        case 'weaken':
+          this.particles.push({ x: cx + rx, y: cy - cellH * 0.12, vx: (Math.random() - 0.5) * 6, vy: 14 + Math.random() * 10, r: 2.0 + Math.random() * 1.6, life: 0.72, max: 0.72, col: '#94a3b8', ring: false });
+          break;
+        case 'burn':
+          this.particles.push({ x: cx + rx, y: cy + cellH * 0.26, vx: (Math.random() - 0.5) * 14, vy: -28 - Math.random() * 22, r: 2.1 + Math.random() * 2.1, life: 0.52, max: 0.52, col: Math.random() < 0.45 ? '#fde047' : '#f97316', ring: false });
+          break;
+        case 'miasma':
+          this.particles.push({ x: cx + rx, y: cy + cellH * 0.18, vx: (Math.random() - 0.5) * 10, vy: -14 - Math.random() * 10, r: 2.4 + Math.random() * 2.2, life: 0.8, max: 0.8, col: '#4ade80', ring: true });
+          break;
+        case 'orderStart': {
+          const ang = Math.random() * Math.PI * 2;
+          const rad = cellW * 0.36;
+          this.particles.push({ x: cx + Math.cos(ang) * rad, y: cy + Math.sin(ang) * rad, vx: -Math.sin(ang) * 26, vy: Math.cos(ang) * 26, r: 2.0, life: 0.48, max: 0.48, col: '#4ade80', ring: false });
+          break;
+        }
+        case 'orderEnd': {
+          const ang = Math.random() * Math.PI * 2;
+          const rad = cellW * 0.36;
+          this.particles.push({ x: cx + Math.cos(ang) * rad, y: cy + Math.sin(ang) * rad, vx: Math.sin(ang) * 26, vy: -Math.cos(ang) * 26, r: 2.0, life: 0.48, max: 0.48, col: '#fb7185', ring: false });
+          break;
+        }
+        case 'shift': {
+          const ang = Math.random() * Math.PI * 2;
+          const rad = cellW * 0.32;
+          const col = ELEMENT_COLORS[em.el] || '#38bdf8';
+          this.particles.push({ x: cx + Math.cos(ang) * rad, y: cy + Math.sin(ang) * rad, vx: -Math.sin(ang) * 24, vy: Math.cos(ang) * 24, r: 1.9, life: 0.45, max: 0.45, col, ring: false });
+          break;
+        }
+        default:
+          break;
+      }
+    }
+
+    burstAtCell(r, c, kind, el = null) {
+      this.resize();
+      const cellW = this.width / this.cols;
+      const cellH = this.height / this.rows;
+      const cx = (c + 0.5) * cellW;
+      const cy = (r + 0.5) * cellH;
+      const n = IS_MOBILE ? 8 : 14;
+      const colorMap = {
+        blood: '#ef4444',
+        bomb: '#f97316',
+        petrify: '#cbd5e1',
+        weaken: '#94a3b8',
+        sticky: '#a3e635',
+        burn: '#fb923c',
+        shock: '#7dd3fc',
+        weather: '#e0f2fe',
+        freeze: '#bae6fd',
+        orderStart: '#4ade80',
+        orderEnd: '#fb7185',
+        shift: ELEMENT_COLORS[el] || '#38bdf8'
+      };
+      const col = colorMap[kind] || '#fde68a';
+
+      // Expanding crisp impact ring (zero shadowBlur!)
+      this.particles.push({ x: cx, y: cy, vx: 0, vy: 0, r: 6, grow: 130, life: 0.34, max: 0.34, col, shockwave: true });
+
+      for (let i = 0; i < n && this.particles.length < MAX_PARTICLES; i++) {
+        const ang = (Math.PI * 2 * i) / n + (Math.random() - 0.5) * 0.4;
+        const spd = 42 + Math.random() * 68;
+        this.particles.push({
+          x: cx,
+          y: cy,
+          vx: Math.cos(ang) * spd,
+          vy: Math.sin(ang) * spd,
+          r: (kind === 'petrify' ? 3.2 : 2.3) + Math.random() * 2.0,
+          life: 0.42 + Math.random() * 0.22,
+          max: 0.62,
+          col: (kind === 'bomb' && i % 2 === 0) ? '#fef08a' : (kind === 'sticky' && i % 2 === 0) ? '#a855f7' : col,
+          spark: kind === 'shock' || kind === 'bomb',
+          gravity: kind === 'petrify' ? 160 : (kind === 'sticky' ? 50 : 0)
+        });
+      }
+      this._ensureLoop();
+    }
+
+    _ensureLoop() {
+      if (this.rafId) return;
+      this.lastTs = performance.now();
+      const tick = (now) => {
+        this.rafId = null;
+        if (!this.ctx || !this.canvas) return;
+        const dt = Math.min(0.05, Math.max(0.008, (now - this.lastTs) / 1000));
+        this.lastTs = now;
+
+        // Ambient spawn rate scales gently with active emitters and stays budget-friendly on mobile
+        const spawnProb = IS_MOBILE ? 0.14 : 0.26;
+        for (let i = 0; i < this.emitters.length; i++) {
+          if (Math.random() < spawnProb) {
+            this._spawnAmbient(this.emitters[i]);
+          }
+        }
+
+        const ctx = this.ctx;
+        ctx.clearRect(0, 0, this.width, this.height);
+
+        for (let i = this.particles.length - 1; i >= 0; i--) {
+          const p = this.particles[i];
+          p.life -= dt;
+          if (p.life <= 0) {
+            this.particles.splice(i, 1);
+            continue;
+          }
+          const alpha = Math.max(0, Math.min(1, p.life / p.max));
+          if (p.shockwave) {
+            p.r += (p.grow || 110) * dt;
+            ctx.globalAlpha = alpha * 0.85;
+            ctx.strokeStyle = p.col;
+            ctx.lineWidth = 2.6 * alpha + 0.8;
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+            ctx.stroke();
+            continue;
+          }
+          p.x += p.vx * dt;
+          p.y += p.vy * dt;
+          if (p.gravity) p.vy += p.gravity * dt;
+
+          ctx.globalAlpha = alpha * 0.9;
+          if (p.ring) {
+            ctx.strokeStyle = p.col;
+            ctx.lineWidth = 1.4;
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, p.r * (1.2 - alpha * 0.4), 0, Math.PI * 2);
+            ctx.stroke();
+          } else if (p.spark) {
+            ctx.strokeStyle = p.col;
+            ctx.lineWidth = 1.8;
+            ctx.beginPath();
+            ctx.moveTo(p.x, p.y);
+            ctx.lineTo(p.x - p.vx * 0.045, p.y - p.vy * 0.045);
+            ctx.stroke();
+          } else {
+            ctx.fillStyle = p.col;
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+        ctx.globalAlpha = 1;
+
+        if (this.emitters.length > 0 || this.particles.length > 0) {
+          this.rafId = requestAnimationFrame(tick);
+        }
+      };
+      this.rafId = requestAnimationFrame(tick);
+    }
+
+    stop() {
+      if (this.rafId) {
+        cancelAnimationFrame(this.rafId);
+        this.rafId = null;
+      }
+      if (this.ctx && this.canvas) {
+        this.ctx.clearRect(0, 0, this.width, this.height);
+      }
+    }
+  }
+
+  NS.BoardHazardVfxEngine = BoardHazardVfxEngine;
+})(window.AetherSpire);

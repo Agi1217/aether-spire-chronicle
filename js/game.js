@@ -2048,10 +2048,15 @@ window.AetherSpire = window.AetherSpire || {};
         dragTimerFillEl: this.dom.dragTimerFill,
         onTurnResolved: (summary) => this._handleBoardResolved(summary),
         onBurnStep: () => this._handleBurnDamage(),
+        onBurnTileStep: () => this._handleBurnTileDamage(),
         onWeatheredStep: () => this._handleWeatheredDamage(),
+        onWeatheredTouch: () => this._handleWeatheredTouch(),
         onFrostWeatheredExplode: (count) => this._handleFrostWeatheredExplode(count),
         onShockStep: () => this._handleShockPenalty(),
+        onStickyStop: () => this._handleStickyStop(),
         onFrozenBlocked: () => this._handleFrozenBlocked(),
+        onPetrifiedBlocked: () => this._handlePetrifiedBlocked(),
+        onShiftTransform: (r, c, el) => this._handleShiftTransform(r, c, el),
         onComboStep: (comboNum, clusterType, isAoE, summary, isSkyfall) => {
           if (comboNum > this.maxComboRecord) {
             this.maxComboRecord = comboNum;
@@ -7083,12 +7088,22 @@ window.AetherSpire = window.AetherSpire || {};
         });
       }
       this._syncBoardPuzzleShield();
+      if (this.board && typeof this.board.clearAllTerrains === 'function') {
+        this.board.clearAllTerrains();
+      }
       if (this.board && Array.isArray(waveData.initialObstacles)) {
         waveData.initialObstacles.forEach((ob) => {
           if (ob && ob.kind && ob.count) {
             this.board.applyRandomObstacles(ob.kind, ob.count);
           }
         });
+      }
+      if (this.board && waveData.initialTerrains) {
+        const it = waveData.initialTerrains;
+        if (Array.isArray(it.sticky)) it.sticky.forEach(([r, c]) => this.board.setCellTerrain(r, c, { sticky: true }));
+        if (Array.isArray(it.burnTile)) it.burnTile.forEach(([r, c]) => this.board.setCellTerrain(r, c, { burnTile: true }));
+        if (it.orderPath && it.orderPath.start && it.orderPath.end) this.board.setOrderPath(it.orderPath.start, it.orderPath.end);
+        if (Array.isArray(it.shiftZones)) it.shiftZones.forEach((z) => this.board.setShiftZone(z.cells, z.element));
       }
       this._showInspectorForEnemy(this.enemies[0]);
 
@@ -9533,6 +9548,14 @@ window.AetherSpire = window.AetherSpire || {};
       this.board.inputEnabled = false;
       this.resonanceCharge = 0;
       this._updateResonanceUi();
+      // 🥀 弱化符石規則：發動龍刻脈動／共鳴時，盤面上剩餘弱化珠亦計入弱化減攻！
+      if (this.board && typeof this.board.consumeWeakenedOnResonance === 'function') {
+        const resWeak = this.board.consumeWeakenedOnResonance();
+        if (resWeak > 0) {
+          this._resonanceWeakenedPenalty = (this._resonanceWeakenedPenalty || 0) + resWeak;
+          this.log(`🥀 龍刻共鳴觸發盤面 ${resWeak} 粒弱化符石！本回合全隊攻擊力額外降低。`, 'danger');
+        }
+      }
 
       const activeSeal = (NS.STAR_SEALS || []).find((s) => s.id === this.selectedSealId) || { id: 'dawn_seal', name: '破曉星印', icon: '✦' };
 
@@ -9834,7 +9857,58 @@ window.AetherSpire = window.AetherSpire || {};
     }
 
     _handleFrozenBlocked() {
-      this._spawnFloatingText(this.dom.boardEl, '❄ 冰凍符石無法移動！', 'freeze');
+      this._spawnFloatingText(this.dom.boardEl, '❄ 凍結符石無法移動！', 'freeze');
+    }
+
+    _handlePetrifiedBlocked() {
+      this._spawnFloatingText(this.dom.boardEl, '🪨 石化符石無法移動！（首消四側相鄰解 1 重）', 'muted');
+    }
+
+    _handleBurnTileDamage() {
+      const dmg = Math.round(this.maxHp * 0.08);
+      this.hp = Math.max(1, this.hp - dmg);
+      this._updateHpBar();
+      NS.sound.burnHurt();
+      this.dom.stageFrame.classList.add('shake-hit');
+      setTimeout(() => this.dom.stageFrame.classList.remove('shake-hit'), 220);
+      this._spawnFloatingText(this.dom.boardEl, `🔥 燃燒地形 -8% HP (-${dmg.toLocaleString()})`, 'burn');
+      this.log(`🔥 觸碰燃燒地形！扣除 8% HP（-${dmg.toLocaleString()}）！`, 'danger');
+    }
+
+    _handleWeatheredTouch() {
+      const dmg = Math.round(this.maxHp * 0.15);
+      this.hp = Math.max(1, this.hp - dmg);
+      this._updateHpBar();
+      this.dom.stageFrame.classList.add('shake-hit');
+      setTimeout(() => this.dom.stageFrame.classList.remove('shake-hit'), 280);
+      this._spawnFloatingText(this.dom.boardEl, `🌪 風化符石停轉！-${dmg.toLocaleString()} HP`, 'freeze');
+      this.log(`🌪 觸碰風化符石！立刻強制停止轉珠並承受 ${dmg.toLocaleString()} 傷害！`, 'danger');
+    }
+
+    _handleStickyStop() {
+      this.dom.stageFrame.classList.add('shake-hit');
+      setTimeout(() => this.dom.stageFrame.classList.remove('shake-hit'), 200);
+      this._spawnFloatingText(this.dom.boardEl, '🟣 黏腐地形！強制停止移動！', 'muted');
+      this.log('🟣 觸碰黏腐地形！符石遭到黏滯，立刻停止移動！', 'danger');
+    }
+
+    _handleShiftTransform(r, c, el) {
+      const elName = (NS.ELEMENTS[el] && NS.ELEMENTS[el].name) || el;
+      if (NS.sound && typeof NS.sound.starClick === 'function') NS.sound.starClick();
+      this.log(`🌀 符石經過幻界空間，已轉化為【${elName}屬性符石】！`, 'muted');
+    }
+
+    _handleBombDetonate(count = 1) {
+      const safeCnt = Math.max(1, count || 1);
+      const pctLoss = Math.min(0.60, 0.15 * safeCnt);
+      const dmg = Math.round(this.maxHp * pctLoss);
+      this.hp = Math.max(1, this.hp - dmg);
+      this._updateHpBar();
+      NS.sound.burnHurt();
+      this.dom.stageFrame.classList.add('shake-hit');
+      setTimeout(() => this.dom.stageFrame.classList.remove('shake-hit'), 360);
+      this._spawnFloatingText(this.dom.boardEl, `💣 引爆符石爆炸！-${dmg.toLocaleString()} HP`, 'burn');
+      this.log(`💣 敵方尚存且未消除 ${safeCnt} 顆引爆符石！爆炸造成 ${dmg.toLocaleString()} 傷害！`, 'danger');
     }
 
     async _applyEnemyDisruption(enemy, skillObj, isPreemptive = false) {
@@ -9848,17 +9922,40 @@ window.AetherSpire = window.AetherSpire || {};
           this.buffs.timePenalty = Math.max(this.buffs.timePenalty, eff.amount || 2);
           this._syncMoveTimeUi();
           summaryParts.push(`轉珠時間 -${eff.amount || 2} 秒`);
+        } else if (eff.kind === 'sticky') {
+          const cnt = eff.count || 2;
+          for (let i = 0; i < cnt; i++) {
+            this.board.setCellTerrain(Math.floor(Math.random() * 5), Math.floor(Math.random() * 6), { sticky: true });
+          }
+          summaryParts.push(`🟣黏腐地形 ${cnt} 格`);
+        } else if (eff.kind === 'burnTile') {
+          const cnt = eff.count || 2;
+          for (let i = 0; i < cnt; i++) {
+            this.board.setCellTerrain(Math.floor(Math.random() * 5), Math.floor(Math.random() * 6), { burnTile: true });
+          }
+          summaryParts.push(`🔥燃燒地形 ${cnt} 格`);
+        } else if (eff.kind === 'orderPath') {
+          this.board.setOrderPath({ r: 4, c: 0 }, { r: 0, c: 5 });
+          summaryParts.push('🌀起結有序（綠起→紅結）');
+        } else if (eff.kind === 'shift') {
+          const el = eff.element || enemy.element || 'water';
+          this.board.setShiftZone([[1, 2], [2, 2], [2, 3]], el);
+          summaryParts.push(`🌀幻界空間（轉${(NS.ELEMENTS[el] && NS.ELEMENTS[el].name) || el}）`);
         } else {
           const applied = this.board.applyRandomObstacles(eff.kind, eff.count || 2);
           if (applied > 0) {
             const labels = {
               lock: `⛓鎖定 ${applied} 顆`,
-              burn: `🔥灼熱燃燒 ${applied} 顆`,
-              freeze: `❄冰封 ${applied} 顆`,
-              weather: `❄霜凍風化(2回) ${applied} 顆`,
-              shock: `⚡靜電封鎖 ${applied} 顆`,
+              burn: `🔥燃燒珠 ${applied} 顆`,
+              freeze: `❄凍結(3回) ${applied} 顆`,
+              weather: `🌪風化(觸碰停轉) ${applied} 顆`,
+              shock: `⚡電擊(未消無傷) ${applied} 顆`,
               miasma: `☠腐蝕瘴氣 ${applied} 顆`,
-              obscure: `🌑迷霧 ${applied} 顆`
+              obscure: `❓隱藏符石 ${applied} 顆`,
+              blood: `🩸化血符石 ${applied} 顆`,
+              bomb: `💣引爆符石 ${applied} 顆`,
+              petrify: `🪨石化(二重) ${applied} 顆`,
+              weaken: `🥀弱化符石 ${applied} 顆`
             };
             summaryParts.push(labels[eff.kind] || `${applied} 顆障礙`);
           }
@@ -9898,13 +9995,41 @@ window.AetherSpire = window.AetherSpire || {};
         this.log(`✦ 【加康狀態加持】基礎連擊 +${extraCombo} → 總計 ${totalCombo} Combo！`, 'gold');
       }
 
-      // 盤面環境珠結算：☠ 腐蝕瘴氣珠反噬扣血 & ❄ 霜凍風化珠首消解除回饋
+      // 盤面環境珠結算：☠ 腐蝕瘴氣 / ❄ 風化解除 / 🪨 石化破除 / 🥀 弱化降攻 / ⚡ 電擊未消 / 🌀 起結有序
       if (summary.clearedMiasma > 0) {
         this._handleMiasmaCleared(summary.clearedMiasma);
       }
       if (summary.defusedFrostWeathered > 0) {
-        this._spawnFloatingText(this.dom.boardEl, `❄ 首消解除 ${summary.defusedFrostWeathered} 顆霜凍風化！`, 'heal');
-        this.log(`❄ 精準首消解除 ${summary.defusedFrostWeathered} 顆霜凍風化珠，化解全隊爆破危機！`, 'heal');
+        this._spawnFloatingText(this.dom.boardEl, `❄ 首消解除 ${summary.defusedFrostWeathered} 顆風化！`, 'heal');
+        this.log(`❄ 精準首消解除 ${summary.defusedFrostWeathered} 顆風化符石，化解全隊爆破危機！`, 'heal');
+      }
+      if (summary.petrifiedBrokenCount > 0) {
+        this._spawnFloatingText(this.dom.boardEl, `🪨 解除 ${summary.petrifiedBrokenCount} 重石化！`, 'gold');
+        this.log(`🪨 四側首批消除解除共 ${summary.petrifiedBrokenCount} 重石化封印！`, 'gold');
+      }
+
+      const orderFailed = summary.orderPathOk === false;
+      const shockUnclear = (summary.remainingShockCount || 0) > 0;
+      const bloodUnclear = (summary.remainingBloodCount || 0) > 0;
+      const totalWeakened = (summary.clearedWeakenedCount || 0) + (this._resonanceWeakenedPenalty || 0);
+      this._resonanceWeakenedPenalty = 0;
+      const weakenAtkMult = totalWeakened > 0 ? Math.max(0.15, 1 - totalWeakened * 0.10) : 1.0;
+
+      if (orderFailed) {
+        this._spawnFloatingText(this.dom.boardEl, '⚠ 未依序起結！無法攻擊與回復', 'burn');
+        this.log('⚠ 【起結有序未達成】須自綠漩渦起手並於紅漩渦結束，本回合攻擊與回復皆無效！', 'danger');
+      }
+      if (shockUnclear && !orderFailed) {
+        this._spawnFloatingText(this.dom.boardEl, '⚡ 電擊未消除！攻擊傷害歸 0', 'shock');
+        this.log(`⚡ 盤面尚有 ${summary.remainingShockCount} 顆未消除電擊符石，本回合無法對敵人造成攻擊傷害！`, 'danger');
+      }
+      if (totalWeakened > 0 && !orderFailed && !shockUnclear) {
+        const dropPct = Math.round((1 - weakenAtkMult) * 100);
+        this._spawnFloatingText(this.dom.boardEl, `🥀 弱化符石×${totalWeakened}｜全隊攻 -${dropPct}%`, 'muted');
+        this.log(`🥀 本回合共計消除/觸發 ${totalWeakened} 粒弱化符石，全隊攻擊力降低 ${dropPct}%（倍率 ×${weakenAtkMult.toFixed(2)}）！`, 'danger');
+      }
+      if (bloodUnclear && !orderFailed && !shockUnclear) {
+        this.log(`🩸 盤面尚有 ${summary.remainingBloodCount} 顆未消除化血符石！本回合我方傷害將轉為回復敵方生命！`, 'danger');
       }
 
       // 極限路徑連擊（Route Bonus）：1.5 秒內完成 6+ Combo 或「零回頭精準排珠」給予額外暴擊倍率！
@@ -9962,7 +10087,7 @@ window.AetherSpire = window.AetherSpire || {};
           ? NS.getChapterEnvRule(this.currentChapter.id)
           : null;
         const archFlags = (this.partyArchetypes && this.partyArchetypes.flags) || {};
-        const heartGroups = groupsByElement.heart;
+        const heartGroups = orderFailed ? [] : groupsByElement.heart;
         if (heartGroups.length > 0) {
           if (relicAgg.heartShield > 0) {
             this.buffs.damageReduction = Math.min(0.65, Math.max(this.buffs.damageReduction || 0, relicAgg.heartShield));
@@ -10144,8 +10269,13 @@ window.AetherSpire = window.AetherSpire || {};
             amelMult *
             formationAtkMult *
             routeCritMult *
+            weakenAtkMult *
             this.buffs.teamAtkBoost *
             this.buffs.resonanceAtkBoost;
+
+          if (orderFailed || shockUnclear) {
+            rawAtk = 0;
+          }
 
           const eqCraft = NS.getSlotArmedCraft ? NS.getSlotArmedCraft(this.teamCrafts, slotIdx) : null;
           if (eqCraft) {
@@ -10308,21 +10438,32 @@ window.AetherSpire = window.AetherSpire || {};
             const debuffAmp = (tDeb.vuln && tDeb.vuln.turns > 0 ? 1.5 : 1.0) * (tDeb.shock && tDeb.shock.turns > 0 ? 1.3 : 1.0);
             const pierceRatio = Math.min(0.95, (synFlags.defPiercingRatio || 0) + demonDefPierce + ((atkEntry.eqCraft && atkEntry.eqCraft.defPierce) || 0));
             const rawDef = (this.buffs.ignoreDef || relicAgg.ignoreDefAndEnh || (tDeb.def_break && tDeb.def_break.turns > 0)) ? 0 : Math.round(target.def * (1 - pierceRatio));
-            const dmg = Math.max(1, Math.round(atkEntry.rawAtk * elMult * debuffAmp) - rawDef);
-            target._turnDmgTaken = (target._turnDmgTaken || 0) + dmg;
-
-            target.hp = Math.max(0, target.hp - dmg);
-            this.totalDamageDealt += dmg;
-            const willKill = target.hp <= 0 && !(target.phase2 && !target.inPhase2);
-            if (elMult > 1) hitDidWeak = true;
-            if (willKill) hitDidKill = true;
-
-            // Layered dynamic-pitch weapon SFX + punchy sub-bass hit weight!
-            NS.sound.attackStyleHit(atkStyle, elMult > 1, totalCombo, atkSeqIdx);
-            if (NS.sound && typeof NS.sound.heavyImpactPunch === 'function') {
-              NS.sound.heavyImpactPunch(elMult > 1, totalCombo, willKill);
+            const rawDmg = (orderFailed || shockUnclear) ? 0 : Math.max(1, Math.round(atkEntry.rawAtk * elMult * debuffAmp) - rawDef);
+            let dmg = rawDmg;
+            let willKill = false;
+            if (bloodUnclear && rawDmg > 0) {
+              // 🩸 化血符石未消除：傷害轉化為幫敵人回復等量血量！
+              const beforeE = target.hp;
+              target.hp = Math.min(target.maxHp, target.hp + rawDmg);
+              const healedE = target.hp - beforeE;
+              if (this.board && this.board.hazardVfx) {
+                this.board.hazardVfx.burstAtCell(Math.floor(Math.random() * 5), Math.floor(Math.random() * 6), 'blood');
+              }
+              this._spawnDamageOnEnemy(target.id, `+${healedE.toLocaleString()} 化血`, 'wood', false, true);
+              dmg = 0;
+            } else if (rawDmg > 0) {
+              target._turnDmgTaken = (target._turnDmgTaken || 0) + dmg;
+              target.hp = Math.max(0, target.hp - dmg);
+              this.totalDamageDealt += dmg;
+              willKill = target.hp <= 0 && !(target.phase2 && !target.inPhase2);
+              if (elMult > 1) hitDidWeak = true;
+              if (willKill) hitDidKill = true;
+              NS.sound.attackStyleHit(atkStyle, elMult > 1, totalCombo, atkSeqIdx);
+              if (NS.sound && typeof NS.sound.heavyImpactPunch === 'function') {
+                NS.sound.heavyImpactPunch(elMult > 1, totalCombo, willKill);
+              }
+              this._spawnDamageOnEnemy(target.id, dmg, atkEntry.hero.element, elMult > 1, false, willKill);
             }
-            this._spawnDamageOnEnemy(target.id, dmg, atkEntry.hero.element, elMult > 1, false, willKill);
 
             // Preserve living DOM card so hit-flash & recoil play cleanly! (no innerHTML wipe!)
             const enemyCard = this.dom.enemiesArea.querySelector(`[data-enemy-id="${target.id}"]`);
@@ -10530,11 +10671,27 @@ window.AetherSpire = window.AetherSpire || {};
       }
 
       if (this.enemies.every((e) => !e.alive)) {
+        // 💣 引爆符石規則：敵人已被擊殺則安全解除，不造成任何傷害！
+        if (this.board && typeof this.board.clearAllBombs === 'function') {
+          const clearedBombs = this.board.clearAllBombs();
+          if (clearedBombs > 0) {
+            this.log(`✨ 敵人已被擊殺！盤面 ${clearedBombs} 顆引爆符石安全解除（未造成傷害）。`, 'heal');
+          }
+        }
         const hadBoss = this.enemies.some((e) => e.isBoss || e.isHellBoss);
         await sleep(hadBoss ? 1150 : 780);
         if (runId !== this.stageRunId) return;
         await this._handleWaveCleared();
         return;
+      }
+
+      // 💣 引爆符石規則：敵人仍存活且未被消除 → 引爆並對召喚師造成傷害！
+      if (this.board && typeof this.board.detonateRemainingBombs === 'function') {
+        const bombed = this.board.detonateRemainingBombs();
+        if (bombed > 0) {
+          this._handleBombDetonate(bombed);
+          await sleep(360);
+        }
       }
 
       if (!this.enemies.some((e) => e.alive && e.id === this.selectedEnemyId)) {

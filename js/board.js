@@ -101,16 +101,32 @@ window.AetherSpire = window.AetherSpire || {};
       // Callbacks to GameController
       this.onTurnResolved = opts.onTurnResolved || (() => {});
       this.onBurnStep = opts.onBurnStep || (() => {});
+      this.onBurnTileStep = opts.onBurnTileStep || (() => {});
       this.onWeatheredStep = opts.onWeatheredStep || (() => {});
+      this.onWeatheredTouch = opts.onWeatheredTouch || (() => {});
       this.onFrostWeatheredExplode = opts.onFrostWeatheredExplode || (() => {});
       this.onShockStep = opts.onShockStep || (() => {});
+      this.onStickyStop = opts.onStickyStop || (() => {});
       this.onFrozenBlocked = opts.onFrozenBlocked || (() => {});
+      this.onPetrifiedBlocked = opts.onPetrifiedBlocked || (() => {});
+      this.onShiftTransform = opts.onShiftTransform || (() => {});
       this.onComboStep = opts.onComboStep || (() => {});
       this.onFreeArrangeStateChange = opts.onFreeArrangeStateChange || (() => {});
       this.onPuzzleSolved = opts.onPuzzleSolved || (() => {});
       this.onColumnAmeliorated = opts.onColumnAmeliorated || (() => {});
       this.onFormationTriggered = opts.onFormationTriggered || (() => {});
       this.onDragPreview = opts.onDragPreview || (() => {});
+
+      // Fixed cell terrain layer (釘在格子上，不會隨符石移動！)
+      // Each cell: { sticky: bool, burnTile: bool, orderStart: bool, orderEnd: bool, shiftEl: string|null }
+      this.terrains = Array.from({ length: this.rows }, () => Array.from({ length: this.cols }, () => ({})));
+      this.terrainLayerEl = null;
+      this.orderPath = null; // { start: {r,c}, end: {r,c} }
+      this._orderStartedValid = false;
+      this._orderEndedValid = false;
+      this.hazardVfx = (NS.BoardHazardVfxEngine && this.boardEl)
+        ? new NS.BoardHazardVfxEngine(this.boardEl, this.cols, this.rows)
+        : null;
 
       this._bindPointerEvents();
     }
@@ -119,22 +135,37 @@ window.AetherSpire = window.AetherSpire || {};
       const weatherVal = typeof flags.weathered === 'number'
         ? flags.weathered
         : (flags.weathered ? 2 : 0);
+      const petrifyVal = typeof flags.petrified === 'number'
+        ? flags.petrified
+        : (flags.petrified ? 1 : 0);
+      const bombVal = typeof flags.bomb === 'number'
+        ? flags.bomb
+        : (flags.bomb ? 1 : 0);
       return {
         id: orbUidCounter++,
         type: type || this.randomElement(),
         enhanced: !!flags.enhanced,
         locked: !!flags.locked,
-        burning: !!flags.burning, // 🔥 灼熱燃燒珠: 滑過扣 10% HP!
-        frozen: flags.frozen || 0, // 冰封不可移動
-        weathered: weatherVal, // ❄ 霜凍風化珠: 必須在 2 回合內首消，否則引爆炸傷全隊!
-        shocked: !!flags.shocked, // ⚡ 靜電封鎖珠: 觸碰立刻強制結束轉珠!
-        miasma: !!flags.miasma, // ☠ 腐蝕瘴氣珠: 消除反噬扣血，必須避開或用淨化技轉化!
-        obscured: !!flags.obscured // 迷霧問號珠
+        burning: !!flags.burning, // 🔥 灼熱燃燒珠（舊相容）
+        frozen: flags.frozen || 0, // ❄ 凍結符石（預設 3 回合不可移動與消除）
+        weathered: weatherVal, // 🌪 風化符石（觸碰停轉受傷 + 倒數引爆）
+        shocked: !!flags.shocked, // ⚡ 電擊符石（觸碰停轉 + 未消除攻歸 0）
+        miasma: !!flags.miasma, // ☠ 腐蝕瘴氣珠
+        obscured: !!flags.obscured, // ❓ 隱藏符石
+        obscureStrict: !!flags.obscureStrict, // 進階：消除前全程隱藏
+        blood: !!flags.blood, // 🩸 化血符石（未消除 → 我方傷害轉敵回血）
+        bomb: bombVal, // 💣 引爆符石（敵存且未消 → 引爆扣血；敵死不扣）
+        petrified: petrifyVal, // 🪨 石化符石（1~3 重；四側首消解 1 重）
+        weakened: !!flags.weakened // 🥀 弱化符石（每消 1 粒攻 -10%，龍刻亦計入）
       };
     }
 
     hasAnyObstacle(orb) {
-      return !!(orb && (orb.locked || orb.burning || orb.frozen > 0 || orb.weathered > 0 || orb.shocked || orb.miasma || orb.obscured));
+      return !!(orb && (
+        orb.locked || orb.burning || orb.frozen > 0 || orb.weathered > 0 ||
+        orb.shocked || orb.miasma || orb.obscured || orb.blood ||
+        orb.bomb > 0 || orb.petrified > 0 || orb.weakened
+      ));
     }
 
     clearOrbObstacles(orb) {
@@ -146,6 +177,176 @@ window.AetherSpire = window.AetherSpire || {};
       orb.shocked = false;
       orb.miasma = false;
       orb.obscured = false;
+      orb.obscureStrict = false;
+      orb.blood = false;
+      orb.bomb = 0;
+      orb.petrified = 0;
+      orb.weakened = false;
+    }
+
+    // ===== Fixed Cell Terrain Layer API (黏腐 / 燃燒地形 / 起結有序 / 幻界) =====
+    _ensureTerrainLayer() {
+      if (!this.boardEl) return null;
+      if (!this.terrainLayerEl) {
+        let el = this.boardEl.querySelector('.board-terrain-layer');
+        if (!el) {
+          el = document.createElement('div');
+          el.className = 'board-terrain-layer';
+          el.setAttribute('aria-hidden', 'true');
+          this.boardEl.insertBefore(el, this.boardEl.firstChild);
+        }
+        this.terrainLayerEl = el;
+      }
+      return this.terrainLayerEl;
+    }
+
+    renderTerrains() {
+      const layer = this._ensureTerrainLayer();
+      if (!layer) return;
+      layer.innerHTML = '';
+      for (let r = 0; r < this.rows; r++) {
+        for (let c = 0; c < this.cols; c++) {
+          const t = this.terrains[r] && this.terrains[r][c];
+          if (!t) continue;
+          const hasAny = t.sticky || t.burnTile || t.orderStart || t.orderEnd || t.shiftEl;
+          if (!hasAny) continue;
+          const cell = document.createElement('div');
+          cell.className = 'terrain-cell';
+          cell.dataset.tr = String(r);
+          cell.dataset.tc = String(c);
+          cell.style.left = `${(c / this.cols) * 100}%`;
+          cell.style.top = `${(r / this.rows) * 100}%`;
+          cell.style.width = `${100 / this.cols}%`;
+          cell.style.height = `${100 / this.rows}%`;
+          const inner = [];
+          if (t.sticky) inner.push('<div class="tc-layer tc-sticky" title="黏腐地形：一經觸碰立即停止轉珠"></div>');
+          if (t.burnTile) inner.push('<div class="tc-layer tc-burn" title="燃燒地形：每次踏入扣除 8% HP"></div>');
+          if (t.shiftEl) inner.push(`<div class="tc-layer tc-shift tc-shift-${t.shiftEl}" title="幻界空間：經過的符石轉為${(NS.ELEMENTS[t.shiftEl] && NS.ELEMENTS[t.shiftEl].name) || t.shiftEl}屬"></div>`);
+          if (t.orderStart) inner.push(`<div class="tc-layer tc-order-start ${this._orderStartedValid ? 'is-ok' : ''}" title="起結有序起點：從此格開始轉珠"><span>起</span></div>`);
+          if (t.orderEnd) inner.push(`<div class="tc-layer tc-order-end ${this._orderStartedValid ? 'is-armed' : ''} ${this._orderEndedValid ? 'is-ok' : ''}" title="起結有序終點：於此格放手結束"><span>結</span></div>`);
+          cell.innerHTML = inner.join('');
+          layer.appendChild(cell);
+        }
+      }
+      if (this.hazardVfx) this.hazardVfx.syncState(this.grid, this.terrains);
+    }
+
+    setCellTerrain(r, c, spec = {}) {
+      if (r < 0 || r >= this.rows || c < 0 || c >= this.cols) return;
+      this.terrains[r][c] = { ...(this.terrains[r][c] || {}), ...spec };
+      this.renderTerrains();
+    }
+
+    setOrderPath(start, end) {
+      for (let r = 0; r < this.rows; r++) {
+        for (let c = 0; c < this.cols; c++) {
+          if (this.terrains[r][c]) {
+            delete this.terrains[r][c].orderStart;
+            delete this.terrains[r][c].orderEnd;
+          }
+        }
+      }
+      if (start && end) {
+        this.orderPath = { start: { r: start.r, c: start.c }, end: { r: end.r, c: end.c } };
+        this.terrains[start.r][start.c].orderStart = true;
+        this.terrains[end.r][end.c].orderEnd = true;
+      } else {
+        this.orderPath = null;
+      }
+      this._orderStartedValid = false;
+      this._orderEndedValid = false;
+      this.renderTerrains();
+    }
+
+    setShiftZone(cells, element) {
+      if (!Array.isArray(cells) || !element) return;
+      cells.forEach(([r, c]) => {
+        if (r >= 0 && r < this.rows && c >= 0 && c < this.cols) {
+          this.terrains[r][c].shiftEl = element;
+        }
+      });
+      this.renderTerrains();
+    }
+
+    clearAllTerrains() {
+      this.terrains = Array.from({ length: this.rows }, () => Array.from({ length: this.cols }, () => ({})));
+      this.orderPath = null;
+      this._orderStartedValid = false;
+      this._orderEndedValid = false;
+      this.renderTerrains();
+    }
+
+    _syncHazardVfx() {
+      if (this.hazardVfx) {
+        this.hazardVfx.resize();
+        this.hazardVfx.syncState(this.grid, this.terrains);
+      }
+    }
+
+    countRemainingByFlag(flag) {
+      let n = 0;
+      for (let r = 0; r < this.rows; r++) {
+        for (let c = 0; c < this.cols; c++) {
+          const o = this.grid[r][c];
+          if (!o) continue;
+          if (flag === 'bomb' || flag === 'frozen' || flag === 'weathered' || flag === 'petrified') {
+            if ((o[flag] || 0) > 0) n++;
+          } else if (o[flag]) {
+            n++;
+          }
+        }
+      }
+      return n;
+    }
+
+    clearAllBombs() {
+      let cleared = 0;
+      for (let r = 0; r < this.rows; r++) {
+        for (let c = 0; c < this.cols; c++) {
+          const o = this.grid[r][c];
+          if (o && o.bomb > 0) {
+            o.bomb = 0;
+            cleared++;
+            const el = this.orbElements.get(o.id);
+            if (el) this._updateOrbVisual(el, o);
+          }
+        }
+      }
+      if (cleared > 0) this._syncHazardVfx();
+      return cleared;
+    }
+
+    detonateRemainingBombs() {
+      let bombed = 0;
+      for (let r = 0; r < this.rows; r++) {
+        for (let c = 0; c < this.cols; c++) {
+          const o = this.grid[r][c];
+          if (o && o.bomb > 0) {
+            o.bomb = 0;
+            bombed++;
+            if (this.hazardVfx) this.hazardVfx.burstAtCell(r, c, 'bomb');
+            const el = this.orbElements.get(o.id);
+            if (el) this._updateOrbVisual(el, o);
+          }
+        }
+      }
+      if (bombed > 0) this._syncHazardVfx();
+      return bombed;
+    }
+
+    // 發動龍刻脈動／共鳴時，盤面剩餘弱化符石亦計入弱化消除懲罰！
+    consumeWeakenedOnResonance() {
+      let count = 0;
+      for (let r = 0; r < this.rows; r++) {
+        for (let c = 0; c < this.cols; c++) {
+          const o = this.grid[r][c];
+          if (o && o.weakened) {
+            count++;
+            if (this.hazardVfx) this.hazardVfx.burstAtCell(r, c, 'weaken');
+          }
+        }
+      }
+      return count;
     }
 
     // Purify all interactive board hazards (especially ☠ 腐蝕瘴氣珠 & 🔥 灼熱燃燒珠), converting miasma into enhanced orbs!
@@ -156,7 +357,7 @@ window.AetherSpire = window.AetherSpire || {};
         for (let c = 0; c < this.cols; c++) {
           const orb = this.grid[r][c];
           if (!orb) continue;
-          if (orb.miasma || orb.burning || orb.shocked || orb.weathered > 0 || orb.locked || orb.frozen > 0 || orb.obscured) {
+          if (orb.miasma || orb.burning || orb.shocked || orb.weathered > 0 || orb.locked || orb.frozen > 0 || orb.obscured || orb.blood || orb.bomb > 0 || orb.petrified > 0 || orb.weakened) {
             const wasMiasma = !!orb.miasma;
             this.clearOrbObstacles(orb);
             if (wasMiasma) {
@@ -174,6 +375,8 @@ window.AetherSpire = window.AetherSpire || {};
           }
         }
       }
+      this.clearAllTerrains();
+      this._syncHazardVfx();
       return { purifiedCount, miasmaConverted };
     }
 
@@ -539,6 +742,10 @@ window.AetherSpire = window.AetherSpire || {};
       if (orb.shocked) el.classList.add('is-shocked');
       if (orb.miasma) el.classList.add('is-miasma');
       if (orb.obscured) el.classList.add('is-obscured');
+      if (orb.blood) el.classList.add('is-blood');
+      if (orb.bomb > 0) el.classList.add('is-bomb');
+      if (orb.petrified > 0) el.classList.add('is-petrified');
+      if (orb.weakened) el.classList.add('is-weakened');
       if (orb.heroRune) el.classList.add('is-hero-rune');
 
       const meta = NS.ELEMENTS[orb.type];
@@ -550,15 +757,19 @@ window.AetherSpire = window.AetherSpire || {};
 
       el.innerHTML = `
         <div class="orb-facet">
-          ${orb.obscured ? '<div class="orb-obscured-mask" title="迷霧符石：碰觸後顯露屬性">?</div>' : gemImgHtml}
+          ${orb.obscured ? '<div class="orb-obscured-mask" title="隱藏符石：無法看清屬性">?</div>' : gemImgHtml}
           ${heroRuneHtml}
           ${orb.enhanced && !orb.obscured ? '<span class="orb-plus" title="強化符石 (+)">+</span>' : ''}
           ${orb.locked ? '<div class="orb-lock-overlay" title="鎖定符石：未消除會增強敵人攻擊">⛓</div>' : ''}
-          ${orb.burning ? '<div class="orb-burn-overlay" title="🔥 灼熱燃燒珠：滑過扣除 10% HP（請繞路！）">🔥</div>' : ''}
-          ${orb.frozen > 0 ? `<div class="orb-freeze-overlay" title="冰封符石：無法移動，剩 ${orb.frozen} 回合">❄<span>${orb.frozen}</span></div>` : ''}
-          ${orb.weathered > 0 ? `<div class="orb-weather-overlay" title="❄ 霜凍風化珠：剩 ${orb.weathered} 回合內必須首消，否則引爆炸傷全隊！">❄<b>${orb.weathered}</b></div>` : ''}
-          ${orb.shocked ? '<div class="orb-shock-overlay" title="⚡ 靜電封鎖珠：觸碰立刻強制結束本回合轉珠！">⚡</div>' : ''}
-          ${orb.miasma ? '<div class="orb-miasma-overlay" title="☠ 腐蝕瘴氣珠：消除會反噬扣血 6% HP，請避開或以淨化技轉化！">☠</div>' : ''}
+          ${orb.burning ? '<div class="orb-burn-overlay" title="灼熱燃燒珠：滑過扣除 10% HP（請繞路！）"></div>' : ''}
+          ${orb.frozen > 0 ? `<div class="orb-freeze-overlay" title="凍結符石：剩 ${orb.frozen} 回合無法移動與消除"><span>${orb.frozen}</span></div>` : ''}
+          ${orb.weathered > 0 ? `<div class="orb-weather-overlay" title="風化符石：觸碰停轉並受傷，剩 ${orb.weathered} 回合"><b>${orb.weathered}</b></div>` : ''}
+          ${orb.shocked ? '<div class="orb-shock-overlay" title="電擊符石：觸碰強制停轉；未消除本回合攻擊無效"></div>' : ''}
+          ${orb.miasma ? '<div class="orb-miasma-overlay" title="腐蝕瘴氣珠：消除會反噬扣血 6% HP"></div>' : ''}
+          ${orb.blood ? '<div class="orb-blood-overlay" title="化血符石：未消除時敵人回復等量傷害 HP"></div>' : ''}
+          ${orb.bomb > 0 ? `<div class="orb-bomb-overlay" title="引爆符石：未消除且敵人存活時引爆扣血"><b>${orb.bomb}</b></div>` : ''}
+          ${orb.petrified > 0 ? `<div class="orb-petrify-overlay" title="石化符石：剩 ${orb.petrified} 重，首消四側相鄰解 1 重"><span>${orb.petrified}</span></div>` : ''}
+          ${orb.weakened ? '<div class="orb-weaken-overlay" title="弱化符石：每消除 1 粒全隊攻 -10%"></div>' : ''}
         </div>
       `;
     }
@@ -611,7 +822,7 @@ window.AetherSpire = window.AetherSpire || {};
         const orb = this.grid[cell.r][cell.c];
         if (!orb) return;
 
-        // Frozen orb cannot be picked up directly!
+        // Frozen or Petrified orb cannot be picked up directly!
         if (orb.frozen > 0) {
           NS.sound.freezeHit();
           const frozenEl = this.orbElements.get(orb.id);
@@ -619,29 +830,70 @@ window.AetherSpire = window.AetherSpire || {};
             frozenEl.classList.add('orb-shake-blocked');
             setTimeout(() => frozenEl.classList.remove('orb-shake-blocked'), 260);
           }
+          if (this.hazardVfx) this.hazardVfx.burstAtCell(cell.r, cell.c, 'freeze');
           this.onFrozenBlocked();
           return;
         }
+        if (orb.petrified > 0) {
+          NS.sound.freezeHit();
+          const petEl = this.orbElements.get(orb.id);
+          if (petEl) {
+            petEl.classList.add('orb-shake-blocked');
+            setTimeout(() => petEl.classList.remove('orb-shake-blocked'), 260);
+          }
+          if (this.hazardVfx) this.hazardVfx.burstAtCell(cell.r, cell.c, 'petrify');
+          this.onPetrifiedBlocked();
+          return;
+        }
 
-        // Picking up an obscured mist orb reveals its true element!
-        if (orb.obscured) {
+        // Fixed Terrain Check on Pickup: Sticky (黏腐) / Order Start (起結有序)
+        const startTer = this.terrains[cell.r] && this.terrains[cell.r][cell.c];
+        if (startTer && startTer.sticky) {
+          NS.sound.shockHit();
+          if (this.hazardVfx) this.hazardVfx.burstAtCell(cell.r, cell.c, 'sticky');
+          this.onStickyStop();
+          return;
+        }
+        if (this.orderPath) {
+          this._orderStartedValid = (cell.r === this.orderPath.start.r && cell.c === this.orderPath.start.c);
+          this._orderEndedValid = false;
+          this.renderTerrains();
+          if (this._orderStartedValid && this.hazardVfx) {
+            this.hazardVfx.burstAtCell(cell.r, cell.c, 'orderStart');
+          }
+        }
+
+        // Picking up an obscured mist orb reveals its true element (unless obscureStrict!)
+        if (orb.obscured && !orb.obscureStrict) {
           orb.obscured = false;
           const obsEl = this.orbElements.get(orb.id);
           if (obsEl) this._updateOrbVisual(obsEl, orb);
           NS.sound.mistReveal();
         }
 
-        // Picking up a ⚡ 靜電封鎖珠 directly triggers instant electrostatic lockdown & ends drag!
+        // Picking up a ⚡ 電擊符石 directly triggers instant lockdown & ends drag!
         if (orb.shocked) {
-          orb.shocked = false;
-          const sEl = this.orbElements.get(orb.id);
-          if (sEl) this._updateOrbVisual(sEl, orb);
           NS.sound.shockHit();
+          if (this.hazardVfx) this.hazardVfx.burstAtCell(cell.r, cell.c, 'shock');
           this._interruptedByShock = true;
           this.onShockStep();
           this.inputEnabled = false;
           this.resolveBoardMatches();
           return;
+        }
+        // Picking up a 🌪 風化符石 directly stops drag & hurts player!
+        if (orb.weathered > 0) {
+          NS.sound.weatheredPop();
+          if (this.hazardVfx) this.hazardVfx.burstAtCell(cell.r, cell.c, 'weather');
+          this.onWeatheredTouch(cell.r, cell.c);
+          this.inputEnabled = false;
+          this.resolveBoardMatches();
+          return;
+        }
+        // Fixed Burning Terrain on Pickup
+        if (startTer && startTer.burnTile) {
+          if (this.hazardVfx) this.hazardVfx.burstAtCell(cell.r, cell.c, 'burn');
+          this.onBurnTileStep(cell.r, cell.c);
         }
 
         this.dragging = true;
@@ -748,7 +1000,7 @@ window.AetherSpire = window.AetherSpire || {};
         if (nextR < 0 || nextR >= this.rows || nextC < 0 || nextC >= this.cols) break;
 
         const targetOrb = this.grid[nextR][nextC];
-        // Frozen orb acts as an immovable ice block in the path!
+        // Frozen or Petrified orb acts as an immovable block in the path!
         if (targetOrb && targetOrb.frozen > 0) {
           NS.sound.freezeHit();
           const fEl = this.orbElements.get(targetOrb.id);
@@ -756,6 +1008,17 @@ window.AetherSpire = window.AetherSpire || {};
             fEl.classList.add('orb-shake-blocked');
             setTimeout(() => fEl.classList.remove('orb-shake-blocked'), 260);
           }
+          if (this.hazardVfx) this.hazardVfx.burstAtCell(nextR, nextC, 'freeze');
+          break;
+        }
+        if (targetOrb && targetOrb.petrified > 0) {
+          NS.sound.freezeHit();
+          const pEl = this.orbElements.get(targetOrb.id);
+          if (pEl) {
+            pEl.classList.add('orb-shake-blocked');
+            setTimeout(() => pEl.classList.remove('orb-shake-blocked'), 260);
+          }
+          if (this.hazardVfx) this.hazardVfx.burstAtCell(nextR, nextC, 'petrify');
           break;
         }
 
@@ -781,8 +1044,8 @@ window.AetherSpire = window.AetherSpire || {};
         this.dragSwapCount++;
 
         const swappedOrb = targetOrb;
-        // Reveal obscured mist orb when dragging over it!
-        if (swappedOrb.obscured) {
+        // Reveal obscured mist orb when dragging over it (unless obscureStrict!)
+        if (swappedOrb.obscured && !swappedOrb.obscureStrict) {
           swappedOrb.obscured = false;
           const obsEl = this.orbElements.get(swappedOrb.id);
           if (obsEl) this._updateOrbVisual(obsEl, swappedOrb);
@@ -792,6 +1055,21 @@ window.AetherSpire = window.AetherSpire || {};
         // Swap in grid
         this.grid[this.dragCurCell.r][this.dragCurCell.c] = swappedOrb;
         this.grid[nextR][nextC] = this.dragOrb;
+
+        // 🌀 幻變空間 (Shift Zone): passing through immediately transforms orb element!
+        const nextTer = this.terrains[nextR] && this.terrains[nextR][nextC];
+        if (nextTer && nextTer.shiftEl && this.dragOrb.type !== nextTer.shiftEl) {
+          this.dragOrb.type = nextTer.shiftEl;
+          const dElNow = this.orbElements.get(this.dragOrb.id);
+          if (dElNow) {
+            this._updateOrbVisual(dElNow, this.dragOrb);
+            dElNow.classList.add('skill-flash');
+            setTimeout(() => dElNow.classList.remove('skill-flash'), 300);
+          }
+          this._updateOrbVisual(this.ghostOrbEl, this.dragOrb, 'ghost-orb');
+          if (this.hazardVfx) this.hazardVfx.burstAtCell(nextR, nextC, 'shift', nextTer.shiftEl);
+          this.onShiftTransform(nextR, nextC, nextTer.shiftEl);
+        }
 
         // Animate DOM positions
         const swappedEl = this.orbElements.get(swappedOrb.id);
@@ -809,16 +1087,36 @@ window.AetherSpire = window.AetherSpire || {};
           this.onDragPreview(this._computeLivePreview());
         }
 
-        // 🔥 灼熱燃燒珠: 滑過立刻扣除 10% HP (逼你繞路!)
+        // 🔥 固定燃燒地形: 每次滑入扣除 8% HP (火焰固定在格子不移動!)
+        if (nextTer && nextTer.burnTile) {
+          if (this.hazardVfx) this.hazardVfx.burstAtCell(nextR, nextC, 'burn');
+          this.onBurnTileStep(nextR, nextC);
+        }
+        // 🔥 灼熱燃燒珠 (舊相容): 滑過立刻扣除 10% HP
         if (swappedOrb.burning) {
+          if (this.hazardVfx) this.hazardVfx.burstAtCell(nextR, nextC, 'burn');
           this.onBurnStep();
         }
-
-        // ⚡ 靜電封鎖珠: 觸碰立刻強制結束轉珠 (極高張力!)
-        if (swappedOrb.shocked) {
-          swappedOrb.shocked = false;
-          if (swappedEl) this._updateOrbVisual(swappedEl, swappedOrb);
+        // 🟣 黏腐地形: 一經觸碰即時強制停止移動符石（無傷）
+        if (nextTer && nextTer.sticky) {
           NS.sound.shockHit();
+          if (this.hazardVfx) this.hazardVfx.burstAtCell(nextR, nextC, 'sticky');
+          this.onStickyStop();
+          this._finishSingleDrag(true);
+          return;
+        }
+        // 🌪 風化符石: 一經觸碰即時停止移動並造成傷害
+        if (swappedOrb.weathered > 0) {
+          NS.sound.weatheredPop();
+          if (this.hazardVfx) this.hazardVfx.burstAtCell(nextR, nextC, 'weather');
+          this.onWeatheredTouch(nextR, nextC);
+          this._finishSingleDrag(true);
+          return;
+        }
+        // ⚡ 電擊符石: 一經觸碰立刻強制停止轉珠（未消除則本回合攻=0！）
+        if (swappedOrb.shocked) {
+          NS.sound.shockHit();
+          if (this.hazardVfx) this.hazardVfx.burstAtCell(nextR, nextC, 'shock');
           this._interruptedByShock = true;
           this.onShockStep();
           this._finishSingleDrag(true);
@@ -949,6 +1247,13 @@ window.AetherSpire = window.AetherSpire || {};
       if (typeof this.onDragPreview === 'function') this.onDragPreview(null);
 
       const moved = this.dragMoved;
+      if (this.orderPath && this.dragCurCell) {
+        this._orderEndedValid = (this.dragCurCell.r === this.orderPath.end.r && this.dragCurCell.c === this.orderPath.end.c);
+        this.renderTerrains();
+        if (this._orderEndedValid && this._orderStartedValid && this.hazardVfx) {
+          this.hazardVfx.burstAtCell(this.dragCurCell.r, this.dragCurCell.c, 'orderEnd');
+        }
+      }
       const elapsedSec = this.dragFirstSwapTs > 0
         ? Math.max(0.05, (performance.now() - this.dragFirstSwapTs) / 1000)
         : 0;
@@ -1079,14 +1384,14 @@ window.AetherSpire = window.AetherSpire || {};
     findMatchClusters(gridObj = this.grid) {
       const matched = Array.from({ length: this.rows }, () => Array(this.cols).fill(false));
 
-      // Horizontal runs >= 3
+      // Horizontal runs >= 3 (exclude Frozen & Petrified orbs — they cannot be matched!)
       for (let r = 0; r < this.rows; r++) {
         let c = 0;
         while (c < this.cols) {
           const cur = gridObj[r][c];
-          if (!cur) { c++; continue; }
+          if (!cur || cur.frozen > 0 || cur.petrified > 0) { c++; continue; }
           let end = c + 1;
-          while (end < this.cols && gridObj[r][end] && gridObj[r][end].type === cur.type) {
+          while (end < this.cols && gridObj[r][end] && !(gridObj[r][end].frozen > 0 || gridObj[r][end].petrified > 0) && gridObj[r][end].type === cur.type) {
             end++;
           }
           if (end - c >= 3) {
@@ -1096,14 +1401,14 @@ window.AetherSpire = window.AetherSpire || {};
         }
       }
 
-      // Vertical runs >= 3
+      // Vertical runs >= 3 (exclude Frozen & Petrified orbs)
       for (let c = 0; c < this.cols; c++) {
         let r = 0;
         while (r < this.rows) {
           const cur = gridObj[r][c];
-          if (!cur) { r++; continue; }
+          if (!cur || cur.frozen > 0 || cur.petrified > 0) { r++; continue; }
           let end = r + 1;
-          while (end < this.rows && gridObj[end][c] && gridObj[end][c].type === cur.type) {
+          while (end < this.rows && gridObj[end][c] && !(gridObj[end][c].frozen > 0 || gridObj[end][c].petrified > 0) && gridObj[end][c].type === cur.type) {
             end++;
           }
           if (end - r >= 3) {
@@ -1162,6 +1467,12 @@ window.AetherSpire = window.AetherSpire || {};
         puzzleSolved: false,
         clearedLocks: 0,
         clearedMiasma: 0,
+        clearedWeakenedCount: 0,
+        petrifiedBrokenCount: 0,
+        remainingBloodCount: 0,
+        remainingShockCount: 0,
+        remainingBombCount: 0,
+        orderPathOk: this.orderPath ? (!!this._orderStartedValid && !!this._orderEndedValid) : null,
         defusedFrostWeathered: 0,
         clearedAllBoardElements: new Set(),
         clearedHeroRunes: new Set(),
@@ -1209,6 +1520,7 @@ window.AetherSpire = window.AetherSpire || {};
             if (orb.enhanced) enhancedCount++;
             if (orb.locked) summary.clearedLocks++;
             if (orb.miasma) summary.clearedMiasma++;
+            if (orb.weakened) summary.clearedWeakenedCount++;
             // ❄ 霜凍風化珠: must be cleared on first cascade pass (首消) to defuse safely!
             if (orb.weathered > 0 && cascadePass === 0) {
               summary.defusedFrostWeathered++;
@@ -1288,6 +1600,35 @@ window.AetherSpire = window.AetherSpire || {};
           }
         }
 
+        // 🪨 石化符石逐重解除：每波消除收集被消座標，四側（上下左右）相鄰的石化珠最多解「一重」！
+        const passClearedCoords = new Set();
+        for (const cl of clusters) {
+          for (const p of cl.cells) passClearedCoords.add(`${p.r},${p.c}`);
+        }
+        const adjDirs = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+        const reducedThisPass = new Set();
+        for (const key of passClearedCoords) {
+          const [cr, cc] = key.split(',').map(Number);
+          for (const [dr, dc] of adjDirs) {
+            const nr = cr + dr;
+            const nc = cc + dc;
+            if (nr < 0 || nr >= this.rows || nc < 0 || nc >= this.cols) continue;
+            const nb = this.grid[nr][nc];
+            if (nb && nb.petrified > 0 && !reducedThisPass.has(nb.id)) {
+              reducedThisPass.add(nb.id);
+              nb.petrified = Math.max(0, nb.petrified - 1);
+              summary.petrifiedBrokenCount++;
+              if (this.hazardVfx) this.hazardVfx.burstAtCell(nr, nc, 'petrify');
+              const nbEl = this.orbElements.get(nb.id);
+              if (nbEl) {
+                this._updateOrbVisual(nbEl, nb);
+                nbEl.classList.add('skill-flash');
+                setTimeout(() => nbEl.classList.remove('skill-flash'), 340);
+              }
+            }
+          }
+        }
+
         // Check ToS Single-Element Clear-All Shield BEFORE spawning new 5+ enhanced orbs
         // (CRITICAL FIX: previously enhancedSpawns put 1 orb back onto this.grid BEFORE afterCounts,
         // causing 5+ orb full clears — normal or enhanced — to report afterCounts === 1 and fail!)
@@ -1329,6 +1670,10 @@ window.AetherSpire = window.AetherSpire || {};
         this.puzzleOverlayEl.classList.remove('puzzle-solved-flash');
       }
       summary.totalCombo = totalCombo;
+      summary.remainingBloodCount = this.countRemainingByFlag('blood');
+      summary.remainingShockCount = this.countRemainingByFlag('shocked');
+      summary.remainingBombCount = this.countRemainingByFlag('bomb');
+      this._syncHazardVfx();
       this.onTurnResolved(summary);
     }
 
@@ -1524,11 +1869,15 @@ window.AetherSpire = window.AetherSpire || {};
       for (const item of chosen) {
         if (kind === 'lock') item.orb.locked = true;
         if (kind === 'burn') item.orb.burning = true;
-        if (kind === 'freeze') item.orb.frozen = 2;
-        if (kind === 'weather') item.orb.weathered = 2; // ❄ 霜凍風化珠：2 回合內必須首消！
-        if (kind === 'shock') item.orb.shocked = true;  // ⚡ 靜電封鎖珠：觸碰立刻強制結束轉珠！
-        if (kind === 'miasma') item.orb.miasma = true;  // ☠ 腐蝕瘴氣珠：消除會反噬扣血！
+        if (kind === 'freeze') item.orb.frozen = 3; // ❄ 凍結符石預設 3 回合不可移動與消除！
+        if (kind === 'weather') item.orb.weathered = 2; // 🌪 風化符石：觸碰停轉受傷 + 2 回合倒數
+        if (kind === 'shock') item.orb.shocked = true;  // ⚡ 電擊符石：觸碰停轉 + 未消除攻歸 0
+        if (kind === 'miasma') item.orb.miasma = true;  // ☠ 腐蝕瘴氣珠：消除會反噬扣血
         if (kind === 'obscure') item.orb.obscured = true;
+        if (kind === 'blood') item.orb.blood = true;    // 🩸 化血符石：未消除 → 傷害轉敵回血
+        if (kind === 'bomb') item.orb.bomb = 1;         // 💣 引爆符石：敵存且未消 → 引爆扣血
+        if (kind === 'petrify') item.orb.petrified = 2; // 🪨 石化符石：預設二重石化
+        if (kind === 'weaken') item.orb.weakened = true;// 🥀 弱化符石：每消 1 粒攻 -10%
         const el = this.orbElements.get(item.orb.id);
         if (el) {
           this._updateOrbVisual(el, item.orb);
@@ -1536,6 +1885,7 @@ window.AetherSpire = window.AetherSpire || {};
           setTimeout(() => el.classList.remove('skill-flash'), 500);
         }
       }
+      this._syncHazardVfx();
       return chosen.length;
     }
 
@@ -1574,6 +1924,7 @@ window.AetherSpire = window.AetherSpire || {};
         NS.sound.weatheredPop();
         this.onFrostWeatheredExplode(explodedFrostCount);
       }
+      this._syncHazardVfx();
       return explodedFrostCount;
     }
 
