@@ -14367,51 +14367,53 @@ button, .csh-wing-btn, .csh-hex-btn, .tos-dock-btn {
   font-style: normal !important;
   transform: skewX(-7deg);
   letter-spacing: 0.01em !important;
-  -webkit-text-stroke: 3.4px #2a1403 !important;
+  -webkit-text-stroke: 0.9px #1f0d02 !important;
   paint-order: stroke fill !important;
   text-shadow: none !important;
-  filter: drop-shadow(0 2px 0 #170a01) drop-shadow(0 4px 6px rgba(0, 0, 0, 0.85)) !important;
-  background: linear-gradient(180deg, #fffdf0 0%, #fff08c 28%, #eeb12e 68%, #b36b0c 100%) !important;
+  filter: drop-shadow(0 1.5px 0 #160901) drop-shadow(0 3px 5px rgba(0, 0, 0, 0.78)) !important;
+  background: linear-gradient(180deg, #fffbe0 12%, #ffe05c 45%, #e69d1d 78%, #b56c08 100%) !important;
   -webkit-background-clip: text !important;
   background-clip: text !important;
   -webkit-text-fill-color: transparent !important;
   padding: 0 5px 0 2px;
 }
 .fx-float.tos-dmg-pop.dmg-water .tos-dmg-val {
-  background: linear-gradient(180deg, #f8fdff 0%, #99e5ff 32%, #2ab3f2 68%, #0369a1 100%) !important;
+  background: linear-gradient(180deg, #f8fdff 12%, #8ce2ff 45%, #24a8ee 78%, #0369a1 100%) !important;
   -webkit-background-clip: text !important;
   background-clip: text !important;
-  -webkit-text-stroke: 3.4px #062138 !important;
+  -webkit-text-stroke: 0.9px #051c30 !important;
 }
 .fx-float.tos-dmg-pop.dmg-fire .tos-dmg-val {
-  background: linear-gradient(180deg, #fff9e6 0%, #ffb454 32%, #f9631c 68%, #b91c1c 100%) !important;
+  background: linear-gradient(180deg, #fff9e6 12%, #ffae47 45%, #f95a14 78%, #b91c1c 100%) !important;
   -webkit-background-clip: text !important;
   background-clip: text !important;
-  -webkit-text-stroke: 3.4px #330b04 !important;
+  -webkit-text-stroke: 0.9px #2e0903 !important;
 }
 .fx-float.tos-dmg-pop.dmg-wood .tos-dmg-val {
-  background: linear-gradient(180deg, #f4fff6 0%, #86f5a8 32%, #22c55e 68%, #15803d 100%) !important;
+  background: linear-gradient(180deg, #f4fff6 12%, #7bf29f 45%, #1fc259 78%, #15803d 100%) !important;
   -webkit-background-clip: text !important;
   background-clip: text !important;
-  -webkit-text-stroke: 3.4px #062914 !important;
+  -webkit-text-stroke: 0.9px #052412 !important;
 }
 .fx-float.tos-dmg-pop.dmg-light .tos-dmg-val {
-  background: linear-gradient(180deg, #fffdf0 0%, #fff08c 28%, #eeb12e 68%, #b36b0c 100%) !important;
+  background: linear-gradient(180deg, #fffbe0 12%, #ffe05c 45%, #e69d1d 78%, #b56c08 100%) !important;
   -webkit-background-clip: text !important;
   background-clip: text !important;
-  -webkit-text-stroke: 3.4px #2d1503 !important;
+  -webkit-text-stroke: 0.9px #1f0d02 !important;
 }
 .fx-float.tos-dmg-pop.dmg-dark .tos-dmg-val {
-  background: linear-gradient(180deg, #fdf4ff 0%, #f0abfc 32%, #c026d3 68%, #6b21a8 100%) !important;
+  background: linear-gradient(180deg, #fdf4ff 12%, #f09efc 45%, #c026d3 78%, #6b21a8 100%) !important;
   -webkit-background-clip: text !important;
   background-clip: text !important;
-  -webkit-text-stroke: 3.4px #210733 !important;
+  -webkit-text-stroke: 0.9px #1c052b !important;
 }
 .fx-float.tos-dmg-pop.weak .tos-dmg-val {
   font-size: 2.02rem !important;
+  -webkit-text-stroke-width: 1.0px !important;
 }
 .fx-float.tos-dmg-pop.is-kill .tos-dmg-val {
   font-size: 2.3rem !important;
+  -webkit-text-stroke-width: 1.1px !important;
 }
 .fx-float.tos-dmg-pop .tos-weak-tag {
   display: inline-block;
@@ -14421,7 +14423,7 @@ button, .csh-wing-btn, .csh-hex-btn, .tos-dock-btn {
   font-style: normal !important;
   transform: skewX(-7deg);
   letter-spacing: 0.08em !important;
-  background: linear-gradient(180deg, #fffdf0 0%, #ffe86b 40%, #d98d16 100%) !important;
+  background: linear-gradient(180deg, #fffbe0 14%, #ffe264 52%, #d48814 100%) !important;
   -webkit-background-clip: text !important;
   background-clip: text !important;
   -webkit-text-fill-color: transparent !important;
@@ -14429,10 +14431,10 @@ button, .csh-wing-btn, .csh-hex-btn, .tos-dock-btn {
   box-shadow: none !important;
   padding: 0 3px !important;
   margin-bottom: -2px !important;
-  -webkit-text-stroke: 2.4px #2d1503 !important;
+  -webkit-text-stroke: 0.5px #1f0d02 !important;
   paint-order: stroke fill !important;
   text-shadow: none !important;
-  filter: drop-shadow(0 1.5px 0 #170a01) drop-shadow(0 2px 4px rgba(0, 0, 0, 0.85)) !important;
+  filter: drop-shadow(0 1px 0 #160901) drop-shadow(0 2px 3px rgba(0, 0, 0, 0.78)) !important;
 }
 
 @keyframes tosDmgJumpOut {
@@ -14533,14 +14535,14 @@ button, .csh-wing-btn, .csh-hex-btn, .tos-dock-btn {
   font-style: normal !important;
   transform: skewX(-7deg);
   letter-spacing: 0.08em !important;
-  background: linear-gradient(180deg, #fffdf0 0%, #ffea70 38%, #dc9218 100%) !important;
+  background: linear-gradient(180deg, #fffbe0 14%, #ffe264 52%, #d48814 100%) !important;
   -webkit-background-clip: text !important;
   background-clip: text !important;
   -webkit-text-fill-color: transparent !important;
-  -webkit-text-stroke: 2.6px #2d1503 !important;
+  -webkit-text-stroke: 0.45px #1f0d02 !important;
   paint-order: stroke fill !important;
   text-shadow: none !important;
-  filter: drop-shadow(0 1.5px 0 #170a01) drop-shadow(0 2px 4px rgba(0, 0, 0, 0.78)) !important;
+  filter: drop-shadow(0 1px 0 #160901) drop-shadow(0 2px 3px rgba(0, 0, 0, 0.78)) !important;
   margin-bottom: -1px;
   padding: 0 4px 0 1px;
   line-height: 1.05;
@@ -14554,15 +14556,15 @@ button, .csh-wing-btn, .csh-hex-btn, .tos-dock-btn {
   transform: skewX(-7deg);
   line-height: 0.96 !important;
   letter-spacing: 0.01em !important;
-  background: linear-gradient(180deg, #fffdf0 0%, #fff08c 28%, #eeb12e 68%, #b36b0c 100%) !important;
+  background: linear-gradient(180deg, #fffbe0 12%, #ffe05c 45%, #e69d1d 78%, #b56c08 100%) !important;
   background-size: 100% 200% !important;
   -webkit-background-clip: text !important;
   background-clip: text !important;
   -webkit-text-fill-color: transparent !important;
-  -webkit-text-stroke: 4px #2d1503 !important;
+  -webkit-text-stroke: 0.95px #1f0d02 !important;
   paint-order: stroke fill !important;
   text-shadow: none !important;
-  filter: drop-shadow(0 2.5px 0 #170a01) drop-shadow(0 4px 8px rgba(0, 0, 0, 0.76)) drop-shadow(0 0 8px rgba(255, 214, 70, 0.55)) !important;
+  filter: drop-shadow(0 1.5px 0 #160901) drop-shadow(0 3px 6px rgba(0, 0, 0, 0.76)) drop-shadow(0 0 8px rgba(255, 214, 70, 0.5)) !important;
   animation: tosGoldSheen 1.6s ease-in-out infinite alternate !important;
   padding: 0 7px 0 2px;
   white-space: nowrap;
@@ -14570,30 +14572,30 @@ button, .csh-wing-btn, .csh-hex-btn, .tos-dock-btn {
 /* Escalating Size & Brilliance Tiers to excite players chasing high scores! */
 .tos-total-dmg-banner.dmg-tier-1 .ttd-num {
   font-size: clamp(1.38rem, 5.2vw, 1.72rem) !important;
-  -webkit-text-stroke: 3.6px #2d1503 !important;
-  filter: drop-shadow(0 2px 0 #170a01) drop-shadow(0 3px 6px rgba(0, 0, 0, 0.75)) drop-shadow(0 0 6px rgba(255, 214, 70, 0.45)) !important;
+  -webkit-text-stroke: 0.85px #1f0d02 !important;
+  filter: drop-shadow(0 1.5px 0 #160901) drop-shadow(0 2.5px 5px rgba(0, 0, 0, 0.75)) drop-shadow(0 0 6px rgba(255, 214, 70, 0.45)) !important;
 }
 .tos-total-dmg-banner.dmg-tier-2 .ttd-num {
   font-size: clamp(1.74rem, 6.8vw, 2.18rem) !important;
-  -webkit-text-stroke: 4.2px #2d1503 !important;
-  filter: drop-shadow(0 2.5px 0 #170a01) drop-shadow(0 4px 8px rgba(0, 0, 0, 0.78)) drop-shadow(0 0 9px rgba(255, 224, 71, 0.65)) !important;
+  -webkit-text-stroke: 1.0px #1f0d02 !important;
+  filter: drop-shadow(0 1.8px 0 #160901) drop-shadow(0 3px 6px rgba(0, 0, 0, 0.78)) drop-shadow(0 0 9px rgba(255, 224, 71, 0.62)) !important;
 }
 .tos-total-dmg-banner.dmg-tier-3 .ttd-num {
   font-size: clamp(2.12rem, 8.4vw, 2.7rem) !important;
-  -webkit-text-stroke: 4.6px #2d1503 !important;
-  filter: drop-shadow(0 3px 0 #170a01) drop-shadow(0 5px 10px rgba(0, 0, 0, 0.8)) drop-shadow(0 0 12px rgba(255, 228, 92, 0.78)) !important;
+  -webkit-text-stroke: 1.15px #1f0d02 !important;
+  filter: drop-shadow(0 2px 0 #160901) drop-shadow(0 4px 8px rgba(0, 0, 0, 0.8)) drop-shadow(0 0 12px rgba(255, 228, 92, 0.74)) !important;
 }
 .tos-total-dmg-banner.dmg-tier-4 {
   animation-duration: 1.08s !important;
 }
 .tos-total-dmg-banner.dmg-tier-4 .ttd-num {
   font-size: clamp(2.56rem, 10.2vw, 3.25rem) !important;
-  -webkit-text-stroke: 5px #2d1503 !important;
-  background: linear-gradient(180deg, #fffef4 0%, #fff28a 26%, #f5b92a 66%, #ba6f0a 100%) !important;
+  -webkit-text-stroke: 1.3px #1f0d02 !important;
+  background: linear-gradient(180deg, #fffef4 12%, #ffe866 44%, #f0aa1e 76%, #ba6f0a 100%) !important;
   background-size: 100% 200% !important;
   -webkit-background-clip: text !important;
   background-clip: text !important;
-  filter: drop-shadow(0 3px 0 #170a01) drop-shadow(0 6px 12px rgba(0, 0, 0, 0.82)) drop-shadow(0 0 15px rgba(255, 234, 110, 0.88)) !important;
+  filter: drop-shadow(0 2px 0 #160901) drop-shadow(0 4px 10px rgba(0, 0, 0, 0.82)) drop-shadow(0 0 14px rgba(255, 234, 110, 0.85)) !important;
 }
 .tos-total-dmg-banner.dmg-tier-5 {
   animation: tosTotalSlamMega 1.12s cubic-bezier(0.18, 0.89, 0.32, 1.35) forwards !important;
@@ -14604,12 +14606,12 @@ button, .csh-wing-btn, .csh-hex-btn, .tos-dock-btn {
 }
 .tos-total-dmg-banner.dmg-tier-5 .ttd-num {
   font-size: clamp(2.95rem, 12.0vw, 3.82rem) !important;
-  -webkit-text-stroke: 5.5px #2d1503 !important;
-  background: linear-gradient(180deg, #ffffff 0%, #fff8b0 24%, #ffc838 64%, #c47408 100%) !important;
+  -webkit-text-stroke: 1.45px #1f0d02 !important;
+  background: linear-gradient(180deg, #ffffff 12%, #fff084 42%, #ffbe26 74%, #c47408 100%) !important;
   background-size: 100% 200% !important;
   -webkit-background-clip: text !important;
   background-clip: text !important;
-  filter: drop-shadow(0 3.5px 0 #170a01) drop-shadow(0 7px 14px rgba(0, 0, 0, 0.85)) drop-shadow(0 0 20px rgba(255, 240, 120, 0.95)) !important;
+  filter: drop-shadow(0 2.5px 0 #160901) drop-shadow(0 5px 12px rgba(0, 0, 0, 0.85)) drop-shadow(0 0 18px rgba(255, 240, 120, 0.92)) !important;
 }
 @keyframes tosTotalSlam {
   0%   { opacity: 0; transform: translate(0, -82%) scale(1.55); }
@@ -14701,17 +14703,17 @@ button, .csh-wing-btn, .csh-hex-btn, .tos-dock-btn {
   font-weight: 700 !important;
   font-style: normal !important;
   transform: skewX(-8deg);
-  line-height: 0.84 !important;
+  line-height: 0.88 !important;
   letter-spacing: -0.02em !important;
-  background: linear-gradient(180deg, #fffdf0 0%, #fff08c 28%, #eeb12e 68%, #b36b0c 100%) !important;
+  background: linear-gradient(180deg, #fffbe0 10%, #ffe05c 45%, #e69d1d 78%, #b56c08 100%) !important;
   background-size: 100% 200% !important;
   -webkit-background-clip: text !important;
   background-clip: text !important;
   -webkit-text-fill-color: transparent !important;
-  -webkit-text-stroke: 4.5px #2d1503 !important;
+  -webkit-text-stroke: 1.0px #1f0d02 !important;
   paint-order: stroke fill !important;
   text-shadow: none !important;
-  filter: drop-shadow(0 2.5px 0 #170a01) drop-shadow(0 4px 8px rgba(0, 0, 0, 0.78)) drop-shadow(0 0 9px rgba(255, 218, 76, 0.6)) !important;
+  filter: drop-shadow(0 1.5px 0 #160901) drop-shadow(0 3px 6px rgba(0, 0, 0, 0.78)) drop-shadow(0 0 9px rgba(255, 218, 76, 0.58)) !important;
   animation: tosGoldSheen 1.8s ease-in-out infinite alternate !important;
   transition: font-size 0.16s cubic-bezier(0.22, 1, 0.36, 1) !important;
   padding: 0 5px 0 2px;
@@ -14725,7 +14727,7 @@ button, .csh-wing-btn, .csh-hex-btn, .tos-dock-btn {
   flex-direction: column;
   align-items: flex-end;
   justify-content: flex-end;
-  gap: 0;
+  gap: 1px;
   padding-bottom: 4px;
 }
 #live-global-combo-banner.is-tos-corner-fire .lgc-bonus {
@@ -14735,16 +14737,16 @@ button, .csh-wing-btn, .csh-hex-btn, .tos-dock-btn {
   font-weight: 700 !important;
   font-style: normal !important;
   transform: skewX(-8deg);
-  line-height: 0.98 !important;
+  line-height: 1.0 !important;
   letter-spacing: 0.01em !important;
-  background: linear-gradient(180deg, #fffef4 0%, #fff08c 32%, #e8a825 72%, #b0670b 100%) !important;
+  background: linear-gradient(180deg, #fffce6 12%, #ffe366 48%, #dc9418 88%, #b0670b 100%) !important;
   -webkit-background-clip: text !important;
   background-clip: text !important;
   -webkit-text-fill-color: transparent !important;
-  -webkit-text-stroke: 3.1px #2d1503 !important;
+  -webkit-text-stroke: 0.55px #1f0d02 !important;
   paint-order: stroke fill !important;
   text-shadow: none !important;
-  filter: drop-shadow(0 1.5px 0 #170a01) drop-shadow(0 3px 5px rgba(0, 0, 0, 0.78)) !important;
+  filter: drop-shadow(0 1px 0 #160901) drop-shadow(0 2px 4px rgba(0, 0, 0, 0.78)) !important;
   padding: 0 4px 0 2px;
   margin-bottom: -1px;
 }
@@ -14755,16 +14757,16 @@ button, .csh-wing-btn, .csh-hex-btn, .tos-dock-btn {
   font-weight: 700 !important;
   font-style: normal !important;
   transform: skewX(-8deg);
-  line-height: 0.96 !important;
+  line-height: 0.98 !important;
   letter-spacing: 0.01em !important;
-  background: linear-gradient(180deg, #fffdf0 0%, #fff08c 28%, #eeb12e 68%, #b36b0c 100%) !important;
+  background: linear-gradient(180deg, #fffbe0 12%, #ffe05c 45%, #e69d1d 78%, #b56c08 100%) !important;
   -webkit-background-clip: text !important;
   background-clip: text !important;
   -webkit-text-fill-color: transparent !important;
-  -webkit-text-stroke: 3.6px #2d1503 !important;
+  -webkit-text-stroke: 0.65px #1f0d02 !important;
   paint-order: stroke fill !important;
   text-shadow: none !important;
-  filter: drop-shadow(0 2px 0 #170a01) drop-shadow(0 3px 6px rgba(0, 0, 0, 0.78)) !important;
+  filter: drop-shadow(0 1px 0 #160901) drop-shadow(0 2.5px 5px rgba(0, 0, 0, 0.78)) !important;
   padding: 0 5px 0 2px;
 }
 
