@@ -263,6 +263,10 @@ window.AetherSpire = window.AetherSpire || {};
     cny_nian_boss_cg:     'cny_nian_boss_p2'
   };
 
+  NS.ENEMY_ART_VER_OVERRIDES = {
+    mob_cerberus_cg: '20270101_284'
+  };
+
   NS.getEnemyCutoutUrl = function (portraitUrl, isPhase2 = false) {
     if (!portraitUrl || typeof portraitUrl !== 'string') return portraitUrl;
     const clean = portraitUrl.split('?')[0];
@@ -274,9 +278,10 @@ window.AetherSpire = window.AetherSpire || {};
       return `assets/CG-cutout/${p2Stem}.webp?v=20270101_260`;
     }
     if (NS.ENEMY_PNG_SET && NS.ENEMY_PNG_SET.has(m[1])) {
-      const ver = m[1].startsWith('cny_')
-        ? NS.CNY_ART_VER
-        : (m[1].startsWith('hero_') ? NS.HERO_ART_VER : '20261231_248');
+      const ver = (NS.ENEMY_ART_VER_OVERRIDES && NS.ENEMY_ART_VER_OVERRIDES[m[1]])
+        || (m[1].startsWith('cny_')
+          ? NS.CNY_ART_VER
+          : (m[1].startsWith('hero_') ? NS.HERO_ART_VER : '20261231_248'));
       return `assets/CG-cutout/${m[1]}.webp?v=20270101_260`;
     }
     return `assets/CG-cutout/${m[1]}.webp?v=20261230_243`;
