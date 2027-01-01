@@ -6816,7 +6816,7 @@ window.AetherSpire = window.AetherSpire || {};
           const ch = Math.max(0, Math.min(9, Number(this.chapterIndex || 0)));
           const stVar = (Number(this.stageIndex || 0) % 2);
           const bgNum = String(ch * 2 + stVar + 1).padStart(2, '0');
-          bgImg.src = `assets/story_bg/story_bg_${bgNum}.jpg?v=20261227_166`;
+          bgImg.src = `assets/story_bg/story_bg_${bgNum}.jpg?v=20270102_291`;
         }
       }
 

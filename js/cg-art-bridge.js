@@ -76,8 +76,8 @@ window.AetherSpire = window.AetherSpire || {};
   };
 
   // 3. Battle Party Close-Up Avatar Resolver (assets/<name>.jpg -> assets/CG-S/<name>-S.jpg)
-  NS.CNY_ART_VER = '20270101_266';
-  NS.HERO_ART_VER = '20270101_274';
+  NS.CNY_ART_VER = '20270102_291';
+  NS.HERO_ART_VER = '20270102_291';
 
   NS.getBattleAvatarUrl = function (portraitUrl) {
     if (!portraitUrl || typeof portraitUrl !== 'string') return portraitUrl;
@@ -298,17 +298,17 @@ window.AetherSpire = window.AetherSpire || {};
     if (isPhase2 && NS.BOSS_PHASE2_MAP && NS.BOSS_PHASE2_MAP[m[1]]) {
       const p2Stem = NS.BOSS_PHASE2_MAP[m[1]];
       const ver = (NS.ENEMY_ART_VER_OVERRIDES && NS.ENEMY_ART_VER_OVERRIDES[p2Stem])
-        || (p2Stem.startsWith('cny_') ? NS.CNY_ART_VER : '20261231_248');
+        || (p2Stem.startsWith('cny_') ? NS.CNY_ART_VER : '20270102_291');
       return `assets/CG-cutout/${p2Stem}.webp?v=${ver}`;
     }
     if (NS.ENEMY_PNG_SET && NS.ENEMY_PNG_SET.has(m[1])) {
       const ver = (NS.ENEMY_ART_VER_OVERRIDES && NS.ENEMY_ART_VER_OVERRIDES[m[1]])
         || (m[1].startsWith('cny_')
           ? NS.CNY_ART_VER
-          : (m[1].startsWith('hero_') ? NS.HERO_ART_VER : '20261231_248'));
+          : (m[1].startsWith('hero_') ? NS.HERO_ART_VER : '20270102_291'));
       return `assets/CG-cutout/${m[1]}.webp?v=${ver}`;
     }
-    return `assets/CG-cutout/${m[1]}.webp?v=20261230_243`;
+    return `assets/CG-cutout/${m[1]}.webp?v=20270102_291`;
   };
 
   // 4. Zero-Cost Compatibility Shim for expansion-100.js (resolves directly to synced Gemini CGs!)
