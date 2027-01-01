@@ -77,6 +77,7 @@ window.AetherSpire = window.AetherSpire || {};
 
   // 3. Battle Party Close-Up Avatar Resolver (assets/<name>.jpg -> assets/CG-S/<name>-S.jpg)
   NS.CNY_ART_VER = '20270101_266';
+  NS.HERO_ART_VER = '20270101_274';
 
   NS.getBattleAvatarUrl = function (portraitUrl) {
     if (!portraitUrl || typeof portraitUrl !== 'string') return portraitUrl;
@@ -273,7 +274,9 @@ window.AetherSpire = window.AetherSpire || {};
       return `assets/CG-cutout/${p2Stem}.webp?v=20270101_260`;
     }
     if (NS.ENEMY_PNG_SET && NS.ENEMY_PNG_SET.has(m[1])) {
-      const ver = m[1].startsWith('cny_') ? NS.CNY_ART_VER : '20261231_248';
+      const ver = m[1].startsWith('cny_')
+        ? NS.CNY_ART_VER
+        : (m[1].startsWith('hero_') ? NS.HERO_ART_VER : '20261231_248');
       return `assets/CG-cutout/${m[1]}.webp?v=20270101_260`;
     }
     return `assets/CG-cutout/${m[1]}.webp?v=20261230_243`;
