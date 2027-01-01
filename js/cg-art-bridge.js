@@ -76,7 +76,7 @@ window.AetherSpire = window.AetherSpire || {};
   };
 
   // 3. Battle Party Close-Up Avatar Resolver (assets/<name>.jpg -> assets/CG-S/<name>-S.jpg)
-  NS.CNY_ART_VER = '20270101_261';
+  NS.CNY_ART_VER = '20270101_263';
 
   NS.getBattleAvatarUrl = function (portraitUrl) {
     if (!portraitUrl || typeof portraitUrl !== 'string') return portraitUrl;
