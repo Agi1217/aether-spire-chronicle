@@ -361,7 +361,7 @@ window.AetherSpire = window.AetherSpire || {};
       </div>
       <div class="meta-card is-claimable">
         <div class="meta-card-head">
-          <strong><img src="assets/ui_common/ico_sword.webp?v=${V}" alt="" />星穹創世魔像・5回合極限打樁</strong>
+          <strong><img src="assets/victory_ui/vic_ico_crossed_swords.webp?v=${V}" alt="" />星穹創世魔像・5回合極限打樁</strong>
           <span class="meta-badge">${raidRec && raidRec.bestTotal > 0 ? `最高 ${raidRec.bestTier.label}` : '終局試刀'}</span>
         </div>
         <small>不死木樁 5 回合全開爆發飆傷害！歷史最高：<b>${raidRec ? raidRec.bestTotal.toLocaleString() : '0'}</b>（單回合極限：${raidRec ? raidRec.bestTurn.toLocaleString() : '0'}）</small>

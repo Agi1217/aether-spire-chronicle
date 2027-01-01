@@ -87,7 +87,7 @@ window.AetherSpire = window.AetherSpire || {};
     const slimeCard = (NS.CARD_CATALOG && NS.CARD_CATALOG.card_slime_king) || null;
     const dragonCard = (NS.CARD_CATALOG && NS.CARD_CATALOG.card_emerald_dragon) || null;
     const slimePortrait = (slimeCard && slimeCard.portrait) || 'assets/CG-cutout/mob_slime_king_cg.webp';
-    const dragonPortrait = (dragonCard && dragonCard.portrait) || 'assets/CG-cutout/mob_dragon_emerald_cg.webp';
+    const dragonPortrait = (dragonCard && dragonCard.portrait) || 'assets/CG-cutout/mob_emerald_dragon_cg.webp';
 
     NS.SPECIAL_STAGES.special_tutorial = {
       id: 'special_tutorial',
