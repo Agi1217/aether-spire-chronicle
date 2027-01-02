@@ -312,8 +312,8 @@ window.AetherSpire = window.AetherSpire || {};
     renderNodes();
     el.classList.remove('hidden');
     if (mapParticleEng) mapParticleEng.start((pack.map && pack.map.particleTheme) || 'stars');
-    if (NS.bgm && pack.bgm && pack.bgm.normal) {
-      NS.bgm.setTrack(pack.bgm.normal, 0, -1);
+    if (NS.bgm && pack.bgm && (pack.bgm.map || pack.bgm.normal)) {
+      NS.bgm.setTrack(pack.bgm.map || pack.bgm.normal, 0, -1);
     }
     return true;
   }
@@ -435,9 +435,9 @@ window.AetherSpire = window.AetherSpire || {};
       });
     }
 
-    // 3. Register Enemies
+    // 3. Register Enemies & Series Minions
+    NS.ENEMY_CATALOG = NS.ENEMY_CATALOG || {};
     if (pack.enemies && typeof pack.enemies === 'object') {
-      NS.ENEMY_CATALOG = NS.ENEMY_CATALOG || {};
       Object.keys(pack.enemies).forEach((ek) => {
         const e = pack.enemies[ek];
         const stem = `${e.artKey || ek}_cg`;
@@ -446,12 +446,26 @@ window.AetherSpire = window.AetherSpire || {};
         NS.ENEMY_CATALOG[ek] = { ...e, portrait: e.portrait || `assets/${stem}.jpg?v=${ver}` };
       });
     }
+    if (Array.isArray(pack.minions)) {
+      pack.minions.forEach((m) => {
+        if (!m || !m.id) return;
+        const mKey = m.artKey || m.id;
+        const stem = mKey.endsWith('_cg') ? mKey : `${mKey}_cg`;
+        NS.ENEMY_PNG_SET.add(stem);
+        NS.ENEMY_ART_VER_OVERRIDES[stem] = ver;
+        NS.ENEMY_CATALOG[m.id] = {
+          ...m,
+          portrait: m.portrait || `assets/${stem}.jpg?v=${ver}`
+        };
+      });
+    }
 
-    // 4. Register Stages (auto-builds playable waves from pack.enemies/cards if st.waves omitted!)
+    // 4. Register Stages (auto-builds 7-wave or 2-wave structure from pack.minions/enemies/cards!)
     NS.SPECIAL_STAGES = NS.SPECIAL_STAGES || {};
     const enemyKeys = pack.enemies ? Object.keys(pack.enemies) : [];
+    const minionList = Array.isArray(pack.minions) ? pack.minions : [];
+    const useSevenWaves = pack.wavesPerStage === 7 || minionList.length > 0;
     const buildAutoWaves = (st, idx) => {
-      const order = idx + 1;
       const eKey = st.bossEnemyKey || enemyKeys[idx % Math.max(1, enemyKeys.length)];
       const eDef = (pack.enemies && pack.enemies[eKey]) || {};
       const cardDef = (Array.isArray(pack.cards) && pack.cards.find((c) => c.id === eDef.cardId || c.artKey === eDef.artKey)) || {};
@@ -462,11 +476,6 @@ window.AetherSpire = window.AetherSpire || {};
       const baseAtk = Math.round(5200 * Math.pow(1.18, idx));
       const baseDef = Math.round(450 + idx * 320);
 
-      // Wave 1: Vanguard minion from previous/adjacent enemy in pack
-      const vKey = enemyKeys[(idx + enemyKeys.length - 1) % Math.max(1, enemyKeys.length)] || eKey;
-      const vDef = (pack.enemies && pack.enemies[vKey]) || eDef;
-      const vStem = `${vDef.artKey || vKey || stem}_cg`;
-      const vPortrait = vDef.portrait || `assets/${vStem}.jpg?v=${ver}`;
       const bossObj = {
         id: `${st.id}_boss`,
         cardId: eDef.cardId || cardDef.id,
@@ -474,10 +483,10 @@ window.AetherSpire = window.AetherSpire || {};
         race: eDef.race || cardDef.race || '神族',
         element: eDef.element || cardDef.element || 'light',
         portrait,
-        hp: Math.round(baseHp * (st.isBossStage ? 1.85 : 1.35)),
-        atk: Math.round(baseAtk * (st.isBossStage ? 1.35 : 1.15)),
+        hp: Math.round(baseHp * (st.isBossStage ? 1.85 : (isBg ? 1.65 : 1.35))),
+        atk: Math.round(baseAtk * (st.isBossStage ? 1.35 : (isBg ? 1.25 : 1.15))),
         def: baseDef,
-        cdMax: st.isBossStage ? 2 : 3,
+        cdMax: st.isBossStage ? 2 : (isBg ? 2 : 3),
         cd: 2,
         isBoss: true,
         dropChance: isBg ? 0.30 : 0.35,
@@ -492,6 +501,56 @@ window.AetherSpire = window.AetherSpire || {};
           shield: { type: 'combo', minCombo: 6, label: '6+ Combo 盾', desc: '須達 6 Combo 以上才可破盾！' }
         };
       }
+
+      if (useSevenWaves && minionList.length > 0) {
+        const waves = [];
+        for (let wn = 1; wn <= 6; wn++) {
+          const isElite = wn === 6;
+          const cnt = isElite ? 2 : (wn % 2 === 1 ? 2 : 3);
+          const enemies = [];
+          for (let ei = 0; ei < cnt; ei++) {
+            const mDef = minionList[(idx * 3 + wn + ei) % minionList.length];
+            const mKey = mDef.artKey || mDef.id;
+            const mStem = mKey.endsWith('_cg') ? mKey : `${mKey}_cg`;
+            const hpScale = isElite ? 0.52 : (0.28 + wn * 0.03);
+            enemies.push({
+              id: `${st.id}_w${wn}_${ei}`,
+              name: isElite ? `菁英・${mDef.name}` : mDef.name,
+              race: mDef.race || '魔族',
+              element: mDef.element || 'dark',
+              portrait: mDef.portrait || `assets/${mStem}.jpg?v=${ver}`,
+              hp: Math.round(baseHp * hpScale),
+              atk: Math.round(baseAtk * (isElite ? 0.78 : 0.55)),
+              def: Math.round(baseDef * (isElite ? 0.75 : 0.45)),
+              cdMax: isElite ? 2 : 3,
+              cd: (ei % 2) + 2,
+              dropChance: 0,
+              desc: mDef.desc || ''
+            });
+          }
+          waves.push({
+            waveNum: wn,
+            title: `${st.shortTitle || st.name}（Wave ${wn}/7）：${isElite ? '精銳守衛' : '先鋒魔軍'}`,
+            subtitle: isElite ? '擊破精銳守衛，迎接本關主神！' : '清除小怪陣容，向前推進！',
+            isBossWave: false,
+            enemies
+          });
+        }
+        waves.push({
+          waveNum: 7,
+          title: `${st.shortTitle || st.name}（Wave 7/7）：${bossObj.name}`,
+          subtitle: st.desc || '擊破守關主神獲得機率掉卡！',
+          isBossWave: true,
+          enemies: [bossObj]
+        });
+        return waves;
+      }
+
+      // Legacy fallback: 2-wave structure
+      const vKey = enemyKeys[(idx + enemyKeys.length - 1) % Math.max(1, enemyKeys.length)] || eKey;
+      const vDef = (pack.enemies && pack.enemies[vKey]) || eDef;
+      const vStem = `${vDef.artKey || vKey || stem}_cg`;
+      const vPortrait = vDef.portrait || `assets/${vStem}.jpg?v=${ver}`;
       return [
         {
           waveNum: 1,
@@ -555,7 +614,7 @@ window.AetherSpire = window.AetherSpire || {};
       banner: s.introBanner || `✦ ${pack.title}・戰前劇情 ✦`,
       slides: s.intro,
       bgUrl: s.bgUrl || pack.storyBg || pack.battleBg || null,
-      bgmKey: (pack.bgm && pack.bgm.normal) || null,
+      bgmKey: (pack.bgm && (pack.bgm.map || pack.bgm.normal)) || null,
       theme: s.theme || pack.storyTheme || 'holy'
     };
   }
@@ -569,7 +628,7 @@ window.AetherSpire = window.AetherSpire || {};
       banner: s.clearBanner || `✦ ${pack.title}・通關劇情 ✦`,
       slides: s.clear,
       bgUrl: s.bgUrl || pack.storyBg || pack.battleBg || null,
-      bgmKey: (pack.bgm && pack.bgm.normal) || null,
+      bgmKey: (pack.bgm && (pack.bgm.map || pack.bgm.normal)) || null,
       theme: s.theme || pack.storyTheme || 'holy'
     };
   }
