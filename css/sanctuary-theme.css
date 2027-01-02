@@ -15842,7 +15842,7 @@ button, .csh-wing-btn, .csh-hex-btn, .tos-dock-btn {
   display: flex;
   align-items: flex-end;
   justify-content: center;
-  padding-bottom: 58px;
+  padding-bottom: 76px;
   pointer-events: none;
 }
 .cny-pagoda-stage {
@@ -15999,7 +15999,7 @@ button, .csh-wing-btn, .csh-hex-btn, .tos-dock-btn {
   position: absolute;
   left: 8px;
   right: 8px;
-  bottom: 6px;
+  bottom: 24px;
   z-index: 6;
   display: flex;
   align-items: center;
@@ -16619,7 +16619,7 @@ button, .csh-wing-btn, .csh-hex-btn, .tos-dock-btn {
   align-items: center;
   justify-content: center;
   padding-top: 52px;
-  padding-bottom: 66px;
+  padding-bottom: 84px;
   pointer-events: none;
 }
 .swm-stage-box {
@@ -16755,7 +16755,7 @@ button, .csh-wing-btn, .csh-hex-btn, .tos-dock-btn {
   position: absolute;
   left: 8px;
   right: 8px;
-  bottom: 6px;
+  bottom: 24px;
   z-index: 7;
   display: flex;
   align-items: center;
@@ -16859,7 +16859,7 @@ button, .csh-wing-btn, .csh-hex-btn, .tos-dock-btn {
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 12px;
+  padding: 12px 12px 30px;
 }
 .swm-drop-modal.hidden {
   display: none !important;

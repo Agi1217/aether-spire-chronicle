@@ -225,7 +225,7 @@ window.AetherSpire = window.AetherSpire || {};
   let selectedStageId = null;
   let hubTabHooked = false;
 
-  const CN_NUM = ['', '1', '二', '三', '四', '五', '六', '七', '八', '九', '十', '十一', '十二'];
+  const CN_NUM = ['', '一', '二', '三', '四', '五', '六', '七', '八', '九', '十', '十一', '十二'];
 
   function resolveBossInfoForStage(pack, st, idx) {
     const enemyKeys = pack.enemies ? Object.keys(pack.enemies) : [];
@@ -338,13 +338,41 @@ window.AetherSpire = window.AetherSpire || {};
 
     if (!hubTabHooked) {
       hubTabHooked = true;
+      const ensureMapContentVisible = () => {
+        const overview = document.getElementById('world-map-overview');
+        if (!overview || overview.classList.contains('hidden')) return;
+        const ids = ['celestial-spire-hub', 'classic-world-map-wrap', 'cny-pagoda-map', 'world-map-region-detail', 'series-world-map-overlay'];
+        const anyVisible = ids.some((id) => {
+          const n = document.getElementById(id);
+          return n && !n.classList.contains('hidden');
+        });
+        if (!anyVisible) {
+          const spire = document.getElementById('celestial-spire-hub');
+          const ribbon = document.getElementById('hub-meta-ribbon');
+          if (spire) spire.classList.remove('hidden');
+          if (ribbon) ribbon.classList.remove('hidden');
+        }
+      };
+
       document.querySelectorAll('[data-hub-tab]').forEach((tabBtn) => {
         tabBtn.addEventListener('click', () => {
           if (tabBtn.dataset.hubTab !== 'map' && activePackId) {
             closeSeriesMap(false);
+          } else if (tabBtn.dataset.hubTab === 'map') {
+            setTimeout(ensureMapContentVisible, 40);
           }
         });
       });
+
+      const chapModal = document.getElementById('chapter-modal');
+      if (chapModal && typeof MutationObserver === 'function') {
+        const mo = new MutationObserver(() => {
+          if (!chapModal.classList.contains('hidden')) {
+            setTimeout(ensureMapContentVisible, 50);
+          }
+        });
+        mo.observe(chapModal, { attributes: true, attributeFilter: ['class'] });
+      }
     }
     return el;
   }
@@ -616,6 +644,9 @@ window.AetherSpire = window.AetherSpire || {};
         }
         NS.CARD_MAP[c.id] = cardObj;
         if (NS.CARD_CATALOG) NS.CARD_CATALOG[c.id] = cardObj;
+        if (Array.isArray(NS.ALL_CARDS) && !NS.ALL_CARDS.some((x) => x && x.id === c.id)) {
+          NS.ALL_CARDS.push(cardObj);
+        }
         if (c.inGacha && Array.isArray(NS.GACHA_POOL) && !NS.GACHA_POOL.some((g) => g.cardId === c.id)) {
           NS.GACHA_POOL.push({ cardId: c.id, weight: c.weight || 4, tier: c.tier || 'ssr' });
         }
