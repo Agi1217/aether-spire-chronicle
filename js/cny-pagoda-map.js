@@ -631,6 +631,8 @@ window.AetherSpire = window.AetherSpire || {};
     if (spireHub) spireHub.classList.add('hidden');
     if (classicWrap) classicWrap.classList.add('hidden');
     if (metaRibbon) metaRibbon.classList.add('hidden');
+    const seriesMap = document.getElementById('series-world-map-overlay');
+    if (seriesMap) seriesMap.classList.add('hidden');
     mapRoot.classList.remove('hidden');
 
     isOpen = true;

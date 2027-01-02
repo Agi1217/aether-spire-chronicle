@@ -215,61 +215,157 @@ window.AetherSpire = window.AetherSpire || {};
   }
 
   // =========================================================================
-  // Generic Series Map Overlay Renderer (Zero extra HTML needed!)
+  // Generic Series Map Overlay Renderer (iPhone Portrait UI Matching 圖2!)
+  // Mounts inside #world-map-overview next to #cny-pagoda-map so top summoner
+  // HUD and bottom 5-tab navigation dock remain cleanly visible!
   // =========================================================================
   let mapOverlayEl = null;
   let mapParticleEng = null;
   let activePackId = null;
   let selectedStageId = null;
+  let hubTabHooked = false;
+
+  const CN_NUM = ['', '1', '二', '三', '四', '五', '六', '七', '八', '九', '十', '十一', '十二'];
+
+  function resolveBossInfoForStage(pack, st, idx) {
+    const enemyKeys = pack.enemies ? Object.keys(pack.enemies) : [];
+    const eKey = st.bossEnemyKey || enemyKeys[idx % Math.max(1, enemyKeys.length)];
+    const eDef = (pack.enemies && pack.enemies[eKey]) || {};
+    const cardDef = (Array.isArray(pack.cards) && pack.cards.find((c) => c.id === eDef.cardId || c.artKey === eDef.artKey)) || {};
+    const ak = cardDef.artKey || eDef.artKey || eKey || '';
+    const ver = pack.version || '20270102_296';
+    const thumb = ak ? `assets/CG-T/${ak}_cg-S.jpg?v=${ver}` : (eDef.portrait || '');
+    const isBg = cardDef.tier === 'blackgold';
+    const dropPct = isBg ? 30 : 35;
+    const waveCnt = (Array.isArray(st.waves) && st.waves.length) || pack.wavesPerStage || ((Array.isArray(pack.minions) && pack.minions.length > 0) ? 7 : 2);
+    return {
+      name: eDef.name || cardDef.name || st.name,
+      shortName: cardDef.shortName || (eDef.name || '').split('・').pop() || '主神',
+      thumb,
+      isBg,
+      rarity: isBg ? '黑金' : 'SSR',
+      dropPct,
+      waveCnt
+    };
+  }
 
   function ensureMapOverlay() {
     if (mapOverlayEl || typeof document === 'undefined') return mapOverlayEl;
+    const cnyMap = document.getElementById('cny-pagoda-map');
+    const mountParent = (cnyMap && cnyMap.parentElement) || document.getElementById('world-map-overview') || document.body;
+    const isFallbackFixed = mountParent === document.body;
+
     const el = document.createElement('div');
     el.id = 'series-world-map-overlay';
-    el.className = 'series-world-map-overlay hidden';
-    el.style.cssText = 'position:fixed;inset:0;z-index:9650;background:#070b14;display:flex;flex-direction:column;align-items:center;justify-content:space-between;overflow:hidden;font-family:inherit;color:#f8fafc;';
+    el.className = `series-world-map-overlay hidden${isFallbackFixed ? ' is-fixed-fallback' : ''}`;
     el.innerHTML = `
-      <img id="swm-bg" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0.94;pointer-events:none;" />
-      <canvas id="swm-vfx" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2;"></canvas>
-      <div style="position:relative;z-index:4;width:min(480px,100%);padding:12px 14px;display:flex;align-items:center;justify-content:space-between;background:linear-gradient(180deg,rgba(7,11,20,0.88),rgba(7,11,20,0));">
-        <button id="swm-back" type="button" style="border:1px solid rgba(251,191,36,0.55);background:rgba(15,23,42,0.88);color:#fde68a;border-radius:999px;padding:6px 14px;font-weight:800;cursor:pointer;">◂ 返回聖塔</button>
-        <div id="swm-title" style="font-weight:900;font-size:15px;color:#fef08a;text-shadow:0 2px 6px #000;"></div>
-        <div id="swm-prog" style="font-size:12px;font-weight:800;color:#cbd5e1;background:rgba(15,23,42,0.85);padding:4px 10px;border-radius:999px;border:1px solid rgba(148,163,184,0.35);">0 / 10</div>
+      <img id="swm-bg" class="swm-bg" alt="" draggable="false" />
+      <canvas id="swm-vfx" class="swm-vfx" aria-hidden="true"></canvas>
+
+      <div class="swm-topbar">
+        <button id="swm-back" type="button" class="swm-top-pill">◂ 返回聖塔</button>
+        <div id="swm-prog" class="swm-top-progress">制霸進度 0 / 10</div>
+        <button id="swm-list" type="button" class="swm-top-pill">📜 掉卡總覽</button>
       </div>
-      <div style="position:relative;z-index:3;flex:1;width:100%;display:flex;align-items:center;justify-content:center;min-height:0;">
-        <div id="swm-stage-box" style="position:relative;aspect-ratio:800/1280;height:min(74vh,100%);max-width:96vw;">
-          <div id="swm-nodes" style="position:absolute;inset:0;"></div>
+      <div id="swm-title" class="swm-title-ribbon"></div>
+
+      <div class="swm-center-wrap">
+        <div id="swm-stage-box" class="swm-stage-box">
+          <svg id="swm-route-svg" class="swm-route-svg" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"></svg>
+          <div id="swm-nodes" class="swm-nodes"></div>
         </div>
       </div>
-      <div style="position:relative;z-index:4;width:min(480px,100%);padding:12px 16px 18px;background:linear-gradient(0deg,rgba(7,11,20,0.96) 72%,rgba(7,11,20,0));display:flex;flex-direction:column;gap:8px;">
-        <div id="swm-info" style="font-size:13px;color:#e2e8f0;text-align:center;"></div>
-        <button id="swm-launch" type="button" style="width:100%;padding:12px;border-radius:12px;border:1px solid #fbbf24;background:linear-gradient(135deg,#b45309,#f59e0b);color:#111827;font-size:16px;font-weight:900;cursor:pointer;box-shadow:0 4px 16px rgba(245,158,11,0.4);">⚔ 出擊挑戰</button>
+
+      <div id="swm-dock" class="swm-dock">
+        <img id="swm-dock-avatar" class="swm-dock-avatar" alt="" draggable="false" />
+        <div class="swm-dock-info">
+          <div class="swm-dock-top">
+            <strong id="swm-dock-title">第 1 關</strong>
+            <span id="swm-dock-diff" class="swm-dock-diff">SSR</span>
+          </div>
+          <small id="swm-dock-sub"></small>
+        </div>
+        <button id="swm-launch" type="button" class="swm-dock-launch-btn">
+          <strong>出擊</strong>
+          <small id="swm-launch-sub">第 1 關</small>
+        </button>
+      </div>
+
+      <div id="swm-drop-modal" class="swm-drop-modal hidden">
+        <div class="swm-drop-box">
+          <div class="swm-drop-head">
+            <strong id="swm-drop-title" style="color:#fef08a;font-size:0.9rem;">📜 掉卡總覽</strong>
+            <button id="swm-drop-close" type="button" class="swm-top-pill" style="padding:3px 9px;font-size:0.72rem;">關閉 ✕</button>
+          </div>
+          <div id="swm-drop-list" class="swm-drop-list"></div>
+        </div>
       </div>
     `;
-    document.body.appendChild(el);
+    mountParent.appendChild(el);
     mapOverlayEl = el;
     mapParticleEng = new SeriesMapParticleEngine(el.querySelector('#swm-vfx'));
-    el.querySelector('#swm-back').addEventListener('click', () => closeSeriesMap());
+
+    el.querySelector('#swm-back').addEventListener('click', () => {
+      if (NS.sound && typeof NS.sound.starClick === 'function') NS.sound.starClick();
+      closeSeriesMap(true);
+    });
+    el.querySelector('#swm-list').addEventListener('click', () => {
+      if (NS.sound && typeof NS.sound.starClick === 'function') NS.sound.starClick();
+      el.querySelector('#swm-drop-modal').classList.remove('hidden');
+    });
+    el.querySelector('#swm-drop-close').addEventListener('click', () => {
+      el.querySelector('#swm-drop-modal').classList.add('hidden');
+    });
+    el.querySelector('#swm-drop-modal').addEventListener('click', (e) => {
+      if (e.target.id === 'swm-drop-modal') el.querySelector('#swm-drop-modal').classList.add('hidden');
+    });
     el.querySelector('#swm-launch').addEventListener('click', () => {
       if (!selectedStageId) return;
+      if (NS.sound && typeof NS.sound.starClick === 'function') NS.sound.starClick();
+      if (NS.bgm && NS.bgm.enabled) NS.bgm.unlockAndStart();
+      const sid = selectedStageId;
       const g = NS.game || NS.gameInstance || window._aetherGame;
-      closeSeriesMap();
+      closeSeriesMap(false);
       if (g && typeof g.startSpecialStage === 'function') {
         if (g.dom && g.dom.chapterModal) g.dom.chapterModal.classList.add('hidden');
         const hub = document.getElementById('hub-modal');
         if (hub) hub.classList.add('hidden');
         const chap = document.getElementById('chapter-modal');
         if (chap) chap.classList.add('hidden');
-        g.startSpecialStage(selectedStageId);
+        g.startSpecialStage(sid);
       }
     });
+
+    if (!hubTabHooked) {
+      hubTabHooked = true;
+      document.querySelectorAll('[data-hub-tab]').forEach((tabBtn) => {
+        tabBtn.addEventListener('click', () => {
+          if (tabBtn.dataset.hubTab !== 'map' && activePackId) {
+            closeSeriesMap(false);
+          }
+        });
+      });
+    }
     return el;
   }
 
-  function closeSeriesMap() {
-    if (mapOverlayEl) mapOverlayEl.classList.add('hidden');
+  function closeSeriesMap(restoreSpireHub = true) {
+    if (mapOverlayEl) {
+      mapOverlayEl.classList.add('hidden');
+      const dm = mapOverlayEl.querySelector('#swm-drop-modal');
+      if (dm) dm.classList.add('hidden');
+    }
     if (mapParticleEng) mapParticleEng.stop();
+    const wasOpen = !!activePackId;
     activePackId = null;
+    if (restoreSpireHub && wasOpen) {
+      const spireHub = document.getElementById('celestial-spire-hub');
+      const overview = document.getElementById('world-map-overview');
+      const metaRibbon = document.getElementById('hub-meta-ribbon');
+      if (overview) overview.classList.remove('hidden');
+      if (spireHub) spireHub.classList.remove('hidden');
+      if (metaRibbon) metaRibbon.classList.remove('hidden');
+    }
   }
 
   function openSeriesMap(packId) {
@@ -278,42 +374,133 @@ window.AetherSpire = window.AetherSpire || {};
     const el = ensureMapOverlay();
     if (!el) return false;
     activePackId = packId;
+
+    // Frame seamlessly inside #chapter-modal between top HUD and bottom 5-tab dock (matching 圖2!)
+    const g = NS.game || NS.gameInstance || window._aetherGame;
+    const chapModal = document.getElementById('chapter-modal');
+    const overview = document.getElementById('world-map-overview');
+    const spireHub = document.getElementById('celestial-spire-hub');
+    const classicWrap = document.getElementById('classic-world-map-wrap');
+    const cnyMap = document.getElementById('cny-pagoda-map');
+    const regionDetail = document.getElementById('world-map-region-detail');
+    const metaRibbon = document.getElementById('hub-meta-ribbon');
+
+    if (chapModal && el.parentElement !== document.body) {
+      chapModal.classList.remove('hidden');
+      if (g && g.hubTab && g.hubTab !== 'map' && typeof g.switchHubTab === 'function') {
+        g.switchHubTab('map');
+      }
+      if (overview) overview.classList.remove('hidden');
+      if (regionDetail) regionDetail.classList.add('hidden');
+      if (spireHub) spireHub.classList.add('hidden');
+      if (classicWrap) classicWrap.classList.add('hidden');
+      if (cnyMap) cnyMap.classList.add('hidden');
+      if (metaRibbon) metaRibbon.classList.add('hidden');
+    }
+
     const clears = new Set(loadClears(packId));
     const nodes = (pack.map && Array.isArray(pack.map.nodes)) ? pack.map.nodes : [];
     el.querySelector('#swm-bg').src = (pack.map && pack.map.bgImage) || pack.battleBg || '';
     el.querySelector('#swm-title').textContent = pack.title || pack.entryLabel || packId;
-    el.querySelector('#swm-prog').textContent = `制霸 ${clears.size} / ${nodes.length}`;
+    el.querySelector('#swm-prog').textContent = `制霸進度 ${clears.size} / ${nodes.length}`;
+    el.querySelector('#swm-drop-title').textContent = `📜 ${pack.entryLabel || '資料片'}・掉卡總覽`;
 
-    // Auto-pick first uncleared stage (or final stage if all cleared)
-    const nextNode = nodes.find((n) => !clears.has(n.stageId)) || nodes[nodes.length - 1];
-    selectedStageId = nextNode ? nextNode.stageId : null;
+    const firstUnclear = nodes.find((n) => !clears.has(n.stageId));
+    const frontierOrder = firstUnclear ? firstUnclear.order : nodes.length;
+    selectedStageId = firstUnclear ? firstUnclear.stageId : (nodes[nodes.length - 1] ? nodes[nodes.length - 1].stageId : null);
+
+    // Draw glowing golden SVG zig-zag route path connecting nodes 1 -> 2 -> ... -> N (zero shadowBlur!)
+    const svg = el.querySelector('#swm-route-svg');
+    if (svg && nodes.length > 1) {
+      const pts = nodes.map((n) => `${n.x},${n.y}`).join(' ');
+      svg.innerHTML = `
+        <polyline points="${pts}" fill="none" stroke="rgba(250,204,21,0.34)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
+        <polyline points="${pts}" fill="none" stroke="#fef08a" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" />
+      `;
+    } else if (svg) {
+      svg.innerHTML = '';
+    }
 
     const nodesEl = el.querySelector('#swm-nodes');
-    const infoEl = el.querySelector('#swm-info');
+    const dockAvatar = el.querySelector('#swm-dock-avatar');
+    const dockTitle = el.querySelector('#swm-dock-title');
+    const dockDiff = el.querySelector('#swm-dock-diff');
+    const dockSub = el.querySelector('#swm-dock-sub');
+    const launchSub = el.querySelector('#swm-launch-sub');
+
+    const renderDock = () => {
+      const idx = nodes.findIndex((n) => n.stageId === selectedStageId);
+      const curNode = idx >= 0 ? nodes[idx] : nodes[0];
+      const curSt = curNode ? STAGE_TO_DEF[curNode.stageId] : null;
+      if (!curSt) return;
+      const order = curNode.order || (idx + 1);
+      const cleared = clears.has(curNode.stageId);
+      const b = resolveBossInfoForStage(pack, curSt, idx >= 0 ? idx : 0);
+      if (b.thumb) dockAvatar.src = b.thumb;
+      dockTitle.textContent = `第 ${order} 關・${b.shortName}`;
+      dockDiff.textContent = `${b.rarity}${cleared ? ' · ✓已通關' : ''}`;
+      dockDiff.className = `swm-dock-diff${b.isBg ? ' is-bg' : ''}`;
+      dockSub.textContent = `${b.waveCnt} 連戰｜${curSt.name}｜${b.dropPct}% 掉【${b.shortName}】`;
+      launchSub.textContent = `第 ${order} 關`;
+    };
+
     const renderNodes = () => {
-      nodesEl.innerHTML = nodes.map((n) => {
+      nodesEl.innerHTML = nodes.map((n, idx) => {
         const cleared = clears.has(n.stageId);
         const active = n.stageId === selectedStageId;
-        const st = STAGE_TO_DEF[n.stageId];
-        const border = active ? '#fef08a' : (cleared ? '#4ade80' : '#f59e0b');
-        const bg = active ? 'rgba(245,158,11,0.92)' : (cleared ? 'rgba(21,128,61,0.88)' : 'rgba(15,23,42,0.88)');
-        const txtCol = active ? '#111827' : '#f8fafc';
-        return `<button type="button" data-sid="${n.stageId}" style="position:absolute;left:${n.x}%;top:${n.y}%;transform:translate(-50%,-50%);min-width:44px;height:44px;border-radius:999px;border:2px solid ${border};background:${bg};color:${txtCol};font-weight:900;font-size:13px;cursor:pointer;box-shadow:0 2px 10px rgba(0,0,0,0.65);">${cleared ? '✓' : n.order}</button>`;
+        const isFrontier = n.order === frontierOrder && !cleared;
+        const st = STAGE_TO_DEF[n.stageId] || {};
+        const b = resolveBossInfoForStage(pack, st, idx);
+        const side = n.labelSide || (idx % 2 === 0 ? 'right' : 'left');
+        const lblText = `第${CN_NUM[n.order] || n.order}關`;
+        return `<button type="button" data-sid="${n.stageId}" class="swm-node side-${side}${active ? ' is-selected' : ''}${cleared ? ' is-cleared' : ''}${isFrontier ? ' is-frontier' : ''}${b.isBg ? ' is-blackgold' : ''}" style="left:${n.x}%;top:${n.y}%;" aria-label="第${n.order}關：${b.name}">
+          <span class="swm-node-ring" aria-hidden="true"></span>
+          <span>${cleared ? '✓' : n.order}</span>
+          <span class="swm-node-lbl">${lblText}</span>
+          ${isFrontier ? '<span class="swm-node-pin" aria-hidden="true">挑戰</span>' : ''}
+        </button>`;
       }).join('');
       nodesEl.querySelectorAll('button[data-sid]').forEach((btn) => {
-        btn.addEventListener('click', () => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          if (NS.sound && typeof NS.sound.starClick === 'function') NS.sound.starClick();
           selectedStageId = btn.dataset.sid;
           renderNodes();
+          renderDock();
         });
       });
-      const curSt = STAGE_TO_DEF[selectedStageId];
-      infoEl.textContent = curSt ? `${curSt.shortTitle || curSt.name} — ${curSt.desc || ''}` : '';
+      renderDock();
     };
+
+    // Populate drop overview modal
+    const dropListEl = el.querySelector('#swm-drop-list');
+    dropListEl.innerHTML = nodes.map((n, idx) => {
+      const st = STAGE_TO_DEF[n.stageId] || {};
+      const b = resolveBossInfoForStage(pack, st, idx);
+      const cleared = clears.has(n.stageId);
+      return `<div class="swm-drop-row${b.isBg ? ' is-bg' : ''}" data-pick="${n.stageId}">
+        <img src="${b.thumb}" alt="${b.name}" />
+        <div class="swm-drop-meta">
+          <strong>第 ${n.order} 關・${b.name} ${cleared ? '✓' : ''}</strong>
+          <small>${b.rarity}・${b.waveCnt} 連戰・掉卡率 ${b.dropPct}%</small>
+        </div>
+        <span class="swm-dock-diff${b.isBg ? ' is-bg' : ''}">${b.rarity}</span>
+      </div>`;
+    }).join('');
+    dropListEl.querySelectorAll('.swm-drop-row').forEach((row) => {
+      row.addEventListener('click', () => {
+        selectedStageId = row.dataset.pick;
+        el.querySelector('#swm-drop-modal').classList.add('hidden');
+        renderNodes();
+      });
+    });
+
     renderNodes();
     el.classList.remove('hidden');
     if (mapParticleEng) mapParticleEng.start((pack.map && pack.map.particleTheme) || 'stars');
     if (NS.bgm && pack.bgm && (pack.bgm.map || pack.bgm.normal)) {
       NS.bgm.setTrack(pack.bgm.map || pack.bgm.normal, 0, -1);
+      if (NS.bgm.enabled) NS.bgm.unlockAndStart();
     }
     return true;
   }
